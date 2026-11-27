@@ -31,8 +31,7 @@ export class ResetPasswordPage extends BasePage {
 
     async enterEmail(email: string) {
         logStep(`Entering reset password email ${email.substring(0, 3)}***`);
-        await this.emailField.waitForDisplayed();
-        await this.emailField.setValue(email);
+        await this.setFieldValue(() => this.emailField, email);
     }
 
     async submitResetCodeRequest() {

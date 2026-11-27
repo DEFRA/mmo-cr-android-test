@@ -1,22 +1,32 @@
 import { BasePage } from './base/basePage';
 import { logStep } from '../common/logger';
 
-// Selectors on this page are based on CRAR-360 acceptance criteria and are not live-verified.
+// Live-verified against emulator-5554 via Appium UI hierarchy (except inlineValidationError).
 export class EnterResetCodePage extends BasePage {
     get heading() {
-        return $('//android.widget.TextView[@text="Enter your reset code" and @heading="true"]');
+        return $(
+            '//android.widget.TextView[normalize-space(@text)="Enter your reset code" and @heading="true"]',
+        );
     }
 
     get checkEmailConfirmation() {
-        return $('//android.widget.TextView[contains(@text, "Check your email")]');
+        return $(
+            '//android.widget.TextView[@text="Enter the code we sent to your email address."]',
+        );
     }
 
     get guidance() {
-        return $('//android.widget.TextView[contains(@text, "code") and contains(@text, "email")]');
+        return $(
+            '//android.widget.TextView[@text="Enter the code we sent to your email address."]',
+        );
+    }
+
+    get expiryGuidance() {
+        return $('//android.widget.TextView[@text="This code will expire after 5 minutes."]');
     }
 
     get resetCodeField() {
-        return $('//android.widget.EditText');
+        return $('//android.widget.EditText[.//android.view.View[@content-desc="Reset code"]]');
     }
 
     get continueButton() {
@@ -27,20 +37,20 @@ export class EnterResetCodePage extends BasePage {
 
     get sendNewCodeOption() {
         return $(
-            '//android.widget.Button[@text="Send a new code"] | //android.view.View[@clickable="true"][.//android.widget.TextView[@text="Send a new code"]]',
+            '//android.view.View[@clickable="true"][.//android.widget.TextView[@text="Send a new code"]]',
         );
     }
 
+    // Unverified: error banner / inline error text not yet captured on invalid/expired code.
     get inlineValidationError() {
         return $(
-            '//android.widget.TextView[contains(@text, "code") and (contains(@text, "enter") or contains(@text, "incorrect") or contains(@text, "invalid") or contains(@text, "expired"))]',
+            '//android.widget.Button[contains(@text, "code")] | //android.widget.EditText[@content-invalid="true"]',
         );
     }
 
     async enterResetCode(code: string) {
         logStep('Entering password reset code');
-        await this.resetCodeField.waitForDisplayed();
-        await this.resetCodeField.setValue(code);
+        await this.setFieldValue(() => this.resetCodeField, code);
     }
 
     async submitResetCode() {

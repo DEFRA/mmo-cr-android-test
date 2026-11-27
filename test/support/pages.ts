@@ -1,12 +1,16 @@
 import catchAreaPage from '../page-objects/catchAreaPage';
 import catchRecordSummaryPage from '../page-objects/catchRecordSummaryPage';
 import catchSubAreaPage from '../page-objects/catchSubAreaPage';
+import createNewPasswordPage from '../page-objects/createNewPasswordPage';
 import delayedLandingPage from '../page-objects/delayedLandingPage';
 import departurePortPage from '../page-objects/departurePortPage';
+import enterResetCodePage from '../page-objects/enterResetCodePage';
 import gearMeasurementPage from '../page-objects/gearMeasurementPage';
 import gearPage from '../page-objects/gearPage';
 import homePage from '../page-objects/homePage';
 import lateSubmissionWarningPage from '../page-objects/lateSubmissionWarningPage';
+import passwordResetSuccessPage from '../page-objects/passwordResetSuccessPage';
+import resetPasswordPage from '../page-objects/resetPasswordPage';
 import returnPortPage from '../page-objects/returnPortPage';
 import selectVesselPage from '../page-objects/selectVesselPage';
 import selectedGearsPage from '../page-objects/selectedGearsPage';
@@ -22,6 +26,10 @@ type Element = ReturnType<typeof $>;
 
 const pages = {
     'sign in': () => signInPage.heading,
+    'reset your password': () => resetPasswordPage.heading,
+    'enter your reset code': () => enterResetCodePage.heading,
+    'create a new password': () => createNewPasswordPage.heading,
+    'password reset confirmation': () => passwordResetSuccessPage.heading,
     home: () => homePage.heading,
     'select vessel': () => selectVesselPage.heading,
     'trip today': () => tripTodayPage.heading,

@@ -27,72 +27,37 @@ jobs:
                     exit 1
                   fi
 
-    pr-description:
-        name: Update PR Description
+    jira-link:
+        name: Ensure Jira Link in PR Description
         if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
         runs-on: ubuntu-latest
         permissions:
             pull-requests: write
         steps:
-            - name: Add Jira ticket link and change summary
+            - name: Add Jira ticket link from branch name
               uses: actions/github-script@v7
               with:
                   script: |
-                      const { owner, repo } = context.repo;
-                      const pull_number = context.payload.pull_request.number;
                       const branch = context.payload.pull_request.head.ref;
-                      const body = context.payload.pull_request.body || '';
-                      let updatedBody = body;
-
-                      // 1. Ensure Jira ticket link from branch name
                       const match = branch.match(/CRAR-\d+/i);
-                      if (match) {
-                        const ticket = match[0].toUpperCase();
-                        const jiraUrl = `https://eaflood.atlassian.net/browse/${ticket}`;
-                        updatedBody = updatedBody.replace(/https:\/\/eaflood\.atlassian\.net\/browse\/CRAR-<number>/g, jiraUrl);
-                        if (!updatedBody.includes(jiraUrl)) {
-                          updatedBody = updatedBody.trim()
-                            ? `## Ticket\n${jiraUrl}\n\n${updatedBody.trim()}`
-                            : `## Ticket\n${jiraUrl}`;
-                        }
-                      }
+                      if (!match) return;
 
-                      // 2. Populate Summary if empty or still using the template placeholder
-                      const placeholder = '<!-- Describe the changes in this PR -->';
-                      const needsSummary = !updatedBody.trim() || updatedBody.includes(placeholder) || !updatedBody.includes('## Summary');
+                      const ticket = match[0].toUpperCase();
+                      const jiraUrl = `https://eaflood.atlassian.net/browse/${ticket}`;
+                      const body = context.payload.pull_request.body || '';
 
-                      if (needsSummary) {
-                        const [commits, files] = await Promise.all([
-                          github.paginate(github.rest.pulls.listCommits, { owner, repo, pull_number, per_page: 100 }),
-                          github.paginate(github.rest.pulls.listFiles, { owner, repo, pull_number, per_page: 100 }),
-                        ]);
+                      if (body.includes(jiraUrl)) return;
 
-                        const commitLines = commits.map(c => `- ${c.commit.message.split('\n')[0]}`);
-                        const fileLines = files.map(f => `- \`${f.filename}\` (+${f.additions}/-${f.deletions})`);
+                      const updatedBody = body.trim()
+                        ? `## Ticket\n${jiraUrl}\n\n${body.replace(/https:\/\/eaflood\.atlassian\.net\/browse\/CRAR-<number>/g, '').trim()}`
+                        : `## Ticket\n${jiraUrl}`;
 
-                        const summaryContent = [
-                          '### Commits',
-                          ...(commitLines.length ? commitLines : ['- No commits found']),
-                          '',
-                          `### Changed Files (${files.length})`,
-                          ...(fileLines.length ? fileLines : ['- No files changed']),
-                        ].join('\n');
-
-                        if (updatedBody.includes(placeholder)) {
-                          updatedBody = updatedBody.replace(placeholder, summaryContent);
-                        } else {
-                          updatedBody = `${updatedBody.trim()}\n\n## Summary\n${summaryContent}`;
-                        }
-                      }
-
-                      if (updatedBody !== body) {
-                        await github.rest.pulls.update({
-                          owner,
-                          repo,
-                          pull_number,
-                          body: updatedBody,
-                        });
-                      }
+                      await github.rest.pulls.update({
+                        owner: context.repo.owner,
+                        repo: context.repo.repo,
+                        pull_number: context.payload.pull_request.number,
+                        body: updatedBody,
+                      });
 
     cdp-workflows:
         name: Run Pull Request Checks

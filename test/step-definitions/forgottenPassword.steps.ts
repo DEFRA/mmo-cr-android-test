@@ -4,7 +4,10 @@ import enterResetCodePage from '../page-objects/enterResetCodePage';
 import passwordResetSuccessPage from '../page-objects/passwordResetSuccessPage';
 import resetPasswordPage from '../page-objects/resetPasswordPage';
 import signInPage from '../page-objects/signInPage';
+import { getLatestResetCode } from '../helpers/gmailOtpHelper';
 import { getAndroidTestCredentials } from '../helpers/testCredentials';
+
+let lastResetRequestAtMs: number | undefined;
 
 function requireResetCodeEnv(name: string): string {
     const value = process.env[name];
@@ -23,16 +26,18 @@ Given('I am on the enter your reset code screen', async () => {
     const { email } = getAndroidTestCredentials();
     await signInPage.openForgottenPassword();
     await resetPasswordPage.enterEmail(email);
+    lastResetRequestAtMs = Date.now();
     await resetPasswordPage.submitResetCodeRequest();
     await expect(enterResetCodePage.heading).toBeDisplayed();
 });
 
-Given('I am on the create a new password screen', async () => {
+Given('I am on the create a new password screen', { timeout: 3 * 60 * 1000 }, async () => {
     const { email } = getAndroidTestCredentials();
-    const resetCode = requireResetCodeEnv('ANDROID_TEST_RESET_CODE');
     await signInPage.openForgottenPassword();
     await resetPasswordPage.enterEmail(email);
+    lastResetRequestAtMs = Date.now();
     await resetPasswordPage.submitResetCodeRequest();
+    const resetCode = await getLatestResetCode(lastResetRequestAtMs);
     await enterResetCodePage.enterResetCode(resetCode);
     await enterResetCodePage.submitResetCode();
     await expect(createNewPasswordPage.heading).toBeDisplayed();
@@ -52,6 +57,7 @@ When('I enter the test account email for password reset', async () => {
 });
 
 When('I submit the reset code request', async () => {
+    lastResetRequestAtMs = Date.now();
     await resetPasswordPage.submitResetCodeRequest();
 });
 
@@ -64,8 +70,8 @@ When('I enter an expired reset code', async () => {
     await enterResetCodePage.enterResetCode(expiredCode);
 });
 
-When('I enter the valid reset code from email', async () => {
-    const resetCode = requireResetCodeEnv('ANDROID_TEST_RESET_CODE');
+When('I enter the valid reset code from email', { timeout: 3 * 60 * 1000 }, async () => {
+    const resetCode = await getLatestResetCode(lastResetRequestAtMs);
     await enterResetCodePage.enterResetCode(resetCode);
 });
 

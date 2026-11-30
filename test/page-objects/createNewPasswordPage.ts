@@ -1,23 +1,30 @@
 import { BasePage } from './base/basePage';
 import { logStep } from '../common/logger';
 
-// Selectors on this page are based on CRAR-360 acceptance criteria and are not live-verified.
+// Live-verified against emulator-5554 via Appium UI hierarchy (except inlineValidationError).
 export class CreateNewPasswordPage extends BasePage {
     get heading() {
         return $('//android.widget.TextView[@text="Create a new password" and @heading="true"]');
     }
 
     get passwordGuidance() {
-        return $('//android.widget.TextView[contains(@text, "at least 8 characters")]');
+        return $(
+            '//*[contains(@text, "at least 8 characters") or contains(@content-desc, "at least 8 characters")]',
+        );
     }
 
     private passwordField(label: string) {
-        return $(`//android.widget.EditText[.//android.view.View[@content-desc="${label}"]]`);
+        return $(
+            `//android.widget.EditText[.//android.view.View[starts-with(@content-desc, "${label}")]]`,
+        );
     }
 
-    private toggleButton(label: string, action: 'Show' | 'Hide') {
+    private toggleButton(
+        target: 'new password' | 'confirmation of new password',
+        action: 'Show' | 'Hide',
+    ) {
         return $(
-            `//android.widget.EditText[.//android.view.View[@content-desc="${label}"]]//android.widget.Button[@text="${action}"]`,
+            `//android.view.View[@clickable="true"][.//android.view.View[@content-desc="${action} ${target}"] and .//android.widget.TextView[@text="${action}"]]`,
         );
     }
 
@@ -30,11 +37,11 @@ export class CreateNewPasswordPage extends BasePage {
     }
 
     newPasswordToggle(action: 'Show' | 'Hide') {
-        return this.toggleButton('New password', action);
+        return this.toggleButton('new password', action);
     }
 
     confirmNewPasswordToggle(action: 'Show' | 'Hide') {
-        return this.toggleButton('Confirm new password', action);
+        return this.toggleButton('confirmation of new password', action);
     }
 
     get saveNewPasswordButton() {

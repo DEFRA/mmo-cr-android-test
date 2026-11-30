@@ -118,6 +118,25 @@ Feature: Forgotten password reset flow
     When I select sign in from the password reset confirmation
     Then I should be on the sign in page
 
+  @e2ePasswordReset
+  Scenario: Completes end-to-end password reset flow
+    When I open the forgotten password link
+    Then I should be on the reset your password page
+    When I enter the test account email for password reset
+    And I submit the reset code request
+    Then a generic check your email confirmation is displayed
+    And I should be on the enter your reset code page
+    When I enter the valid reset code from email
+    And I submit the reset code
+    Then I should be on the create a new password page
+    When I enter new password "NewPassword123!"
+    And I enter confirm new password "NewPassword123!"
+    And I save the new password
+    Then I should be on the password reset confirmation page
+    And the password reset confirmation controls are displayed
+    When I select sign in from the password reset confirmation
+    Then I should be on the sign in page
+
   @offline
   Scenario: Displays the offline sign-in screen when offline on Sign in
     Given I am offline

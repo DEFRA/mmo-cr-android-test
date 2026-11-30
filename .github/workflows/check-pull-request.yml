@@ -63,11 +63,15 @@ jobs:
         name: Validate PR Summary
         if: github.event_name == 'pull_request'
         runs-on: ubuntu-latest
+        permissions:
+            pull-requests: write
         steps:
             - name: Check PR description has a non-empty Summary section
               uses: actions/github-script@v7
               with:
                   script: |
+                      const { owner, repo } = context.repo;
+                      const issue_number = context.payload.pull_request.number;
                       const body = context.payload.pull_request.body || '';
                       const match = body.match(/^##\s+Summary\s*\r?\n([\s\S]*?)(?=\r?\n##\s|$)/im);
                       const summaryText = match
@@ -75,7 +79,25 @@ jobs:
                         : '';
 
                       if (!summaryText) {
-                        core.setFailed('PR description must include a non-empty "## Summary" section describing your changes.');
+                        const message = 'Please fill in the `## Summary` section in the PR description to describe your changes.';
+                        if (context.payload.pull_request.head.repo.full_name === `${owner}/${repo}`) {
+                          const { data: comments } = await github.rest.issues.listComments({
+                            owner,
+                            repo,
+                            issue_number,
+                            per_page: 20,
+                          });
+                          const alreadyCommented = comments.some(c => c.body && c.body.includes(message));
+                          if (!alreadyCommented) {
+                            await github.rest.issues.createComment({
+                              owner,
+                              repo,
+                              issue_number,
+                              body: `⚠️ ${message}`,
+                            });
+                          }
+                        }
+                        core.setFailed(message);
                       }
 
     cdp-workflows:

@@ -57,6 +57,16 @@ Feature: Record catch weights for selected species
         And I save and continue
         Then a message containing "must be higher than" is displayed
 
+    Scenario: Reject 0kg when all weight fields are zero
+        When I select the species "Atlantic salmon"
+        And I add a below minimum size weight
+        And I add a legally discarded weight
+        And I enter "0" in the "above minimum size retained" weight field
+        And I enter "0" in the "below minimum size retained" weight field
+        And I enter "0" in the "legally discarded" weight field
+        And I save and continue
+        Then a message containing "must be more than 0kg" is displayed
+
     Scenario Outline: Reject invalid values in each species weight field
         When I select the species "Atlantic salmon"
         And I add a below minimum size weight
@@ -65,19 +75,14 @@ Feature: Record catch weights for selected species
         And I enter "2" in the "below minimum size retained" weight field
         And I enter "1" in the "legally discarded" weight field
 
-        When I enter "0" in the "<field>" weight field
-        And I save and continue
-        Then a message containing "must be more than 0kg" is displayed
-
-        When I enter "<valid weight>" in the "<field>" weight field
-        And I enter "10001" in the "<field>" weight field
+        When I enter "10001" in the "<field>" weight field
         And I save and continue
         Then a message containing "must be 10,000kg or less" is displayed
 
         When I enter "<valid weight>" in the "<field>" weight field
         And I enter "10.55" in the "<field>" weight field
         And I save and continue
-        Then a message containing "number with up to one decimal place" is displayed
+        Then a message containing "number with up to 1 decimal place" is displayed
 
         When I enter "<valid weight>" in the "<field>" weight field
         And I enter "-5" in the "<field>" weight field

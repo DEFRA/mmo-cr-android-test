@@ -52,6 +52,10 @@ Then('the retained weight field is displayed', async () => {
     await expect(selectedSpeciesPage.retainedWeightField).toBeDisplayed();
 });
 
+Then('the retained weight field is not displayed', async () => {
+    await expect(selectedSpeciesPage.retainedWeightField).not.toBeDisplayed();
+});
+
 Then('the below minimum size weight field is displayed', async () => {
     await expect(selectedSpeciesPage.belowMinWeightField).toBeDisplayed();
 });

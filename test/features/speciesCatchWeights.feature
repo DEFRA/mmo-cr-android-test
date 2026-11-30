@@ -112,3 +112,11 @@ Feature: Record catch weights for selected species
     Scenario: Open species removal options
         When I choose to remove a species
         Then a message containing "Remove" is displayed
+
+    Scenario: Untick a selected species and require at least one species
+        When I select the species "Atlantic salmon"
+        Then the retained weight field is displayed
+        When I select the species "Atlantic salmon"
+        Then the retained weight field is not displayed
+        When I save and continue
+        Then I should be on the selected species page

@@ -14,22 +14,20 @@ export class SelectedSpeciesPage extends BasePage {
         );
     }
 
+    private weightField(label: string) {
+        return $(`//android.widget.EditText[.//android.view.View[@content-desc="${label}"]]`);
+    }
+
     get retainedWeightField() {
-        return $(
-            '//android.widget.TextView[@text="Weight above minimum size retained (kg)"]/following-sibling::android.widget.EditText[1]',
-        );
+        return this.weightField('Weight above minimum size retained (kg)');
     }
 
     get belowMinWeightField() {
-        return $(
-            '//android.widget.TextView[@text="Weight below minimum size retained (kg)"]/following-sibling::android.widget.EditText[1]',
-        );
+        return this.weightField('Weight below minimum size retained (kg)');
     }
 
     get discardedWeightField() {
-        return $(
-            '//android.widget.TextView[@text="Weight legally discarded (kg)"]/following-sibling::android.widget.EditText[1]',
-        );
+        return this.weightField('Weight legally discarded (kg)');
     }
 
     get addBelowMinWeightButton() {

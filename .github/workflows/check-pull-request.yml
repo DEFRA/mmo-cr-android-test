@@ -79,7 +79,7 @@ jobs:
                         : '';
 
                       if (!summaryText) {
-                        const message = 'Please fill in the `## Summary` section in the PR description to describe your changes.';
+                        const message = 'Please fill in the `## Summary` section in the PR description (you can generate it using GitHub Copilot in the PR editor and paste it under `## Summary`).';
                         if (context.payload.pull_request.head.repo.full_name === `${owner}/${repo}`) {
                           const { data: comments } = await github.rest.issues.listComments({
                             owner,

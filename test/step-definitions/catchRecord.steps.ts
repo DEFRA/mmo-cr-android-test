@@ -29,30 +29,21 @@ When('I select vessel {string}', async (vessel: string) => {
 });
 
 When(
-    /^I (try to )?enter a trip start date of (today|\d+ days? ago)$/,
-    async (tryTo: string | undefined, when: string) => {
+    /^I (try to )?enter a trip (start|end) date of (today|\d+ days? ago)$/,
+    async (tryOnly: string | undefined, bound: 'start' | 'end', when: string) => {
         const { day, month, year } = dateFromPhrase(when);
-        await tripTodayPage.heading.waitForDisplayed();
-        await tripTodayPage.selectNo();
-        if (tryTo) {
-            await tripStartDatePage.enterDate(day, month, year);
-            await tripStartDatePage.saveAndContinue();
+        if (bound === 'start') {
+            await tripTodayPage.heading.waitForDisplayed();
+            await tripTodayPage.selectNo();
         } else {
-            await tripStartDatePage.enterDateAndContinue(day, month, year);
+            await tripEndDatePage.heading.waitForDisplayed();
         }
-    },
-);
-
-When(
-    /^I (try to )?enter a trip end date of (today|\d+ days? ago)$/,
-    async (tryTo: string | undefined, when: string) => {
-        const { day, month, year } = dateFromPhrase(when);
-        await tripEndDatePage.heading.waitForDisplayed();
-        if (tryTo) {
-            await tripEndDatePage.enterDate(day, month, year);
-            await tripEndDatePage.saveAndContinue();
+        const page = bound === 'start' ? tripStartDatePage : tripEndDatePage;
+        if (tryOnly) {
+            await page.enterDate(day, month, year);
+            await page.saveAndContinue();
         } else {
-            await tripEndDatePage.enterDateAndContinue(day, month, year);
+            await page.enterDateAndContinue(day, month, year);
         }
     },
 );

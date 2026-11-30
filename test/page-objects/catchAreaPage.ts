@@ -26,13 +26,14 @@ export class CatchAreaPage extends BasePage {
         return (await this.map.getAttribute('content-desc')) ?? '';
     }
 
-    private extractAreaCode(description: string): string | null {
-        return description.match(/Selected area:\s*(\S+)/)?.[1] ?? null;
+    private parseAreaCode(description: string): string | null {
+        const match = description.match(/Selected area:\s*(\S+)/);
+        return match?.[1] ?? null;
     }
 
     async getSelectedAreaCode(): Promise<string | null> {
         logStep('Getting selected area code');
-        return this.extractAreaCode(await this.getMapDescription());
+        return this.parseAreaCode(await this.getMapDescription());
     }
 
     async isAreaSelected(): Promise<boolean> {
@@ -100,7 +101,7 @@ export class CatchAreaPage extends BasePage {
             const selected = await browser
                 .waitUntil(
                     async () => {
-                        selectedCode = this.extractAreaCode(await this.getMapDescription());
+                        selectedCode = this.parseAreaCode(await this.getMapDescription());
                         return selectedCode !== null;
                     },
                     {

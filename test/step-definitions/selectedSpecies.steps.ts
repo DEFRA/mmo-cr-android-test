@@ -24,20 +24,24 @@ When('I clear the retained weight', async () => {
     await selectedSpeciesPage.retainedWeightField.clearValue();
 });
 
+const weightSetters: Record<string, (weight: string) => Promise<void>> = {
+    'above minimum size retained': (w) => selectedSpeciesPage.enterRetainedWeight(w),
+    'below minimum size retained': (w) => selectedSpeciesPage.enterBelowMinWeight(w),
+    'legally discarded': (w) => selectedSpeciesPage.enterDiscardedWeight(w),
+};
+
+const weightFieldGetters = {
+    retained: () => selectedSpeciesPage.retainedWeightField,
+    'below minimum size': () => selectedSpeciesPage.belowMinWeightField,
+    'legally discarded': () => selectedSpeciesPage.discardedWeightField,
+} as const;
+
 When('I enter {string} in the {string} weight field', async (weight: string, field: string) => {
-    switch (field) {
-        case 'above minimum size retained':
-            await selectedSpeciesPage.enterRetainedWeight(weight);
-            break;
-        case 'below minimum size retained':
-            await selectedSpeciesPage.enterBelowMinWeight(weight);
-            break;
-        case 'legally discarded':
-            await selectedSpeciesPage.enterDiscardedWeight(weight);
-            break;
-        default:
-            throw new Error(`Unsupported species weight field: ${field}`);
+    const setWeight = weightSetters[field];
+    if (!setWeight) {
+        throw new Error(`Unsupported species weight field: ${field}`);
     }
+    await setWeight(weight);
 });
 
 When('I choose to add another species', async () => {
@@ -48,14 +52,17 @@ When('I choose to remove a species', async () => {
     await selectedSpeciesPage.clickRemoveSpecies();
 });
 
-Then('the retained weight field is displayed', async () => {
-    await expect(selectedSpeciesPage.retainedWeightField).toBeDisplayed();
-});
-
-Then('the below minimum size weight field is displayed', async () => {
-    await expect(selectedSpeciesPage.belowMinWeightField).toBeDisplayed();
-});
-
-Then('the legally discarded weight field is displayed', async () => {
-    await expect(selectedSpeciesPage.discardedWeightField).toBeDisplayed();
-});
+Then(
+    /^the (retained|below minimum size|legally discarded) weight field is (not )?displayed$/,
+    async (
+        field: 'retained' | 'below minimum size' | 'legally discarded',
+        negated: string | undefined,
+    ) => {
+        const element = weightFieldGetters[field]();
+        if (negated) {
+            await expect(element).not.toBeDisplayed();
+        } else {
+            await expect(element).toBeDisplayed();
+        }
+    },
+);

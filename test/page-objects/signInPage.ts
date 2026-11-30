@@ -86,8 +86,12 @@ export class SignInPage extends BasePage {
 
     async openCreateAccount() {
         logStep('Opening create account link');
-        await this.createAccountLink.waitForDisplayed();
-        await this.createAccountLink.click();
+        await this.tap(this.createAccountLink);
+    }
+
+    async openForgottenPassword() {
+        logStep('Opening forgotten password link');
+        await this.tap(this.forgottenPasswordLink);
     }
 }
 

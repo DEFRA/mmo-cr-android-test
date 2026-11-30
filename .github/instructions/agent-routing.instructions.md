@@ -1,11 +1,11 @@
 ---
 applyTo: '**'
-description: 'Route pasted BDD/Gherkin and Android page source XML to the matching custom agent'
+description: 'Route pasted BDD/Gherkin and Android page source XML to the matching custom agent, and define shared repo conventions'
 ---
 
-# Agent routing
+# Agent routing & shared conventions
 
-Android-only WebdriverIO + Appium + Cucumber (TypeScript) tests for the Record Your Catch app. See `README.md` for setup and conventions.
+Android-only WebdriverIO v10 + Appium (UiAutomator2) + Cucumber (`@wdio/cucumber-framework`) + Allure, TypeScript (ESM, `"type": "module"`), Page Object Model for the Record Your Catch app. See `README.md` for setup.
 
 ## Route pasted input to the matching custom agent
 
@@ -16,8 +16,19 @@ Check every user message before doing anything else:
 
 After the agent finishes, summarise the files it created or changed and the result of its checks.
 
-## Checks
+## Shared repo facts
 
-- `npm run steps:check` — Cucumber dry run; fails if any feature step has no step definition (`@manual` scenarios excluded).
-- `npm run typecheck`, `npm run lint`, `npm run format:check`.
-- Running scenarios needs an Android emulator, Appium and `ANDROID_TEST_EMAIL` / `ANDROID_TEST_PASSWORD`: `npm run test:android:feature -- <feature path>`.
+- **No iOS:** This repo is Android-only; never create iOS paths or files.
+- **Logging:** Use `logStep`, `logInfo`, `logWarn`, `logError` from `test/common/logger.ts`. Never add `allureReporter.step` wrappers (Allure reports each Cucumber step).
+- **Shared `BasePage` (`test/page-objects/base/basePage.ts`):** Provides `offlineBanner`, `offlineBannerLabel`, `saveAndContinueButton`, `saveAndContinue()`, `hideKeyboard()`, `setFieldValue(getter, value)`, `scrollUntilDisplayed(element, options)`, `openApp()`, `close()`. `homePage` provides `homeTab`, `goToHome()`, `openDraftRecord()`, `continueDraftRecord()`, `deleteDraftRecord()`. Do not re-declare these.
+- **Live MCP grounding (`appium-mcp` / `wdio-mcp`):** Only start/attach a session when resolving or confirming an ambiguous/missing selector; never spin one up for screens already covered.
+    - **Appium MCP:** `appium-mcp-select_device` (Android) → `appium-mcp-appium_session_management` (`action=create`) → `appium-mcp-appium_get_page_source` / `appium-mcp-generate_locators` / `appium-mcp-appium_find_element` / `appium-mcp-appium_screenshot`.
+    - **WebdriverIO MCP:** `wdio-mcp-start_session`, `wdio-mcp-snapshot`, `wdio-mcp-get_screenshot`.
+    - **Always close sessions** (`appium-mcp-appium_session_management` `action=delete` / `wdio-mcp-close_session`) when finished.
+
+## Checks & running tests
+
+- **Static checks:** `npm run format && npm run git:pre-commit-hook && npm run steps:check` (`git:pre-commit-hook` runs `format:check`, `lint`, and `typecheck`; `steps:check` runs Cucumber dry-run excluding `@manual`).
+- **Running scenarios:** Requires an Android emulator/device + Appium + `ANDROID_TEST_EMAIL` / `ANDROID_TEST_PASSWORD`:
+    - Local Android: `npm run test:android:feature -- <feature path>` (filter by tag using `CUCUMBER_TAGS='@tag'`, not `--cucumberOpts.tagExpression`, which Cucumber v13 removed).
+    - BrowserStack: `NODE_USE_ENV_PROXY=1 npm run test:android:browserstack:feature -- <feature path>`.

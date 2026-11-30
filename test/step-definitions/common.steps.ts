@@ -53,7 +53,7 @@ When('I save and continue', async () => {
     await currentPage.saveAndContinue();
 });
 
-When('I wait {int} seconds', async (seconds: number) => {
+When('I wait {int} seconds', { timeout: 5 * 60 * 1000 }, async (seconds: number) => {
     logStep(`Waiting ${seconds} seconds`);
     await browser.pause(seconds * 1000);
 });

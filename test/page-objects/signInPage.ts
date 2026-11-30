@@ -6,6 +6,14 @@ export class SignInPage extends BasePage {
         return $('//android.widget.TextView[@text="Sign in" and @heading="true"]');
     }
 
+    get emailLabel() {
+        return $('//android.view.View[@content-desc="Email address"]');
+    }
+
+    get passwordLabel() {
+        return $('//android.view.View[@content-desc="Password"]');
+    }
+
     get emailField() {
         return $('//android.widget.EditText[@password="false"]');
     }
@@ -22,6 +30,10 @@ export class SignInPage extends BasePage {
 
     get forgottenPasswordLink() {
         return $('//android.widget.Button[@text="Forgotten your password?"]');
+    }
+
+    get helpHeading() {
+        return $('//android.widget.TextView[@text="Having trouble signing in?"]');
     }
 
     get createAccountLink() {
@@ -64,7 +76,12 @@ export class SignInPage extends BasePage {
         logStep('Signing in');
         await this.enterEmail(email);
         await this.enterPassword(password);
-        await this.signInButton.click();
+        await this.submitSignInForm();
+    }
+
+    async submitSignInForm() {
+        logStep('Submitting sign-in form');
+        await this.tap(this.signInButton);
     }
 
     async openCreateAccount() {

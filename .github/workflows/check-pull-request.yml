@@ -59,6 +59,25 @@ jobs:
                         body: updatedBody,
                       });
 
+    pr-summary:
+        name: Validate PR Summary
+        if: github.event_name == 'pull_request'
+        runs-on: ubuntu-latest
+        steps:
+            - name: Check PR description has a non-empty Summary section
+              uses: actions/github-script@v7
+              with:
+                  script: |
+                      const body = context.payload.pull_request.body || '';
+                      const match = body.match(/^##\s+Summary\s*\r?\n([\s\S]*?)(?=\r?\n##\s|$)/im);
+                      const summaryText = match
+                        ? match[1].replace(/<!--[\s\S]*?-->/g, '').trim()
+                        : '';
+
+                      if (!summaryText) {
+                        core.setFailed('PR description must include a non-empty "## Summary" section describing your changes.');
+                      }
+
     cdp-workflows:
         name: Run Pull Request Checks
         runs-on: ubuntu-latest

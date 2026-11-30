@@ -1,7 +1,12 @@
 import { BasePage } from './base/basePage';
 import { logStep } from '../common/logger';
 
+// Live-verified against emulator-5554 via Appium UI hierarchy.
 export class SignInPage extends BasePage {
+    get govUkLogo() {
+        return $('~GOV.UK Crown Logo');
+    }
+
     get heading() {
         return $('//android.widget.TextView[@text="Sign in" and @heading="true"]');
     }
@@ -58,6 +63,10 @@ export class SignInPage extends BasePage {
 
     get skipperOrAgentInstructions() {
         return $('//android.widget.TextView[contains(@text, "Ask your vessel owner to add you")]');
+    }
+
+    errorContaining(text: string) {
+        return $(`//*[contains(@text, "${text}") or contains(@content-desc, "${text}")]`);
     }
 
     async enterEmail(email: string) {

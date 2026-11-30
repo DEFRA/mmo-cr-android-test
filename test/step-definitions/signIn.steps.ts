@@ -71,6 +71,7 @@ When('I scroll the create account instructions into view', async () => {
 });
 
 Then('the sign-in controls are displayed', async () => {
+    await expect(signInPage.govUkLogo).toBeDisplayed();
     await expect(signInPage.heading).toBeDisplayed();
     await expect(signInPage.emailLabel).toBeDisplayed();
     await expect(signInPage.emailField).toBeDisplayed();
@@ -122,4 +123,8 @@ Then('the create account instructions are hidden', async () => {
 
 Then('the sign-in button is displayed', async () => {
     await expect(signInPage.signInButton).toBeDisplayed();
+});
+
+Then('a sign-in error containing {string} is displayed', async (text: string) => {
+    await expect(signInPage.errorContaining(text)).toBeDisplayed();
 });

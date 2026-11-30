@@ -14,22 +14,20 @@ export class SelectedSpeciesPage extends BasePage {
         );
     }
 
+    private weightField(label: string) {
+        return $(`//android.widget.EditText[.//android.view.View[@content-desc="${label}"]]`);
+    }
+
     get retainedWeightField() {
-        return $(
-            '//android.widget.TextView[@text="Weight above minimum size retained (kg)"]/following-sibling::android.widget.EditText[1]',
-        );
+        return this.weightField('Weight above minimum size retained (kg)');
     }
 
     get belowMinWeightField() {
-        return $(
-            '//android.widget.TextView[@text="Weight below minimum size retained (kg)"]/following-sibling::android.widget.EditText[1]',
-        );
+        return this.weightField('Weight below minimum size retained (kg)');
     }
 
     get discardedWeightField() {
-        return $(
-            '//android.widget.TextView[@text="Weight legally discarded (kg)"]/following-sibling::android.widget.EditText[1]',
-        );
+        return this.weightField('Weight legally discarded (kg)');
     }
 
     get addBelowMinWeightButton() {
@@ -54,21 +52,13 @@ export class SelectedSpeciesPage extends BasePage {
 
     async selectSpeciesCheckbox(speciesName: string) {
         logStep(`Selecting species checkbox ${speciesName}`);
-        const row = this.speciesItemRow(speciesName);
-        await row.waitForDisplayed();
-        await row.click();
+        await this.tap(this.speciesItemRow(speciesName));
     }
 
     private async fill(field: ChainablePromiseElement, weight: string | number) {
         await this.scrollUntilDisplayed(field);
         await field.waitForDisplayed();
         await field.setValue(weight.toString());
-    }
-
-    private async tap(button: ChainablePromiseElement) {
-        await this.scrollUntilDisplayed(button);
-        await button.waitForDisplayed();
-        await button.click();
     }
 
     async enterRetainedWeight(weight: string | number) {
@@ -88,24 +78,22 @@ export class SelectedSpeciesPage extends BasePage {
 
     async clickAddBelowMinWeight() {
         logStep('Clicking add below minimum weight');
-        await this.tap(this.addBelowMinWeightButton);
+        await this.tap(this.addBelowMinWeightButton, true);
     }
 
     async clickAddDiscardedWeight() {
         logStep('Clicking add discarded weight');
-        await this.tap(this.addDiscardedWeightButton);
+        await this.tap(this.addDiscardedWeightButton, true);
     }
 
     async clickRemoveSpecies() {
         logStep('Clicking remove species');
-        await this.removeSpeciesLink.waitForDisplayed();
-        await this.removeSpeciesLink.click();
+        await this.tap(this.removeSpeciesLink);
     }
 
     async clickAddSpecies() {
         logStep('Clicking add species');
-        await this.addSpeciesLink.waitForDisplayed();
-        await this.addSpeciesLink.click();
+        await this.tap(this.addSpeciesLink);
     }
 }
 

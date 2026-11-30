@@ -6,17 +6,16 @@ import submissionSuccessPage from '../page-objects/submissionSuccessPage';
 import { completedCatchRecordData, offlineCatchRecordData } from '../data/catchRecordSync.data';
 import type { CatchRecordWorld } from '../support/world';
 
-async function createSubmittedCatchRecord() {
-    await androidFlowNavigator.submitCatchRecord(completedCatchRecordData);
-    await expect(submissionSuccessPage.heading).toBeDisplayed();
-    await submissionSuccessPage.clickViewRecords();
-    await homePage.waitForRecordWithStatus('Submitted');
-}
-
-async function createUnsentCatchRecord(status = 'Unsent') {
-    await NetworkHelper.goOffline();
-    await androidFlowNavigator.submitCatchRecord(offlineCatchRecordData);
-    await expect(submissionSuccessPage.offlineBanner).toBeDisplayed();
+async function createCatchRecordWithStatus(status: string, offline: boolean) {
+    if (offline) {
+        await NetworkHelper.goOffline();
+    }
+    await androidFlowNavigator.submitCatchRecord(
+        offline ? offlineCatchRecordData : completedCatchRecordData,
+    );
+    await expect(
+        offline ? submissionSuccessPage.offlineBanner : submissionSuccessPage.heading,
+    ).toBeDisplayed();
     await submissionSuccessPage.clickViewRecords();
     await homePage.waitForRecordWithStatus(status);
 }
@@ -47,7 +46,7 @@ When('I minimise the app for {int} seconds', async (seconds: number) => {
 });
 
 Given('I have a catch record awaiting sync', async () => {
-    await createUnsentCatchRecord();
+    await createCatchRecordWithStatus('Unsent', true);
 });
 
 Given('I have a catch record with status {string}', async (status: string) => {
@@ -57,10 +56,10 @@ Given('I have a catch record with status {string}', async (status: string) => {
             break;
         case 'Unsent':
         case 'Complete/Pending':
-            await createUnsentCatchRecord(status);
+            await createCatchRecordWithStatus(status, true);
             break;
         case 'Submitted':
-            await createSubmittedCatchRecord();
+            await createCatchRecordWithStatus('Submitted', false);
             break;
         default:
             throw new Error(`Unsupported catch record status: ${status}`);

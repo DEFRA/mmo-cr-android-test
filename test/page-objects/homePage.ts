@@ -65,10 +65,12 @@ export class HomePage extends BasePage {
         );
     }
 
-    async openDraftRecord() {
+    async openDraftRecord(waitForDraft = true) {
         logStep('Opening draft catch record');
         const draft = this.recordWithStatus('Draft');
-        await this.waitForRecordWithStatus('Draft');
+        if (waitForDraft) {
+            await this.waitForRecordWithStatus('Draft');
+        }
         await draft.click();
         await this.completeDraftOption.waitForDisplayed();
     }
@@ -89,8 +91,7 @@ export class HomePage extends BasePage {
             return;
         }
         logStep('Navigating to home page');
-        await this.homeTab.waitForDisplayed();
-        await this.homeTab.click();
+        await this.tap(this.homeTab);
         await this.heading.waitForDisplayed();
     }
 
@@ -103,19 +104,17 @@ export class HomePage extends BasePage {
         if (!tripId) {
             throw new Error(`Could not read the Trip ID from draft record "${description}"`);
         }
-        await this.openDraftRecord();
+        await this.openDraftRecord(false);
         await this.deleteDraftOption.click();
         await this.saveAndContinue();
-        await this.confirmDeleteDraftButton.waitForDisplayed();
-        await this.confirmDeleteDraftButton.click();
+        await this.tap(this.confirmDeleteDraftButton);
         await this.heading.waitForDisplayed();
         return tripId;
     }
 
     async clickCreateRecordButton() {
         logStep('Clicking create record button');
-        await this.createRecordButton.waitForDisplayed();
-        await this.createRecordButton.click();
+        await this.tap(this.createRecordButton);
     }
 }
 

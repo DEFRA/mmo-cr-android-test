@@ -1,0 +1,10 @@
+branch=$(git rev-parse --abbrev-ref HEAD)
+
+if [ "$branch" = "main" ] || [ "$branch" = "HEAD" ]; then
+  exit 0
+fi
+
+if ! printf '%s' "$branch" | grep -Eq '^feature/CRAR-[0-9]+_[a-z0-9]+([_-][a-z0-9]+)*$'; then
+  echo "Error: Branch '$branch' must match feature/CRAR-<number>_<description> (e.g. feature/CRAR-123_add_species_weight)" >&2
+  exit 1
+fi

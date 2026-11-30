@@ -34,8 +34,7 @@ export class SubmissionSuccessPage extends BasePage {
 
     async clickViewRecords() {
         logStep('Clicking view records');
-        await this.viewRecordsButton.waitForDisplayed();
-        await this.viewRecordsButton.click();
+        await this.tap(this.viewRecordsButton);
     }
 }
 

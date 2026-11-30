@@ -1,9 +1,22 @@
 import { BasePage } from './base/basePage';
 import { logStep } from '../common/logger';
 
+// Live-verified against emulator-5554 via Appium UI hierarchy.
 export class SignInPage extends BasePage {
+    get govUkLogo() {
+        return $('~GOV.UK Crown Logo');
+    }
+
     get heading() {
         return $('//android.widget.TextView[@text="Sign in" and @heading="true"]');
+    }
+
+    get emailLabel() {
+        return $('//android.view.View[@content-desc="Email address"]');
+    }
+
+    get passwordLabel() {
+        return $('//android.view.View[@content-desc="Password"]');
     }
 
     get emailField() {
@@ -22,6 +35,10 @@ export class SignInPage extends BasePage {
 
     get forgottenPasswordLink() {
         return $('//android.widget.Button[@text="Forgotten your password?"]');
+    }
+
+    get helpHeading() {
+        return $('//android.widget.TextView[@text="Having trouble signing in?"]');
     }
 
     get createAccountLink() {
@@ -48,6 +65,10 @@ export class SignInPage extends BasePage {
         return $('//android.widget.TextView[contains(@text, "Ask your vessel owner to add you")]');
     }
 
+    errorContaining(text: string) {
+        return $(`//*[contains(@text, "${text}") or contains(@content-desc, "${text}")]`);
+    }
+
     async enterEmail(email: string) {
         logStep('Entering email ' + email.substring(0, 3) + '***');
         await this.emailField.waitForDisplayed();
@@ -64,7 +85,12 @@ export class SignInPage extends BasePage {
         logStep('Signing in');
         await this.enterEmail(email);
         await this.enterPassword(password);
-        await this.signInButton.click();
+        await this.submitSignInForm();
+    }
+
+    async submitSignInForm() {
+        logStep('Submitting sign-in form');
+        await this.tap(this.signInButton);
     }
 
     async openCreateAccount() {

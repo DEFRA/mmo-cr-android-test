@@ -29,6 +29,13 @@ export class ResetPasswordPage extends BasePage {
         );
     }
 
+    // unverified: network/service error text not yet captured from live XML.
+    get networkErrorMessage() {
+        return $(
+            '//android.widget.TextView[contains(@text, "network") or contains(@text, "connection") or contains(@text, "offline") or contains(@text, "try again") or contains(@text, "error")]',
+        );
+    }
+
     async enterEmail(email: string) {
         logStep(`Entering reset password email ${email.substring(0, 3)}***`);
         await this.setFieldValue(() => this.emailField, email);

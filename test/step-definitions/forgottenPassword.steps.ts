@@ -107,6 +107,11 @@ When('I select sign in from the password reset confirmation', async () => {
     await passwordResetSuccessPage.clickSignIn();
 });
 
+When('I sign in with the test account email and password {string}', async (password: string) => {
+    const { email } = getAndroidTestCredentials();
+    await signInPage.signIn(email, password);
+});
+
 Then('the reset password controls are displayed', async () => {
     await expect(resetPasswordPage.heading).toBeDisplayed();
     await expect(resetPasswordPage.guidance).toBeDisplayed();
@@ -116,6 +121,14 @@ Then('the reset password controls are displayed', async () => {
 
 Then('a reset password validation error is displayed', async () => {
     await expect(resetPasswordPage.inlineValidationError).toBeDisplayed();
+});
+
+Then('a network or service error message is displayed', async () => {
+    await expect(resetPasswordPage.networkErrorMessage).toBeDisplayed();
+});
+
+Then('the send reset code button is displayed', async () => {
+    await expect(resetPasswordPage.sendResetCodeButton).toBeDisplayed();
 });
 
 Then('a generic check your email confirmation is displayed', async () => {

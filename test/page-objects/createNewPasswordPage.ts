@@ -70,22 +70,17 @@ export class CreateNewPasswordPage extends BasePage {
 
     async toggleNewPasswordVisibility(action: 'Show' | 'Hide') {
         logStep(`Selecting ${action} for new password`);
-        const button = this.newPasswordToggle(action);
-        await button.waitForDisplayed();
-        await button.click();
+        await this.tap(this.newPasswordToggle(action));
     }
 
     async toggleConfirmNewPasswordVisibility(action: 'Show' | 'Hide') {
         logStep(`Selecting ${action} for confirm new password`);
-        const button = this.confirmNewPasswordToggle(action);
-        await button.waitForDisplayed();
-        await button.click();
+        await this.tap(this.confirmNewPasswordToggle(action));
     }
 
     async saveNewPassword() {
         logStep('Saving new password');
-        await this.saveNewPasswordButton.waitForDisplayed();
-        await this.saveNewPasswordButton.click();
+        await this.tap(this.saveNewPasswordButton);
     }
 }
 

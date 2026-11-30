@@ -17,8 +17,7 @@ export class PasswordResetSuccessPage extends BasePage {
 
     async clickSignIn() {
         logStep('Clicking Sign in from password reset confirmation');
-        await this.signInButton.waitForDisplayed();
-        await this.signInButton.click();
+        await this.tap(this.signInButton);
     }
 }
 

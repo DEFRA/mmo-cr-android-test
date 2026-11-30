@@ -59,6 +59,14 @@ export class BasePage {
         throw new Error(`Field text is not "${value}" after ${attempts} attempts`);
     }
 
+    protected async tap(element: ChainablePromiseElement, scroll = false) {
+        if (scroll) {
+            await this.scrollUntilDisplayed(element);
+        }
+        await element.waitForDisplayed();
+        await element.click();
+    }
+
     async saveAndContinue() {
         logStep('Clicking Save and Continue');
         try {

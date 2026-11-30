@@ -34,6 +34,15 @@ async function runGmailCli(args: string[]): Promise<string> {
     }
 }
 
+function isMessageOlderThanRequest(rawEmail: string, sinceMs?: number): boolean {
+    if (sinceMs === undefined) {
+        return false;
+    }
+    const dateMatch = rawEmail.match(/^Date:\s*(.+)$/im);
+    const msgTime = dateMatch?.[1] ? Date.parse(dateMatch[1].trim()) : Number.NaN;
+    return !Number.isNaN(msgTime) && msgTime < sinceMs - 15000;
+}
+
 async function fetchCodeFromGmailCli(sinceMs?: number): Promise<string> {
     const stdout = await runGmailCli([
         'readonly',
@@ -42,12 +51,8 @@ async function fetchCodeFromGmailCli(sinceMs?: number): Promise<string> {
         '--max',
         '1',
     ]);
-    if (sinceMs !== undefined) {
-        const dateMatch = stdout.match(/^Date:\s*(.+)$/m);
-        const msgTime = dateMatch?.[1] ? Date.parse(dateMatch[1].trim()) : Number.NaN;
-        if (!Number.isNaN(msgTime) && msgTime < sinceMs - 15000) {
-            throw new Error('Latest Gmail verification email is older than the current request.');
-        }
+    if (isMessageOlderThanRequest(stdout, sinceMs)) {
+        throw new Error('Latest Gmail verification email is older than the current request.');
     }
     const code = extractVerificationCode(stdout);
     if (!code) {
@@ -56,7 +61,7 @@ async function fetchCodeFromGmailCli(sinceMs?: number): Promise<string> {
     return code;
 }
 
-function runImapSession(user: string, appPassword: string): Promise<string> {
+function runImapSession(user: string, appPassword: string, sinceMs?: number): Promise<string> {
     return new Promise((resolve, reject) => {
         const socket = tls.connect(993, 'imap.gmail.com', { servername: 'imap.gmail.com' });
         let buffer = '';
@@ -120,11 +125,19 @@ function runImapSession(user: string, appPassword: string): Promise<string> {
                 }
                 step = 4;
                 buffer = '';
-                send(`A4 FETCH ${latestId} BODY[TEXT]`);
+                send(`A4 FETCH ${latestId} (BODY.PEEK[HEADER.FIELDS (DATE)] BODY.PEEK[TEXT])`);
                 return;
             }
             if (step === 4 && buffer.includes('A4 OK')) {
                 send('A5 LOGOUT');
+                if (isMessageOlderThanRequest(buffer, sinceMs)) {
+                    finish(
+                        new Error(
+                            'Latest Gmail verification email is older than the current request.',
+                        ),
+                    );
+                    return;
+                }
                 const code = extractVerificationCode(buffer);
                 if (!code) {
                     finish(new Error('Could not parse verification code from IMAP email body.'));
@@ -141,7 +154,7 @@ function runImapSession(user: string, appPassword: string): Promise<string> {
 }
 
 const DEFAULT_POLL_TIMEOUT_MS = 2 * 60 * 1000;
-const DEFAULT_POLL_INTERVAL_MS = 10 * 1000;
+const DEFAULT_POLL_INTERVAL_MS = 5 * 1000;
 
 function sleep(ms: number): Promise<void> {
     return new Promise((resolve) => setTimeout(resolve, ms));
@@ -153,7 +166,7 @@ async function fetchLatestResetCodeOnce(sinceMs?: number): Promise<string> {
     if (gmailUser && gmailAppPassword) {
         logStep('Fetching latest reset code from Gmail via IMAP');
         try {
-            return await runImapSession(gmailUser, gmailAppPassword);
+            return await runImapSession(gmailUser, gmailAppPassword, sinceMs);
         } catch (err) {
             const reason = err instanceof Error ? err.message : String(err);
             logInfo(`IMAP fetch failed (${reason}); falling back to gmail CLI`);

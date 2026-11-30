@@ -43,8 +43,7 @@ export class ResetPasswordPage extends BasePage {
 
     async submitResetCodeRequest() {
         logStep('Submitting reset code request');
-        await this.sendResetCodeButton.waitForDisplayed();
-        await this.sendResetCodeButton.click();
+        await this.tap(this.sendResetCodeButton);
     }
 }
 

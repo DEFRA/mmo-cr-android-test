@@ -28,33 +28,25 @@ When('I select vessel {string}', async (vessel: string) => {
     await androidFlowNavigator.selectVessel(vessel);
 });
 
-When(/^I enter a trip start date of (today|\d+ days? ago)$/, async (when: string) => {
-    const { day, month, year } = dateFromPhrase(when);
-    await tripTodayPage.heading.waitForDisplayed();
-    await tripTodayPage.selectNo();
-    await tripStartDatePage.enterDateAndContinue(day, month, year);
-});
-
-When(/^I enter a trip end date of (today|\d+ days? ago)$/, async (when: string) => {
-    const { day, month, year } = dateFromPhrase(when);
-    await tripEndDatePage.heading.waitForDisplayed();
-    await tripEndDatePage.enterDateAndContinue(day, month, year);
-});
-
-When(/^I try to enter a trip start date of (today|\d+ days? ago)$/, async (when: string) => {
-    const { day, month, year } = dateFromPhrase(when);
-    await tripTodayPage.heading.waitForDisplayed();
-    await tripTodayPage.selectNo();
-    await tripStartDatePage.enterDate(day, month, year);
-    await tripStartDatePage.saveAndContinue();
-});
-
-When(/^I try to enter a trip end date of (today|\d+ days? ago)$/, async (when: string) => {
-    const { day, month, year } = dateFromPhrase(when);
-    await tripEndDatePage.heading.waitForDisplayed();
-    await tripEndDatePage.enterDate(day, month, year);
-    await tripEndDatePage.saveAndContinue();
-});
+When(
+    /^I (try to )?enter a trip (start|end) date of (today|\d+ days? ago)$/,
+    async (tryOnly: string | undefined, bound: 'start' | 'end', when: string) => {
+        const { day, month, year } = dateFromPhrase(when);
+        if (bound === 'start') {
+            await tripTodayPage.heading.waitForDisplayed();
+            await tripTodayPage.selectNo();
+        } else {
+            await tripEndDatePage.heading.waitForDisplayed();
+        }
+        const page = bound === 'start' ? tripStartDatePage : tripEndDatePage;
+        if (tryOnly) {
+            await page.enterDate(day, month, year);
+            await page.saveAndContinue();
+        } else {
+            await page.enterDateAndContinue(day, month, year);
+        }
+    },
+);
 
 When('I select a trip for today', async () => {
     await androidFlowNavigator.selectTripDates(true);

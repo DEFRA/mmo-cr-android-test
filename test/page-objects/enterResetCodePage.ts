@@ -10,9 +10,7 @@ export class EnterResetCodePage extends BasePage {
     }
 
     get checkEmailConfirmation() {
-        return $(
-            '//android.widget.TextView[@text="Enter the code we sent to your email address."]',
-        );
+        return this.guidance;
     }
 
     get guidance() {
@@ -55,14 +53,12 @@ export class EnterResetCodePage extends BasePage {
 
     async submitResetCode() {
         logStep('Submitting password reset code');
-        await this.continueButton.waitForDisplayed();
-        await this.continueButton.click();
+        await this.tap(this.continueButton);
     }
 
     async selectSendNewCode() {
         logStep('Selecting send a new code');
-        await this.sendNewCodeOption.waitForDisplayed();
-        await this.sendNewCodeOption.click();
+        await this.tap(this.sendNewCodeOption);
     }
 }
 

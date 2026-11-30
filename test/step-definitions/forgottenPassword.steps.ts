@@ -17,26 +17,26 @@ function requireResetCodeEnv(name: string): string {
     return value;
 }
 
-Given('I am on the reset your password screen', async () => {
-    await signInPage.openForgottenPassword();
-    await expect(resetPasswordPage.heading).toBeDisplayed();
-});
-
-Given('I am on the enter your reset code screen', async () => {
+async function navigateToEnterResetCodeScreen() {
     const { email } = getAndroidTestCredentials();
     await signInPage.openForgottenPassword();
     await resetPasswordPage.enterEmail(email);
     lastResetRequestAtMs = Date.now();
     await resetPasswordPage.submitResetCodeRequest();
     await expect(enterResetCodePage.heading).toBeDisplayed();
+}
+
+Given('I am on the reset your password screen', async () => {
+    await signInPage.openForgottenPassword();
+    await expect(resetPasswordPage.heading).toBeDisplayed();
+});
+
+Given('I am on the enter your reset code screen', async () => {
+    await navigateToEnterResetCodeScreen();
 });
 
 Given('I am on the create a new password screen', { timeout: 3 * 60 * 1000 }, async () => {
-    const { email } = getAndroidTestCredentials();
-    await signInPage.openForgottenPassword();
-    await resetPasswordPage.enterEmail(email);
-    lastResetRequestAtMs = Date.now();
-    await resetPasswordPage.submitResetCodeRequest();
+    await navigateToEnterResetCodeScreen();
     const resetCode = await getLatestResetCode(lastResetRequestAtMs);
     await enterResetCodePage.enterResetCode(resetCode);
     await enterResetCodePage.submitResetCode();
@@ -91,13 +91,16 @@ When('I enter confirm new password {string}', async (password: string) => {
     await createNewPasswordPage.enterConfirmNewPassword(password);
 });
 
-When('I select {string} for the new password field', async (action: string) => {
-    await createNewPasswordPage.toggleNewPasswordVisibility(action as 'Show' | 'Hide');
-});
-
-When('I select {string} for the confirm new password field', async (action: string) => {
-    await createNewPasswordPage.toggleConfirmNewPasswordVisibility(action as 'Show' | 'Hide');
-});
+When(
+    /^I select "(Show|Hide)" for the (new|confirm new) password field$/,
+    async (action: 'Show' | 'Hide', target: 'new' | 'confirm new') => {
+        if (target === 'new') {
+            await createNewPasswordPage.toggleNewPasswordVisibility(action);
+        } else {
+            await createNewPasswordPage.toggleConfirmNewPasswordVisibility(action);
+        }
+    },
+);
 
 When('I save the new password', async () => {
     await createNewPasswordPage.saveNewPassword();
@@ -165,25 +168,17 @@ Then('the create new password controls are displayed', async () => {
     await expect(createNewPasswordPage.saveNewPasswordButton).toBeDisplayed();
 });
 
-Then('the new password field is visible', async () => {
-    expect(await createNewPasswordPage.newPasswordField.getAttribute('password')).toBe('false');
-});
-
-Then('the new password field is masked', async () => {
-    expect(await createNewPasswordPage.newPasswordField.getAttribute('password')).toBe('true');
-});
-
-Then('the confirm new password field is visible', async () => {
-    expect(await createNewPasswordPage.confirmNewPasswordField.getAttribute('password')).toBe(
-        'false',
-    );
-});
-
-Then('the confirm new password field is masked', async () => {
-    expect(await createNewPasswordPage.confirmNewPasswordField.getAttribute('password')).toBe(
-        'true',
-    );
-});
+Then(
+    /^the (new|confirm new) password field is (visible|masked)$/,
+    async (target: 'new' | 'confirm new', state: 'visible' | 'masked') => {
+        const field =
+            target === 'new'
+                ? createNewPasswordPage.newPasswordField
+                : createNewPasswordPage.confirmNewPasswordField;
+        const expectedPasswordAttr = state === 'masked' ? 'true' : 'false';
+        expect(await field.getAttribute('password')).toBe(expectedPasswordAttr);
+    },
+);
 
 Then('a create new password validation error is displayed', async () => {
     await expect(createNewPasswordPage.inlineValidationError).toBeDisplayed();

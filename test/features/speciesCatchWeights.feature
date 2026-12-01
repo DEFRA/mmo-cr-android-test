@@ -12,7 +12,7 @@ Feature: Record catch weights for selected species
         And I select a trip for today
         And I select departure port "Hastings" and return port "Dover"
         And I select gear "Seine nets" with mesh size 10 and 10 shots
-        And I select catch area "38E95"
+        And I select a catch area from the map
         And I search "At" and add species "Atlantic salmon"
 
     Scenario: Display and edit weights for a selected species
@@ -41,6 +41,14 @@ Feature: Record catch weights for selected species
     Scenario: Save a species without optional weights
         When I select the species "Atlantic salmon"
         And I enter "5" in the "above minimum size retained" weight field
+        And I save and continue
+        Then a message containing "Is there any catch from this trip that you will not be landing straight away?" is displayed
+
+    Scenario: Save a species when opened optional weight fields are left blank
+        When I select the species "Atlantic salmon"
+        And I enter "5" in the "above minimum size retained" weight field
+        And I add a below minimum size weight
+        And I add a legally discarded weight
         And I save and continue
         Then a message containing "Is there any catch from this trip that you will not be landing straight away?" is displayed
 

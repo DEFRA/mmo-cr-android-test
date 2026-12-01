@@ -8,6 +8,7 @@ import { getLatestResetCode } from '../helpers/gmailOtpHelper';
 import { getAndroidTestCredentials } from '../helpers/testCredentials';
 
 let lastResetRequestAtMs: number | undefined;
+let lastRetrievedResetCode: string | undefined;
 
 function requireResetCodeEnv(name: string): string {
     const value = process.env[name];
@@ -22,6 +23,7 @@ async function navigateToEnterResetCodeScreen() {
     await signInPage.openForgottenPassword();
     await resetPasswordPage.enterEmail(email);
     lastResetRequestAtMs = Date.now();
+    lastRetrievedResetCode = undefined;
     await resetPasswordPage.submitResetCodeRequest();
     await expect(enterResetCodePage.heading).toBeDisplayed();
 }
@@ -58,6 +60,7 @@ When('I enter the test account email for password reset', async () => {
 
 When('I submit the reset code request', async () => {
     lastResetRequestAtMs = Date.now();
+    lastRetrievedResetCode = undefined;
     await resetPasswordPage.submitResetCodeRequest();
 });
 
@@ -68,6 +71,22 @@ When('I enter reset code {string}', async (code: string) => {
 When('I enter an expired reset code', async () => {
     const expiredCode = requireResetCodeEnv('ANDROID_EXPIRED_RESET_CODE');
     await enterResetCodePage.enterResetCode(expiredCode);
+});
+
+When('I retrieve the reset code from email', { timeout: 3 * 60 * 1000 }, async () => {
+    lastRetrievedResetCode = await getLatestResetCode(lastResetRequestAtMs);
+});
+
+When('I return to the Android app', async () => {
+    await enterResetCodePage.moveToBackground(1);
+    await enterResetCodePage.openApp();
+});
+
+When('I enter the retrieved reset code', async () => {
+    if (!lastRetrievedResetCode) {
+        throw new Error('No reset code has been retrieved from email in this scenario');
+    }
+    await enterResetCodePage.enterResetCode(lastRetrievedResetCode);
 });
 
 When('I enter the valid reset code from email', { timeout: 3 * 60 * 1000 }, async () => {
@@ -152,6 +171,10 @@ Then('a reset code validation error is displayed', async () => {
 
 Then('the send a new code option is displayed', async () => {
     await expect(enterResetCodePage.sendNewCodeOption).toBeDisplayed();
+});
+
+Then('the password-reset email contains a reset code', () => {
+    expect(lastRetrievedResetCode?.trim().length).toBeGreaterThan(0);
 });
 
 Then('the reset password email field is empty', async () => {

@@ -37,7 +37,7 @@ Given('I am on the enter your reset code screen', async () => {
     await navigateToEnterResetCodeScreen();
 });
 
-Given('I am on the create a new password screen', { timeout: 3 * 60 * 1000 }, async () => {
+Given('I am on the create a new password screen', { timeout: 6 * 60 * 1000 }, async () => {
     await navigateToEnterResetCodeScreen();
     const resetCode = await getLatestResetCode(lastResetRequestAtMs);
     await enterResetCodePage.enterResetCode(resetCode);
@@ -73,7 +73,7 @@ When('I enter an expired reset code', async () => {
     await enterResetCodePage.enterResetCode(expiredCode);
 });
 
-When('I retrieve the reset code from email', { timeout: 3 * 60 * 1000 }, async () => {
+When('I retrieve the reset code from email', { timeout: 6 * 60 * 1000 }, async () => {
     lastRetrievedResetCode = await getLatestResetCode(lastResetRequestAtMs);
 });
 
@@ -89,7 +89,7 @@ When('I enter the retrieved reset code', async () => {
     await enterResetCodePage.enterResetCode(lastRetrievedResetCode);
 });
 
-When('I enter the valid reset code from email', { timeout: 3 * 60 * 1000 }, async () => {
+When('I enter the valid reset code from email', { timeout: 6 * 60 * 1000 }, async () => {
     const resetCode = await getLatestResetCode(lastResetRequestAtMs);
     await enterResetCodePage.enterResetCode(resetCode);
 });

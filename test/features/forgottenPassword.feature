@@ -1,6 +1,10 @@
 @forgottenPassword
 Feature: Forgotten password reset flow
 
+    As a registered user of the Record Your Catch service
+    I want to request a password reset code and create a new password
+    So that access to the account can be regained securely
+
     Scenario: Displays the Reset your password screen from Sign in
         When I open the forgotten password link
         Then I should be on the reset your password page
@@ -12,6 +16,7 @@ Feature: Forgotten password reset flow
         And I submit the reset code request
         Then I should be on the reset your password page
         And a reset password validation error is displayed
+        And the send reset code button is displayed
 
         Examples:
             | email        |
@@ -47,6 +52,9 @@ Feature: Forgotten password reset flow
         Then I should be on the enter your reset code page
         And a reset code validation error is displayed
         And the enter reset code controls are displayed
+        When I enter the valid reset code from email
+        And I submit the reset code
+        Then I should be on the create a new password page
 
     Scenario: Shows an expired error and allows requesting a new code
         Given I am on the enter your reset code screen
@@ -55,6 +63,8 @@ Feature: Forgotten password reset flow
         Then I should be on the enter your reset code page
         And a message containing "expired" is displayed
         And the send a new code option is displayed
+        When I select send a new code
+        Then I should be on the reset your password page
 
     Scenario: Clears the email field when requesting a new reset code
         Given I am on the enter your reset code screen
@@ -65,10 +75,17 @@ Feature: Forgotten password reset flow
         And I submit the reset code request
         Then a generic check your email confirmation is displayed
         And I should be on the enter your reset code page
-
-    Scenario: Proceeds to Create a new password after entering a valid reset code
-        Given I am on the enter your reset code screen
         When I enter the valid reset code from email
+        And I submit the reset code
+        Then I should be on the create a new password page
+
+    Scenario: Retrieves the reset code from email, returns to the Android app, and proceeds to Create a new password
+        Given I am on the enter your reset code screen
+        When I retrieve the reset code from email
+        And I return to the Android app
+        Then the password-reset email contains a reset code
+        And I should be on the enter your reset code page
+        When I enter the retrieved reset code
         And I submit the reset code
         Then I should be on the create a new password page
         And the create new password controls are displayed
@@ -77,13 +94,16 @@ Feature: Forgotten password reset flow
         Given I am on the create a new password screen
         When I enter new password "NewPassword123!"
         And I enter confirm new password "NewPassword123!"
-        And I select "Show" for the new password field
+        Then the new password field is masked
+        And the confirm new password field is masked
+        When I select "Show" for the new password field
         Then the new password field is visible
         And the confirm new password field is masked
         When I select "Hide" for the new password field
         Then the new password field is masked
         When I select "Show" for the confirm new password field
         Then the confirm new password field is visible
+        And the new password field is masked
         When I select "Hide" for the confirm new password field
         Then the confirm new password field is masked
 
@@ -93,6 +113,7 @@ Feature: Forgotten password reset flow
         And I enter confirm new password "Short1!"
         And I save the new password
         Then I should be on the create a new password page
+        And a create new password validation error is displayed
         And a message containing "at least 8 characters" is displayed
 
     Scenario: Validates that new password and confirm new password match

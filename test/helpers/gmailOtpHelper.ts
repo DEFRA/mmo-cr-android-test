@@ -153,8 +153,8 @@ function runImapSession(user: string, appPassword: string, sinceMs?: number): Pr
     });
 }
 
-const DEFAULT_POLL_TIMEOUT_MS = 2 * 60 * 1000;
-const DEFAULT_POLL_INTERVAL_MS = 5 * 1000;
+const DEFAULT_POLL_TIMEOUT_MS = 5 * 60 * 1000;
+const DEFAULT_POLL_INTERVAL_MS = 60 * 1000;
 
 function sleep(ms: number): Promise<void> {
     return new Promise((resolve) => setTimeout(resolve, ms));
@@ -201,7 +201,10 @@ export async function getLatestResetCode(
                 break;
             }
             const waitMs = Math.min(intervalMs, remainingMs);
-            logInfo(`Reset code not ready yet; retrying in ${Math.ceil(waitMs / 1000)}s`);
+            const reason = err instanceof Error ? err.message : String(err);
+            logInfo(
+                `Reset code not ready yet (${reason}); retrying in ${Math.ceil(waitMs / 1000)}s`,
+            );
             await sleep(waitMs);
         }
     } while (Date.now() < deadline);

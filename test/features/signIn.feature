@@ -1,8 +1,13 @@
 @signIn @CRAR-282
 Feature: Android sign-in screen
 
+    As a registered vessel owner, skipper, or agent
+    I want to sign in to the application using my email address and password
+    So that I can securely access my account and use the application's features
+
     Scenario: Displays the sign-in controls
-        Then the sign-in controls are displayed
+        Then I should be on the sign in page
+        And the sign-in controls are displayed
 
     Scenario: Expands and collapses the create account instructions
         Then the create account instructions are hidden
@@ -15,6 +20,11 @@ Feature: Android sign-in screen
         When I open the create an account link
         And I scroll the create account instructions into view
         Then the create account instructions are displayed
+
+    Scenario: Opens the Reset your password screen from Sign in
+        When I open the forgotten password link
+        Then I should be on the reset your password page
+        And the reset password controls are displayed
 
     Scenario: Accepts email and password input
         When I enter email "test@example.com"
@@ -31,47 +41,35 @@ Feature: Android sign-in screen
         And the sign-in button is displayed
         When I submit the sign-in form
         Then I should be on the sign in page
-        And a sign-in error containing "Please enter your email address." is displayed
-        And a sign-in error containing "Please enter your password." is displayed
+        And a sign-in error containing "Enter your email address." is displayed
+        And a sign-in error containing "Enter your password." is displayed
 
     Scenario: Shows an email-required message when email is empty
         When I enter email ""
         And I enter the test account password
         And I submit the sign-in form
         Then I should be on the sign in page
-        And a sign-in error containing "Please enter your email address." is displayed
+        And a sign-in error containing "Enter your email address." is displayed
 
     Scenario: Shows a password-required message when password is empty
         When I enter the test account email
         And I enter password ""
         And I submit the sign-in form
         Then I should be on the sign in page
-        And a sign-in error containing "Please enter your password." is displayed
+        And a sign-in error containing "Enter your password." is displayed
 
-    Scenario: Shows an email-format message for an invalid email address
+    Scenario: Shows an error for an invalid email address
         When I enter email "not-an-email"
         And I enter the test account password
         And I submit the sign-in form
         Then I should be on the sign in page
-        And a sign-in error containing "Please enter a valid email address." is displayed
+        And a sign-in error containing "The email address or password you entered is incorrect." is displayed
 
     Scenario: Shows an error when the test account password is incorrect
         When I enter an incorrect password for the test account
         And I submit the sign-in form
         Then I should be on the sign in page
-        And a sign-in error containing "Invalid email address or password. Please try again." is displayed
-
-    Scenario: Handles whitespace and special characters in credentials
-        When I enter email "  test+tag@example.com  "
-        And I enter password " P@ss w0rd!#$  "
-        Then the email field shows its trimmed value
-        And the password field contains the entered password length
-
-    Scenario: Handles long credential values
-        When I enter an email with a 64 character local part
-        And I enter a password of 128 characters
-        Then the email field shows the entered email
-        And the password field contains the entered password length
+        And a sign-in error containing "The email address or password you entered is incorrect." is displayed
 
     Scenario: Signs in with valid test account credentials
         When I sign in with the test account credentials

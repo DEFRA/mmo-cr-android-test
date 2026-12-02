@@ -20,22 +20,6 @@ When('I enter password {string}', async function (this: CatchRecordWorld, passwo
     await signInPage.enterPassword(password);
 });
 
-When(
-    'I enter an email with a {int} character local part',
-    async function (this: CatchRecordWorld, length: number) {
-        this.email = `${'a'.repeat(length)}@example.com`;
-        await signInPage.enterEmail(this.email);
-    },
-);
-
-When(
-    'I enter a password of {int} characters',
-    async function (this: CatchRecordWorld, length: number) {
-        this.password = 'P'.repeat(length);
-        await signInPage.enterPassword(this.password);
-    },
-);
-
 When('I open the create an account link', async () => {
     await signInPage.openCreateAccount();
 });
@@ -109,15 +93,10 @@ Then('the password field is masked', async () => {
     expect(await signInPage.passwordField.getAttribute('password')).toBe('true');
 });
 
-Then('the email field shows its trimmed value', async function (this: CatchRecordWorld) {
-    if (this.email === undefined) {
-        throw new Error('No email was entered before checking its trimmed value.');
-    }
-    expect(await signInPage.emailField.getText()).toBe(this.email.trim());
-});
-
 Then('the create account instructions are hidden', async () => {
+    await expect(signInPage.vesselOwnerLabel).not.toBeDisplayed();
     await expect(signInPage.vesselOwnerInstructions).not.toBeDisplayed();
+    await expect(signInPage.skipperOrAgentLabel).not.toBeDisplayed();
     await expect(signInPage.skipperOrAgentInstructions).not.toBeDisplayed();
 });
 

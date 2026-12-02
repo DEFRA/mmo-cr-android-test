@@ -50,9 +50,10 @@ export class CreateNewPasswordPage extends BasePage {
         );
     }
 
+    // unverified: exact inline error text/element not yet captured from live XML.
     get inlineValidationError() {
         return $(
-            '//android.widget.TextView[contains(@text, "password") or contains(@text, "match") or contains(@text, "8 characters")]',
+            '//android.widget.EditText[@content-invalid="true"] | //android.widget.Button[contains(@text, "password") or contains(@text, "match")] | //android.widget.TextView[not(@heading="true") and not(contains(@text, "at least 8 characters")) and (contains(@text, "password") or contains(@text, "match") or contains(@text, "8 characters"))]',
         );
     }
 

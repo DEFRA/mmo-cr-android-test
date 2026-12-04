@@ -76,3 +76,8 @@ Feature: Android sign-in screen
         Then I should be on the home page
         When I sign out
         Then I should be on the sign in page
+
+    @offline
+    Scenario: Displays the offline notice when launched in offline mode
+        When I launch the app in offline mode
+        Then the offline notice is displayed

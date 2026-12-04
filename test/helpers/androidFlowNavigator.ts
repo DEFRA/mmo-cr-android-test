@@ -92,7 +92,7 @@ export class AndroidFlowNavigator {
         await gearPage.searchSelectAndContinue(gearName, gearName);
 
         await gearMeasurementPage.heading.waitForDisplayed();
-        await gearMeasurementPage.enterMeshSizeAndContinue(meshSize);
+        await gearMeasurementPage.enterMeasurementsAndContinue(meshSize, shots);
 
         await selectedGearsPage.heading.waitForDisplayed();
         await selectedGearsPage.selectGearCheckbox(gearName);

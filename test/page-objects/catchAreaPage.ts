@@ -120,9 +120,13 @@ export class CatchAreaPage extends BasePage {
         throw new Error('Could not select a catch area on the map.');
     }
 
-    private async scrollPastMapTo(target: ChainablePromiseElement) {
+    private async mapMarginX(): Promise<number> {
         const { x: mapX } = await this.map.getLocation();
-        await this.scrollUntilDisplayed(target, { swipeX: Math.max(1, Math.floor(mapX / 2)) });
+        return Math.max(1, Math.floor(mapX / 2));
+    }
+
+    private async scrollPastMapTo(target: ChainablePromiseElement) {
+        await this.scrollUntilDisplayed(target, { swipeX: await this.mapMarginX() });
     }
 
     async clickOther() {
@@ -141,6 +145,12 @@ export class CatchAreaPage extends BasePage {
 
     override async saveAndContinue() {
         await this.scrollPastMapTo(this.saveAndContinueButton);
+        const { y } = await this.saveAndContinueButton.getLocation();
+        const { height: buttonHeight } = await this.saveAndContinueButton.getSize();
+        const { height: screenHeight } = await driver.getWindowSize();
+        if (y + buttonHeight > screenHeight * 0.85) {
+            await this.swipeScreen('down', await this.mapMarginX());
+        }
         await super.saveAndContinue();
     }
 

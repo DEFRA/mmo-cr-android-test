@@ -4,14 +4,14 @@ Feature: Catch record end-to-end journey
   Background:
     Given I am signed in
 
+  @offline
   Scenario: Successfully complete a catch record (Happy Path)
     When I start a catch record
     And I select vessel "ACHILLES"
-    And I enter a trip start date of 2 days ago
-    And I enter a trip end date of today
+    And I select a trip for today
     And I select departure port "Hastings" and return port "Dover"
     And I select gear "Seine nets" with mesh size 10 and 10 shots
-    And I manually select catch area "38E95"
+    And I select a catch area from the map
     And I select species with the following weights:
       | species | retained | below minimum | discarded |
       | Brill   |        5 |             1 |         1 |

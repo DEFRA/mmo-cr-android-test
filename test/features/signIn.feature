@@ -74,3 +74,5 @@ Feature: Android sign-in screen
     Scenario: Signs in with valid test account credentials
         When I sign in with the test account credentials
         Then I should be on the home page
+        When I sign out
+        Then I should be on the sign in page

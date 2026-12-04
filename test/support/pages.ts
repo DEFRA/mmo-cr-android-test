@@ -15,6 +15,7 @@ import returnPortPage from '../page-objects/returnPortPage';
 import selectVesselPage from '../page-objects/selectVesselPage';
 import selectedGearsPage from '../page-objects/selectedGearsPage';
 import selectedSpeciesPage from '../page-objects/selectedSpeciesPage';
+import settingsPage from '../page-objects/settingsPage';
 import signInPage from '../page-objects/signInPage';
 import speciesPage from '../page-objects/speciesPage';
 import submissionSuccessPage from '../page-objects/submissionSuccessPage';
@@ -31,6 +32,7 @@ const pages = {
     'create a new password': () => createNewPasswordPage.heading,
     'password reset confirmation': () => passwordResetSuccessPage.heading,
     home: () => homePage.heading,
+    settings: () => settingsPage.heading,
     'select vessel': () => selectVesselPage.heading,
     'trip today': () => tripTodayPage.heading,
     'trip start date': () => tripStartDatePage.heading,

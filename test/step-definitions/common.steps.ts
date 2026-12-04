@@ -1,5 +1,6 @@
 import { Given, Then, When } from '@wdio/cucumber-framework';
 import homePage from '../page-objects/homePage';
+import settingsPage from '../page-objects/settingsPage';
 import signInPage from '../page-objects/signInPage';
 import { BasePage } from '../page-objects/base/basePage';
 import { getAndroidTestCredentials } from '../helpers/testCredentials';
@@ -25,6 +26,10 @@ Given('I am signed in', async () => {
     }
 
     await homePage.heading.waitForDisplayed({ timeout: 15000 });
+});
+
+When('I sign out', async () => {
+    await settingsPage.signOut();
 });
 
 Given('I am offline', async () => {

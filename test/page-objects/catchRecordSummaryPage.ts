@@ -42,15 +42,26 @@ export class CatchRecordSummaryPage extends BasePage {
         return this.textContainingAnyOf([text]);
     }
 
+    private async reveal(element: ChainablePromiseElement, maxSwipes = 10) {
+        if (!(await element.isDisplayed())) {
+            await this.scrollToTop();
+            await this.scrollUntilDisplayed(element, { maxSwipes });
+        }
+    }
+
     async scrollToText(text: string) {
         logStep(`Scrolling summary to "${text}"`);
-        await this.scrollUntilDisplayed(this.textContaining(text), { maxSwipes: 10 });
+        await this.reveal(this.textContaining(text));
+    }
+
+    async scrollToElement(element: ChainablePromiseElement) {
+        await this.reveal(element);
     }
 
     async getFieldValue(label: string): Promise<string> {
         logStep(`Getting field value for ${label}`);
         const field = this.fieldValue(label);
-        await this.scrollUntilDisplayed(field, { maxSwipes: 10 });
+        await this.reveal(field);
         await field.waitForDisplayed();
         return field.getText();
     }
@@ -58,7 +69,7 @@ export class CatchRecordSummaryPage extends BasePage {
     async clickChange(rowLabel: string) {
         logStep(`Clicking Change for ${rowLabel}`);
         const link = this.changeLink(rowLabel);
-        await this.scrollUntilDisplayed(link, { maxSwipes: 10 });
+        await this.reveal(link);
         await link.waitForDisplayed();
         await link.click();
     }

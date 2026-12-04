@@ -160,13 +160,13 @@ Then("the summary shows today's date for {string}", async (field: string) => {
 
 Then('the summary section {string} is displayed', async (title: string) => {
     const section = catchRecordSummaryPage.sectionHeading(title);
-    await catchRecordSummaryPage.scrollUntilDisplayed(section, { maxSwipes: 10 });
+    await catchRecordSummaryPage.scrollToElement(section);
     await expect(section).toBeDisplayed();
 });
 
 Then('a Change link is displayed for {string}', async (rowLabel: string) => {
     const link = catchRecordSummaryPage.changeLink(rowLabel);
-    await catchRecordSummaryPage.scrollUntilDisplayed(link, { maxSwipes: 10 });
+    await catchRecordSummaryPage.scrollToElement(link);
     await expect(link).toBeDisplayed();
 });
 

@@ -57,8 +57,7 @@ export class SelectedSpeciesPage extends BasePage {
 
     private async fill(field: ChainablePromiseElement, weight: string | number) {
         await this.scrollUntilDisplayed(field);
-        await field.waitForDisplayed();
-        await field.setValue(weight.toString());
+        await this.setFieldValue(() => field, weight.toString());
     }
 
     async enterRetainedWeight(weight: string | number) {

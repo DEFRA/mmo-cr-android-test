@@ -19,7 +19,7 @@ export class CatchRecordSummaryPage extends BasePage {
     }
 
     textContaining(text: string) {
-        return $(`//android.widget.TextView[contains(@text, "${text}")]`);
+        return this.textContainingAnyOf([text]);
     }
 
     async scrollToText(text: string) {

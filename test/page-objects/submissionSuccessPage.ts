@@ -47,17 +47,7 @@ export class SubmissionSuccessPage extends BasePage {
     }
 
     async getRecordReference(): Promise<string> {
-        logStep('Getting record reference');
-        await this.referenceText.waitForDisplayed();
-        const text = await this.referenceText.getText();
-
-        const prefix = 'reference ';
-        let reference = text;
-        if (text.includes(prefix)) {
-            reference = text.split(prefix)[1]?.trim() ?? text;
-        }
-        logStep(`Record reference is ${reference}`);
-        return reference;
+        return this.readRecordReference(this.referenceText);
     }
 
     async clickCheckRecords() {

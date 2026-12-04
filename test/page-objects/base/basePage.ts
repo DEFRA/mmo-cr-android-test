@@ -170,4 +170,16 @@ export class BasePage {
         logStep(`Terminating app ${this.appId}`);
         await driver.terminateApp(this.appId);
     }
+
+    protected async readRecordReference(
+        referenceElement: ChainablePromiseElement,
+    ): Promise<string> {
+        logStep('Getting record reference');
+        await referenceElement.waitForDisplayed();
+        const text = await referenceElement.getText();
+        const prefix = 'reference ';
+        const reference = text.includes(prefix) ? (text.split(prefix)[1]?.trim() ?? text) : text;
+        logStep(`Record reference is ${reference}`);
+        return reference;
+    }
 }

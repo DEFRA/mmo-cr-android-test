@@ -6,9 +6,29 @@ export class CatchRecordSummaryPage extends BasePage {
         return $('//android.widget.TextView[@text="Check your catch record" and @heading="true"]');
     }
 
+    sectionHeading(title: string) {
+        return $(`//android.widget.TextView[@text="${title}" and @heading="true"]`);
+    }
+
     fieldValue(label: string) {
         return $(
             `//android.widget.TextView[@text="${label}"]/following-sibling::android.widget.TextView[1]`,
+        );
+    }
+
+    changeLink(rowLabel: string) {
+        return $(`//android.widget.Button[@content-desc="Change ${rowLabel}"]`);
+    }
+
+    get declarationIntro() {
+        return $(
+            '//android.widget.TextView[@text="By submitting this record, you agree that the information you\'ve given is complete and correct."]',
+        );
+    }
+
+    get declarationConfirming() {
+        return $(
+            '//android.widget.TextView[@text="By submitting your catch record, you\'re confirming"]',
         );
     }
 
@@ -30,8 +50,17 @@ export class CatchRecordSummaryPage extends BasePage {
     async getFieldValue(label: string): Promise<string> {
         logStep(`Getting field value for ${label}`);
         const field = this.fieldValue(label);
+        await this.scrollUntilDisplayed(field, { maxSwipes: 10 });
         await field.waitForDisplayed();
         return field.getText();
+    }
+
+    async clickChange(rowLabel: string) {
+        logStep(`Clicking Change for ${rowLabel}`);
+        const link = this.changeLink(rowLabel);
+        await this.scrollUntilDisplayed(link, { maxSwipes: 10 });
+        await link.waitForDisplayed();
+        await link.click();
     }
 
     async acceptAndSubmit() {

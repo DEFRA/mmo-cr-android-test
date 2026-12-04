@@ -1,10 +1,13 @@
-import { Then, When } from '@wdio/cucumber-framework';
+import { Given, Then, When } from '@wdio/cucumber-framework';
 import type { DataTable } from '@wdio/cucumber-framework';
 import androidFlowNavigator from '../helpers/androidFlowNavigator';
+import { completedCatchRecordData } from '../data/catchRecordSync.data';
 import catchAreaPage from '../page-objects/catchAreaPage';
 import catchRecordSummaryPage from '../page-objects/catchRecordSummaryPage';
 import catchSubAreaPage from '../page-objects/catchSubAreaPage';
+import gearMeasurementPage from '../page-objects/gearMeasurementPage';
 import homePage from '../page-objects/homePage';
+import selectedSpeciesPage from '../page-objects/selectedSpeciesPage';
 import submissionSuccessPage from '../page-objects/submissionSuccessPage';
 import tripEndDatePage from '../page-objects/tripEndDatePage';
 import tripStartDatePage from '../page-objects/tripStartDatePage';
@@ -19,6 +22,13 @@ function dateFromPhrase(phrase: string) {
     }
     return formatDate(date);
 }
+
+Given('I have reached the catch record summary screen', async () => {
+    await androidFlowNavigator.reachCatchRecordSummary({
+        ...completedCatchRecordData,
+        catchArea: '38E95',
+    });
+});
 
 When('I start a catch record', async () => {
     await androidFlowNavigator.startCatchRecord();
@@ -121,8 +131,76 @@ When('I view my records', async () => {
     await submissionSuccessPage.clickViewRecords();
 });
 
+When('I choose to change {string} on the summary screen', async (rowLabel: string) => {
+    await catchRecordSummaryPage.clickChange(rowLabel);
+});
+
+When('I update gear mesh size to {int}', async (meshSize: number) => {
+    await gearMeasurementPage.enterMeshSize(meshSize);
+    await gearMeasurementPage.saveAndContinue();
+});
+
+When('I update the retained weight to {string} and continue', async (weight: string) => {
+    await selectedSpeciesPage.enterRetainedWeight(weight);
+    await selectedSpeciesPage.saveAndContinue();
+});
+
 Then('the summary shows {string} as {string}', async (field: string, value: string) => {
     expect(await catchRecordSummaryPage.getFieldValue(field)).toEqual(value);
+});
+
+Then('the summary shows {string} containing {string}', async (field: string, expected: string) => {
+    expect(await catchRecordSummaryPage.getFieldValue(field)).toContain(expected);
+});
+
+Then("the summary shows today's date for {string}", async (field: string) => {
+    const { day, month, year } = formatDate(new Date());
+    expect(await catchRecordSummaryPage.getFieldValue(field)).toEqual(`${day}/${month}/${year}`);
+});
+
+Then('the summary section {string} is displayed', async (title: string) => {
+    const section = catchRecordSummaryPage.sectionHeading(title);
+    await catchRecordSummaryPage.scrollUntilDisplayed(section, { maxSwipes: 10 });
+    await expect(section).toBeDisplayed();
+});
+
+Then('a Change link is displayed for {string}', async (rowLabel: string) => {
+    const link = catchRecordSummaryPage.changeLink(rowLabel);
+    await catchRecordSummaryPage.scrollUntilDisplayed(link, { maxSwipes: 10 });
+    await expect(link).toBeDisplayed();
+});
+
+Then('no Change link is displayed for {string}', async (rowLabel: string) => {
+    await expect(catchRecordSummaryPage.changeLink(rowLabel)).not.toBeExisting();
+});
+
+Then('the compliance declaration is displayed', async () => {
+    await catchRecordSummaryPage.scrollUntilDisplayed(catchRecordSummaryPage.declarationIntro, {
+        maxSwipes: 10,
+    });
+    await expect(catchRecordSummaryPage.declarationIntro).toBeDisplayed();
+    await expect(catchRecordSummaryPage.declarationConfirming).toBeDisplayed();
+    await catchRecordSummaryPage.scrollUntilDisplayed(
+        catchRecordSummaryPage.acceptAndSubmitButton,
+        { maxSwipes: 5 },
+    );
+    await expect(catchRecordSummaryPage.acceptAndSubmitButton).toBeDisplayed();
+});
+
+Then('the gear mesh size field shows {string}', async (value: string) => {
+    await expect(gearMeasurementPage.meshSizeField).toHaveText(value);
+});
+
+Then('the retained weight field shows {string}', async (value: string) => {
+    await selectedSpeciesPage.scrollUntilDisplayed(selectedSpeciesPage.retainedWeightField);
+    await expect(selectedSpeciesPage.retainedWeightField).toHaveText(value);
+});
+
+Then('the offline submission confirmation details are displayed', async () => {
+    await expect(submissionSuccessPage.offlineSavedMessage).toBeDisplayed();
+    await expect(submissionSuccessPage.checkRecordsDescription).toBeDisplayed();
+    await expect(submissionSuccessPage.within24HoursNotice).toBeDisplayed();
+    await expect(submissionSuccessPage.viewRecordsButton).toBeDisplayed();
 });
 
 Then('a record reference is shown', async () => {

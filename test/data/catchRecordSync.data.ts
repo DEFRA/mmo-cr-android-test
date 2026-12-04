@@ -17,6 +17,7 @@ export const completedCatchRecordData = {
         discardedWeight: 1,
     },
     delayedLanding: false,
+    catchArea: undefined as string | undefined,
 };
 
 export type CatchRecordData = typeof completedCatchRecordData;

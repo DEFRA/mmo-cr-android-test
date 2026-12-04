@@ -92,7 +92,7 @@ export class AndroidFlowNavigator {
         await gearPage.searchSelectAndContinue(gearName, gearName);
 
         await gearMeasurementPage.heading.waitForDisplayed();
-        await gearMeasurementPage.enterMeshSizeAndContinue(meshSize);
+        await gearMeasurementPage.enterMeasurementsAndContinue(meshSize, shots);
 
         await selectedGearsPage.heading.waitForDisplayed();
         await selectedGearsPage.selectGearCheckbox(gearName);
@@ -145,10 +145,10 @@ export class AndroidFlowNavigator {
         await catchAreaPage.heading.waitForDisplayed();
     }
 
-    async submitCatchRecord(data: CatchRecordData) {
-        logStep('Completing and submitting a catch record');
+    async reachCatchRecordSummary(data: CatchRecordData) {
+        logStep('Completing journey to catch record summary screen');
         await this.reachCatchArea(data);
-        await this.selectAreas();
+        await this.selectAreas(data.catchArea);
         await this.selectSpecies(
             data.species.name,
             data.species.retainedWeight,
@@ -157,6 +157,11 @@ export class AndroidFlowNavigator {
         );
         await this.selectDelayedLanding(data.delayedLanding);
         await catchRecordSummaryPage.heading.waitForDisplayed();
+    }
+
+    async submitCatchRecord(data: CatchRecordData) {
+        logStep('Completing and submitting a catch record');
+        await this.reachCatchRecordSummary(data);
         await catchRecordSummaryPage.acceptAndSubmit();
     }
 

@@ -85,6 +85,30 @@ export class BasePage {
         }
     }
 
+    protected async swipeScreen(direction: 'up' | 'down' = 'down', swipeX?: number) {
+        const { width, height } = await driver.getWindowSize();
+        const x = swipeX ?? Math.floor(width / 2);
+        // Swiping the finger upwards reveals content further down the page, and vice versa.
+        const [startY, endY] =
+            direction === 'down'
+                ? [Math.floor(height * 0.7), Math.floor(height * 0.4)]
+                : [Math.floor(height * 0.4), Math.floor(height * 0.7)];
+        await browser.performActions([
+            {
+                type: 'pointer',
+                id: 'page-scroll',
+                parameters: { pointerType: 'touch' },
+                actions: [
+                    { type: 'pointerMove', duration: 0, x, y: startY },
+                    { type: 'pointerDown', button: 0 },
+                    { type: 'pointerMove', duration: 400, x, y: endY },
+                    { type: 'pointerUp', button: 0 },
+                ],
+            },
+        ]);
+        await browser.pause(300);
+    }
+
     async scrollUntilDisplayed(
         element: ChainablePromiseElement,
         {
@@ -93,28 +117,8 @@ export class BasePage {
             direction = 'down',
         }: { maxSwipes?: number; swipeX?: number; direction?: 'up' | 'down' } = {},
     ) {
-        const { width, height } = await driver.getWindowSize();
-        const x = swipeX ?? Math.floor(width / 2);
-        // Swiping the finger upwards reveals content further down the page, and vice versa.
-        const [startY, endY] =
-            direction === 'down'
-                ? [Math.floor(height * 0.7), Math.floor(height * 0.4)]
-                : [Math.floor(height * 0.4), Math.floor(height * 0.7)];
         for (let attempt = 0; attempt < maxSwipes && !(await element.isDisplayed()); attempt++) {
-            await browser.performActions([
-                {
-                    type: 'pointer',
-                    id: 'page-scroll',
-                    parameters: { pointerType: 'touch' },
-                    actions: [
-                        { type: 'pointerMove', duration: 0, x, y: startY },
-                        { type: 'pointerDown', button: 0 },
-                        { type: 'pointerMove', duration: 400, x, y: endY },
-                        { type: 'pointerUp', button: 0 },
-                    ],
-                },
-            ]);
-            await browser.pause(300);
+            await this.swipeScreen(direction, swipeX);
         }
     }
 
@@ -165,5 +169,17 @@ export class BasePage {
     async close() {
         logStep(`Terminating app ${this.appId}`);
         await driver.terminateApp(this.appId);
+    }
+
+    protected async readRecordReference(
+        referenceElement: ChainablePromiseElement,
+    ): Promise<string> {
+        logStep('Getting record reference');
+        await referenceElement.waitForDisplayed();
+        const text = await referenceElement.getText();
+        const prefix = 'reference ';
+        const reference = text.includes(prefix) ? (text.split(prefix)[1]?.trim() ?? text) : text;
+        logStep(`Record reference is ${reference}`);
+        return reference;
     }
 }

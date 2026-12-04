@@ -65,6 +65,14 @@ export class SignInPage extends BasePage {
         return $('//android.widget.TextView[contains(@text, "Ask your vessel owner to add you")]');
     }
 
+    get offlineNoticeTitle() {
+        return $('//android.widget.TextView[@text="You are offline"]');
+    }
+
+    get offlineNoticeMessage() {
+        return $('//android.widget.TextView[@text="Connect to the internet and try again."]');
+    }
+
     errorContaining(text: string) {
         return $(`//*[contains(@text, "${text}") or contains(@content-desc, "${text}")]`);
     }

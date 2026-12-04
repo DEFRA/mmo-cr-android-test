@@ -1,5 +1,6 @@
 import { Then, When } from '@wdio/cucumber-framework';
 import signInPage from '../page-objects/signInPage';
+import NetworkHelper from '../helpers/networkHelper';
 import { getAndroidTestCredentials } from '../helpers/testCredentials';
 import type { CatchRecordWorld } from '../support/world';
 
@@ -54,6 +55,12 @@ When('I scroll the create account instructions into view', async () => {
     await signInPage.scrollUntilDisplayed(signInPage.vesselOwnerInstructions);
 });
 
+When('I launch the app in offline mode', async () => {
+    await signInPage.close();
+    await NetworkHelper.goOffline();
+    await signInPage.openApp();
+});
+
 Then('the sign-in controls are displayed', async () => {
     await expect(signInPage.govUkLogo).toBeDisplayed();
     await expect(signInPage.heading).toBeDisplayed();
@@ -106,4 +113,9 @@ Then('the sign-in button is displayed', async () => {
 
 Then('a sign-in error containing {string} is displayed', async (text: string) => {
     await expect(signInPage.errorContaining(text)).toBeDisplayed();
+});
+
+Then('the offline notice is displayed', async () => {
+    await expect(signInPage.offlineNoticeTitle).toBeDisplayed();
+    await expect(signInPage.offlineNoticeMessage).toBeDisplayed();
 });

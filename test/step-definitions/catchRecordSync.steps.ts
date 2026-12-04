@@ -46,7 +46,7 @@ When('I minimise the app for {int} seconds', async (seconds: number) => {
 });
 
 Given('I have a catch record awaiting sync', async () => {
-    await createCatchRecordWithStatus('Unsent', true);
+    await createCatchRecordWithStatus('Complete/Pending', true);
 });
 
 Given('I have a catch record with status {string}', async (status: string) => {
@@ -56,7 +56,7 @@ Given('I have a catch record with status {string}', async (status: string) => {
             break;
         case 'Unsent':
         case 'Complete/Pending':
-            await createCatchRecordWithStatus(status, true);
+            await createCatchRecordWithStatus('Complete/Pending', true);
             break;
         case 'Submitted':
             await createCatchRecordWithStatus('Submitted', false);

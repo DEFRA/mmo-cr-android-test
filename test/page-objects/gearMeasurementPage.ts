@@ -9,17 +9,53 @@ export class GearMeasurementPage extends BasePage {
     }
 
     get meshSizeField() {
-        return $('//android.widget.EditText');
+        return $('//android.widget.EditText[.//android.view.View[@content-desc="Mesh size (mm)"]]');
+    }
+
+    get shotsField() {
+        return $(
+            '//android.widget.EditText[.//android.view.View[contains(@content-desc, "shot on the trip") or contains(@content-desc, "shot on trip")]]',
+        );
+    }
+
+    get allFields() {
+        return $$('//android.widget.EditText');
     }
 
     async enterMeshSize(size: string | number) {
         logStep(`Entering mesh size ${size}`);
+        await this.scrollUntilDisplayed(this.meshSizeField);
         await this.setFieldValue(() => this.meshSizeField, size.toString());
     }
 
-    async enterMeshSizeAndContinue(size: string | number) {
-        logStep(`Entering mesh size and continuing: ${size}`);
-        await this.enterMeshSize(size);
+    async enterShots(shots: string | number) {
+        logStep(`Entering shots ${shots}`);
+        await this.scrollUntilDisplayed(this.shotsField);
+        await this.setFieldValue(() => this.shotsField, shots.toString());
+    }
+
+    private async fillDisplayedEmptyFields(fallbackValue: string) {
+        const fields = await this.allFields;
+        for (const field of fields) {
+            if ((await field.isDisplayed()) && (await field.getText()) === '') {
+                await field.setValue(fallbackValue);
+            }
+        }
+    }
+
+    async enterMeasurementsAndContinue(meshSize: string | number, shots?: string | number) {
+        logStep(`Entering gear measurements and continuing: mesh=${meshSize}, shots=${shots}`);
+        if (await this.meshSizeField.isExisting()) {
+            await this.enterMeshSize(meshSize);
+        }
+        const hasShots = shots !== undefined && (await this.shotsField.isExisting());
+        if (hasShots && (await this.shotsField.isDisplayed())) {
+            await this.enterShots(shots);
+        }
+        await this.fillDisplayedEmptyFields(meshSize.toString());
+        if (hasShots && !(await this.shotsField.isDisplayed())) {
+            await this.enterShots(shots);
+        }
         await this.saveAndContinue();
     }
 }

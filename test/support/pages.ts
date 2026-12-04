@@ -15,8 +15,10 @@ import returnPortPage from '../page-objects/returnPortPage';
 import selectVesselPage from '../page-objects/selectVesselPage';
 import selectedGearsPage from '../page-objects/selectedGearsPage';
 import selectedSpeciesPage from '../page-objects/selectedSpeciesPage';
+import settingsPage from '../page-objects/settingsPage';
 import signInPage from '../page-objects/signInPage';
 import speciesPage from '../page-objects/speciesPage';
+import submissionFailedPage from '../page-objects/submissionFailedPage';
 import submissionSuccessPage from '../page-objects/submissionSuccessPage';
 import tripEndDatePage from '../page-objects/tripEndDatePage';
 import tripStartDatePage from '../page-objects/tripStartDatePage';
@@ -31,6 +33,7 @@ const pages = {
     'create a new password': () => createNewPasswordPage.heading,
     'password reset confirmation': () => passwordResetSuccessPage.heading,
     home: () => homePage.heading,
+    settings: () => settingsPage.heading,
     'select vessel': () => selectVesselPage.heading,
     'trip today': () => tripTodayPage.heading,
     'trip start date': () => tripStartDatePage.heading,
@@ -46,6 +49,7 @@ const pages = {
     'selected species': () => selectedSpeciesPage.heading,
     'delayed landing': () => delayedLandingPage.heading,
     'catch record summary': () => catchRecordSummaryPage.heading,
+    'submission failed': () => submissionFailedPage.heading,
     'submission success': () => submissionSuccessPage.heading,
     'late submission warning': () => lateSubmissionWarningPage.heading,
 } satisfies Record<string, () => Element>;

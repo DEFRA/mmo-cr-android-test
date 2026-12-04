@@ -6,9 +6,29 @@ export class CatchRecordSummaryPage extends BasePage {
         return $('//android.widget.TextView[@text="Check your catch record" and @heading="true"]');
     }
 
+    sectionHeading(title: string) {
+        return $(`//android.widget.TextView[@text="${title}" and @heading="true"]`);
+    }
+
     fieldValue(label: string) {
         return $(
             `//android.widget.TextView[@text="${label}"]/following-sibling::android.widget.TextView[1]`,
+        );
+    }
+
+    changeLink(rowLabel: string) {
+        return $(`//android.widget.Button[@content-desc="Change ${rowLabel}"]`);
+    }
+
+    get declarationIntro() {
+        return $(
+            '//android.widget.TextView[@text="By submitting this record, you agree that the information you\'ve given is complete and correct."]',
+        );
+    }
+
+    get declarationConfirming() {
+        return $(
+            '//android.widget.TextView[@text="By submitting your catch record, you\'re confirming"]',
         );
     }
 
@@ -19,19 +39,39 @@ export class CatchRecordSummaryPage extends BasePage {
     }
 
     textContaining(text: string) {
-        return $(`//android.widget.TextView[contains(@text, "${text}")]`);
+        return this.textContainingAnyOf([text]);
+    }
+
+    private async reveal(element: ChainablePromiseElement, maxSwipes = 10) {
+        if (!(await element.isDisplayed())) {
+            await this.scrollToTop();
+            await this.scrollUntilDisplayed(element, { maxSwipes });
+        }
     }
 
     async scrollToText(text: string) {
         logStep(`Scrolling summary to "${text}"`);
-        await this.scrollUntilDisplayed(this.textContaining(text), { maxSwipes: 10 });
+        await this.reveal(this.textContaining(text));
+    }
+
+    async scrollToElement(element: ChainablePromiseElement) {
+        await this.reveal(element);
     }
 
     async getFieldValue(label: string): Promise<string> {
         logStep(`Getting field value for ${label}`);
         const field = this.fieldValue(label);
+        await this.reveal(field);
         await field.waitForDisplayed();
         return field.getText();
+    }
+
+    async clickChange(rowLabel: string) {
+        logStep(`Clicking Change for ${rowLabel}`);
+        const link = this.changeLink(rowLabel);
+        await this.reveal(link);
+        await link.waitForDisplayed();
+        await link.click();
     }
 
     async acceptAndSubmit() {

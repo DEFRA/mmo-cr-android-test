@@ -12,6 +12,34 @@ export class SubmissionSuccessPage extends BasePage {
         return $('//android.widget.TextView[contains(@text, "Your catch record reference")]');
     }
 
+    get sendToCompleteHeading() {
+        return $(
+            '//android.widget.TextView[@text="Send your catch record to complete this submission"]',
+        );
+    }
+
+    get offlineSavedMessage() {
+        return $(
+            '//android.widget.TextView[@text="Your catch record has been saved and will be sent automatically when you next have a mobile signal or Wi-Fi connection."]',
+        );
+    }
+
+    get checkRecordsLink() {
+        return $('//android.widget.Button[@text="Check your catch records"]');
+    }
+
+    get checkRecordsDescription() {
+        return $(
+            '//android.widget.TextView[@text="to make sure the status changes to Submitted. You are responsible for making sure we receive it."]',
+        );
+    }
+
+    get within24HoursNotice() {
+        return $(
+            '//android.widget.TextView[@text="You must record your catch within 24 hours of landing."]',
+        );
+    }
+
     get viewRecordsButton() {
         return $(
             '//android.view.View[@clickable="true"][.//android.widget.TextView[@text="View your catch records"]]',
@@ -30,6 +58,11 @@ export class SubmissionSuccessPage extends BasePage {
         }
         logStep(`Record reference is ${reference}`);
         return reference;
+    }
+
+    async clickCheckRecords() {
+        logStep('Clicking check your catch records');
+        await this.tap(this.checkRecordsLink);
     }
 
     async clickViewRecords() {

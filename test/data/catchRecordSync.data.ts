@@ -11,7 +11,7 @@ export const completedCatchRecordData = {
         shots: 10,
     },
     species: {
-        name: 'Brown crab (TBC)',
+        name: 'Brill',
         retainedWeight: 5,
         belowMinimumWeight: 1,
         discardedWeight: 1,

@@ -82,10 +82,10 @@ Feature: Create, save, submit and manage catch records offline
     And I have a catch record awaiting sync
     When I leave and reopen the application
     And I am signed in
-    Then a record with status "Unsent" is displayed
+    Then a record with status "Complete/Pending" is displayed
 
   @offline
-  Scenario: Unsent record is submitted when back online
+  Scenario: Complete/Pending record is submitted when back online
     Given I am offline
     And I have a catch record awaiting sync
     When I go back online

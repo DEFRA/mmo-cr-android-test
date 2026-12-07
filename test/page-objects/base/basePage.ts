@@ -141,12 +141,11 @@ export class BasePage {
                     { type: 'pointerMove', duration: 0, x, y: startY },
                     { type: 'pointerDown', button: 0 },
                     { type: 'pointerMove', duration: 400, x, y: endY },
-                    // Holding still before lifting stops the fling, so no settle pause is needed.
-                    { type: 'pause', duration: 100 },
                     { type: 'pointerUp', button: 0 },
                 ],
             },
         ]);
+        await browser.pause(300);
     }
 
     async scrollUntilDisplayed(

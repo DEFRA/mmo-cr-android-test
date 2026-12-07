@@ -31,7 +31,7 @@ You are a test-authoring specialist for this **Android-only** WebdriverIO + Appi
 ## Approach
 
 1. **Place:** search `test/features/` for the same ticket/Feature title; add to that file, else create one. Skip scenarios that already exist.
-2. **Reuse steps:** search `test/step-definitions/` for steps with the same meaning and reuse their exact wording (e.g. `Given I am signed in`, `Given I am offline`, `When I start a catch record`). Put new steps in the most specific matching file above.
+2. **Reuse steps:** search `test/step-definitions/` for steps with the same meaning and reuse their exact wording (e.g. `Given I am signed in`, `Given I am offline`, `Given I have reached the catch area screen`, `Given I have reached the catch record summary screen`). Put new steps in the most specific matching file above.
 3. **Reuse code:** call existing page-object / navigator methods — verify each name exists. Steps assert with `await expect(el).toBeDisplayed()` etc. and never contain raw `$('...')`.
 4. **Missing screen/locator:** if XML was provided, delegate to the `XML → Page Object` subagent; else optionally confirm via Appium/WDIO MCP (close the session after); otherwise add the page-object member marked `// unverified: <reason>`.
 5. **Gherkin style:** `Background` for shared setup (usually `Given I am signed in`); parameterise with `{string}` / `{int}` / `{float}` / `{page}`; `@offline` + `Given I am offline` for offline scenarios; validate-before-continue checks may assert the page is still displayed.

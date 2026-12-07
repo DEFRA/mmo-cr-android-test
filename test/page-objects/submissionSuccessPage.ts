@@ -46,6 +46,13 @@ export class SubmissionSuccessPage extends BasePage {
         );
     }
 
+    // unverified — button label "Download PDF" confirmed from screenshot; exact XML hierarchy not yet verified
+    get downloadPdfButton() {
+        return $(
+            '//android.view.View[@clickable="true"][.//android.widget.TextView[@text="Download PDF"]]',
+        );
+    }
+
     async getRecordReference(): Promise<string> {
         return this.readRecordReference(this.referenceText);
     }
@@ -58,6 +65,11 @@ export class SubmissionSuccessPage extends BasePage {
     async clickViewRecords() {
         logStep('Clicking view records');
         await this.tap(this.viewRecordsButton);
+    }
+
+    async clickDownloadPdf() {
+        logStep('Clicking Download PDF on submission confirmation screen');
+        await this.tap(this.downloadPdfButton, true);
     }
 }
 

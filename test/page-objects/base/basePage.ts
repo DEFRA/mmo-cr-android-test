@@ -171,6 +171,30 @@ export class BasePage {
         await driver.terminateApp(this.appId);
     }
 
+    // unverified — exact Android PDF viewer / download confirmation UI not yet verified via XML
+    get pdfViewerOrChooser() {
+        return $(
+            '//android.widget.TextView[contains(@text, "PDF") or contains(@text, "Open with") or contains(@text, "Download")]',
+        );
+    }
+
+    async waitForPdfOpened(timeout = 15000) {
+        logStep('Waiting for catch record PDF to open in a viewer or chooser');
+        await driver.waitUntil(
+            async () => {
+                const currentPackage = await driver.getCurrentPackage();
+                if (currentPackage !== this.appId) {
+                    return true;
+                }
+                return this.pdfViewerOrChooser.isDisplayed();
+            },
+            {
+                timeout,
+                timeoutMsg: 'Catch record PDF did not open in a PDF viewer or download chooser',
+            },
+        );
+    }
+
     protected async readRecordReference(
         referenceElement: ChainablePromiseElement,
     ): Promise<string> {

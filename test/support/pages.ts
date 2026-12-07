@@ -20,6 +20,7 @@ import signInPage from '../page-objects/signInPage';
 import speciesPage from '../page-objects/speciesPage';
 import submissionFailedPage from '../page-objects/submissionFailedPage';
 import submissionSuccessPage from '../page-objects/submissionSuccessPage';
+import submittedCatchRecordPage from '../page-objects/submittedCatchRecordPage';
 import tripEndDatePage from '../page-objects/tripEndDatePage';
 import tripStartDatePage from '../page-objects/tripStartDatePage';
 import tripTodayPage from '../page-objects/tripTodayPage';
@@ -51,6 +52,7 @@ const pages = {
     'catch record summary': () => catchRecordSummaryPage.heading,
     'submission failed': () => submissionFailedPage.heading,
     'submission success': () => submissionSuccessPage.heading,
+    'submitted catch record': () => submittedCatchRecordPage.heading,
     'late submission warning': () => lateSubmissionWarningPage.heading,
 } satisfies Record<string, () => Element>;
 

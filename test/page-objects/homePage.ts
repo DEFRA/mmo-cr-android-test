@@ -82,6 +82,12 @@ export class HomePage extends BasePage {
         await this.saveAndContinue();
     }
 
+    async openSubmittedRecord() {
+        logStep('Opening submitted catch record');
+        await this.waitForRecordWithStatus('Submitted');
+        await this.tap(this.recordWithStatus('Submitted'));
+    }
+
     recordWithTripId(tripId: string) {
         return $(`//android.widget.Button[contains(@content-desc, ", Trip ID ${tripId}")]`);
     }

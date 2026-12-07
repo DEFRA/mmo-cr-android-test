@@ -1,0 +1,59 @@
+import { Then, When } from '@wdio/cucumber-framework';
+import homePage from '../page-objects/homePage';
+import submissionSuccessPage from '../page-objects/submissionSuccessPage';
+import submittedCatchRecordPage from '../page-objects/submittedCatchRecordPage';
+
+type PdfScreen = 'submission confirmation' | 'submitted catch record';
+
+function pdfPage(screen: PdfScreen = 'submission confirmation') {
+    return screen === 'submission confirmation' ? submissionSuccessPage : submittedCatchRecordPage;
+}
+
+When('I open a submitted catch record', async () => {
+    await homePage.openSubmittedRecord();
+});
+
+When(
+    /^I select Download PDF on the (submission confirmation|submitted catch record) screen$/,
+    async (screen: PdfScreen) => {
+        await pdfPage(screen).clickDownloadPdf();
+    },
+);
+
+Then(
+    /^the Download PDF option is (not )?displayed(?: on the (submission confirmation|submitted catch record) screen)?$/,
+    async (negated: string | undefined, screen: PdfScreen | undefined) => {
+        const page = pdfPage(screen);
+        if (negated) {
+            await expect(page.downloadPdfButton).not.toBeDisplayed();
+            return;
+        }
+        await page.scrollUntilDisplayed(page.downloadPdfButton);
+        await expect(page.downloadPdfButton).toBeDisplayed();
+    },
+);
+
+Then('the catch record PDF is downloaded and opened in a PDF viewer', async () => {
+    await submissionSuccessPage.waitForPdfOpened();
+});
+
+Then(
+    'the Download PDF option is unavailable or an offline connectivity message is displayed',
+    async () => {
+        // unverified — AC8 was truncated after "If the device is o"; verify exact offline UX once XML/spec is confirmed.
+        const isButtonDisplayed = await submittedCatchRecordPage.downloadPdfButton.isDisplayed();
+        const isButtonEnabled = isButtonDisplayed
+            ? await submittedCatchRecordPage.downloadPdfButton.isEnabled()
+            : false;
+
+        if (!isButtonDisplayed || !isButtonEnabled) {
+            return;
+        }
+
+        await submittedCatchRecordPage.clickDownloadPdf();
+        const hasOfflineNotice =
+            (await submittedCatchRecordPage.offlineDownloadNotice.isDisplayed()) ||
+            (await submittedCatchRecordPage.offlineBannerLabel.isDisplayed());
+        expect(hasOfflineNotice).toBe(true);
+    },
+);

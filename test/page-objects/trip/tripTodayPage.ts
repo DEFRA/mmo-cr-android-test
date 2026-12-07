@@ -4,9 +4,7 @@ import tripStartDatePage from './tripStartDatePage';
 
 export class TripTodayPage extends BaseYesNoPage {
     get heading() {
-        return $(
-            '//android.widget.TextView[@text="Did your trip start and finish today?" and @heading="true"]',
-        );
+        return this.headingWithText('Did your trip start and finish today?');
     }
 
     override async selectYes() {

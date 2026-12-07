@@ -9,9 +9,7 @@ export class CatchSubAreaPage extends BasePage {
     }
 
     subAreaOption(areaCode: string) {
-        return $(
-            `//android.view.View[@checkable="true"][.//android.widget.TextView[@text="${areaCode}"]]`,
-        );
+        return this.checkableWithText(areaCode);
     }
 
     get subAreaOptions() {
@@ -38,7 +36,7 @@ export class CatchSubAreaPage extends BasePage {
 
     suggestion(areaCode: string) {
         return $(
-            `//android.view.View[@clickable="true" and not(@checkable="true")][.//android.widget.TextView[@text="${areaCode}"]]`,
+            `//android.view.View[@clickable="true" and not(@checkable="true")][.//android.widget.TextView[@text=${this.xpathLiteral(areaCode)}]]`,
         );
     }
 
@@ -61,8 +59,7 @@ export class CatchSubAreaPage extends BasePage {
 
     async enterSubAreaCode(text: string) {
         logStep(`Entering sub area code: ${text}`);
-        await this.subAreaSearchField.waitForDisplayed();
-        await this.subAreaSearchField.setValue(text);
+        await this.setFieldValue(() => this.subAreaSearchField, text);
     }
 
     override async saveAndContinue() {
@@ -71,11 +68,7 @@ export class CatchSubAreaPage extends BasePage {
     }
 
     private async textsOf(element: WebdriverIO.Element): Promise<string[]> {
-        const texts: string[] = [];
-        for (const textView of await element.$$('android.widget.TextView')) {
-            texts.push(await textView.getText());
-        }
-        return texts;
+        return element.$$('android.widget.TextView').map((textView) => textView.getText());
     }
 
     private async revealSuggestion(areaCode: string) {
@@ -91,11 +84,7 @@ export class CatchSubAreaPage extends BasePage {
         await driver.waitUntil(async () => (await this.suggestions.length) > 0, {
             timeoutMsg: 'No sub area suggestions were displayed.',
         });
-        const results: string[][] = [];
-        for (const suggestion of await this.suggestions) {
-            results.push(await this.textsOf(suggestion));
-        }
-        return results;
+        return this.suggestions.map((suggestion) => this.textsOf(suggestion));
     }
 
     async getSuggestionText(areaCode: string): Promise<string[]> {
@@ -119,23 +108,15 @@ export class CatchSubAreaPage extends BasePage {
 
     async getAvailableSubAreas(): Promise<string[]> {
         logStep('Getting available sub area codes');
-        const options = await this.subAreaOptions;
-        const codes: string[] = [];
-        for (const option of options) {
-            const textEl = await option.$('android.widget.TextView');
-            const text = await textEl.getText();
-            if (text !== 'Other') {
-                codes.push(text);
-            }
-        }
-        return codes;
+        const codes = await this.subAreaOptions.map((option) =>
+            option.$('android.widget.TextView').getText(),
+        );
+        return codes.filter((text) => text !== 'Other');
     }
 
     async selectSubArea(areaCode: string) {
         logStep(`Selecting sub area ${areaCode}`);
-        const option = this.subAreaOption(areaCode);
-        await option.waitForDisplayed();
-        await option.click();
+        await this.tap(this.subAreaOption(areaCode));
     }
 
     async selectFirstSubArea() {

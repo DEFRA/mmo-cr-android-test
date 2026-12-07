@@ -15,17 +15,52 @@ export class BasePage {
     }
 
     get saveAndContinueButton() {
+        return this.clickableWithText('Save and continue');
+    }
+
+    // Escapes values for XPath 1.0 string literals containing single or double quotes.
+    protected xpathLiteral(value: string): string {
+        if (!value.includes('"')) {
+            return `"${value}"`;
+        }
+        if (!value.includes("'")) {
+            return `'${value}'`;
+        }
+        const parts = value.split('"').map((part) => `"${part}"`);
+        return `concat(${parts.join(", '\"', ")})`;
+    }
+
+    protected headingWithText(text: string) {
+        return $(`//android.widget.TextView[@text=${this.xpathLiteral(text)} and @heading="true"]`);
+    }
+
+    protected clickableWithText(text: string) {
         return $(
-            '//android.view.View[@clickable="true"][.//android.widget.TextView[@text="Save and continue"]]',
+            `//android.view.View[@clickable="true"][.//android.widget.TextView[@text=${this.xpathLiteral(text)}]]`,
         );
     }
 
+    protected checkableWithText(text: string) {
+        return $(
+            `//android.view.View[@checkable="true"][.//android.widget.TextView[@text=${this.xpathLiteral(text)}]]`,
+        );
+    }
+
+    protected buttonWithText(text: string) {
+        return $(`//android.widget.Button[@text=${this.xpathLiteral(text)}]`);
+    }
+
     textContainingAnyOf(texts: string[]) {
-        const conditions = texts.map((text) => `contains(@text, "${text}")`).join(' or ');
+        const conditions = texts
+            .map((text) => `contains(@text, ${this.xpathLiteral(text)})`)
+            .join(' or ');
         return $(`//android.widget.TextView[${conditions}]`);
     }
 
     async scrollToTextContainingAnyOf(texts: string[]) {
+        if (await this.textContainingAnyOf(texts).isDisplayed()) {
+            return;
+        }
         for (const text of texts) {
             const element = await $(
                 `android=new UiScrollable(new UiSelector().scrollable(true)).scrollIntoView(new UiSelector().textContains("${text.replace(/"/g, '\\"')}"))`,
@@ -44,8 +79,13 @@ export class BasePage {
                 const field = getField();
                 await field.waitForDisplayed();
                 await field.setValue(value);
-                await driver.pause(300);
-                if ((await getField().getText()) === value) {
+                const settled = await browser
+                    .waitUntil(async () => (await getField().getText()) === value, {
+                        timeout: 500,
+                        interval: 100,
+                    })
+                    .catch(() => false);
+                if (settled) {
                     return;
                 }
                 logWarn(`Field text is not "${value}" (attempt ${attempt}), retrying`);
@@ -69,14 +109,11 @@ export class BasePage {
 
     async saveAndContinue() {
         logStep('Clicking Save and Continue');
-        try {
-            await this.saveAndContinueButton.waitForDisplayed({ timeout: 1000 });
-        } catch {
+        if (!(await this.saveAndContinueButton.isDisplayed())) {
             logWarn('BasePage: Save and Continue button not visible, scrolling to find it');
             await this.hideKeyboard();
             await this.scrollUntilDisplayed(this.saveAndContinueButton);
             await this.saveAndContinueButton.waitForDisplayed({ timeout: 1000 });
-            await driver.pause(200);
         }
         await this.saveAndContinueButton.click();
     }
@@ -173,11 +210,24 @@ export class BasePage {
         await driver.terminateApp(this.appId);
     }
 
+    get downloadPdfButton() {
+        return this.clickableWithText('Download PDF');
+    }
+
+    get referenceText() {
+        return $('//android.widget.TextView[contains(@text, "Your catch record reference")]');
+    }
+
     // unverified — exact Android PDF viewer / download confirmation UI not yet verified via XML
     get pdfViewerOrChooser() {
         return $(
             '//android.widget.TextView[contains(@text, "PDF") or contains(@text, "Open with") or contains(@text, "Download")]',
         );
+    }
+
+    async clickDownloadPdf() {
+        logStep('Clicking Download PDF');
+        await this.tap(this.downloadPdfButton, true);
     }
 
     async waitForPdfOpened(timeout = 15000) {
@@ -197,15 +247,15 @@ export class BasePage {
         );
     }
 
-    protected async readRecordReference(
-        referenceElement: ChainablePromiseElement,
-    ): Promise<string> {
+    async getRecordReference(): Promise<string> {
         logStep('Getting record reference');
-        await referenceElement.waitForDisplayed();
-        const text = await referenceElement.getText();
+        await this.referenceText.waitForDisplayed();
+        const text = await this.referenceText.getText();
         const prefix = 'reference ';
         const reference = text.includes(prefix) ? (text.split(prefix)[1]?.trim() ?? text) : text;
         logStep(`Record reference is ${reference}`);
         return reference;
     }
 }
+
+export const basePage = new BasePage();

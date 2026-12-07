@@ -11,7 +11,7 @@ export class SpeciesPage extends BaseSearchPage {
 
     searchResult(speciesName: string) {
         return $(
-            `//android.view.View[@clickable="true" or @checkable="true"][.//android.widget.TextView[@text="${speciesName}"]]`,
+            `//android.view.View[@clickable="true" or @checkable="true"][.//android.widget.TextView[@text=${this.xpathLiteral(speciesName)}]]`,
         );
     }
 }

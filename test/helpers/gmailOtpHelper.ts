@@ -154,7 +154,7 @@ function runImapSession(user: string, appPassword: string, sinceMs?: number): Pr
 }
 
 const DEFAULT_POLL_TIMEOUT_MS = 5 * 60 * 1000;
-const DEFAULT_POLL_INTERVAL_MS = 60 * 1000;
+const DEFAULT_POLL_INTERVAL_MS = 15 * 1000;
 
 function sleep(ms: number): Promise<void> {
     return new Promise((resolve) => setTimeout(resolve, ms));

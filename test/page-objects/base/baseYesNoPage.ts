@@ -3,11 +3,11 @@ import { logStep } from '../../common/logger';
 
 export abstract class BaseYesNoPage extends BasePage {
     get yesOption() {
-        return $('//android.view.View[@checkable="true"][.//android.widget.TextView[@text="Yes"]]');
+        return this.checkableWithText('Yes');
     }
 
     get noOption() {
-        return $('//android.view.View[@checkable="true"][.//android.widget.TextView[@text="No"]]');
+        return this.checkableWithText('No');
     }
 
     async selectYes() {

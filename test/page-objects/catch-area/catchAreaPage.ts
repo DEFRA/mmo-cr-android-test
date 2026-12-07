@@ -13,13 +13,13 @@ export class CatchAreaPage extends BasePage {
     }
 
     get otherButton() {
-        return $(
-            '//android.view.View[@clickable="true"][.//android.widget.TextView[@text="Other"]]',
-        );
+        return this.clickableWithText('Other');
     }
 
     selectedAreaText(areaCode: string) {
-        return $(`//android.widget.TextView[@text="Selected area: ${areaCode}"]`);
+        return $(
+            `//android.widget.TextView[@text=${this.xpathLiteral(`Selected area: ${areaCode}`)}]`,
+        );
     }
 
     private async getMapDescription(): Promise<string> {
@@ -132,8 +132,7 @@ export class CatchAreaPage extends BasePage {
     async clickOther() {
         logStep('Clicking Other');
         await this.scrollPastMapTo(this.otherButton);
-        await this.otherButton.waitForDisplayed();
-        await this.otherButton.click();
+        await this.tap(this.otherButton);
     }
 
     async isSelectedAreaTextDisplayed(areaCode: string): Promise<boolean> {
@@ -175,9 +174,12 @@ export class CatchAreaPage extends BasePage {
         await this.waitForMapToSettle();
     }
 
-    async dragMap(direction: 'up' | 'down' | 'left' | 'right') {
+    async dragMap(direction: 'up' | 'down' | 'left' | 'right', repeat = 1) {
         logStep(`Dragging the map ${direction}`);
-        await driver.execute('mobile: dragGesture', await this.dragPoints(direction));
+        const points = await this.dragPoints(direction);
+        for (let i = 0; i < repeat; i++) {
+            await driver.execute('mobile: dragGesture', points);
+        }
         await this.waitForMapToSettle();
     }
 

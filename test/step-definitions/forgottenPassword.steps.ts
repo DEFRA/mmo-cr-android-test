@@ -5,25 +5,15 @@ import passwordResetSuccessPage from '../page-objects/auth/passwordResetSuccessP
 import resetPasswordPage from '../page-objects/auth/resetPasswordPage';
 import signInPage from '../page-objects/auth/signInPage';
 import { getLatestResetCode } from '../helpers/gmailOtpHelper';
-import { getAndroidTestCredentials } from '../helpers/testCredentials';
+import { getAndroidTestCredentials, requireEnv } from '../helpers/testCredentials';
+import type { CatchRecordWorld } from '../support/world';
 
-let lastResetRequestAtMs: number | undefined;
-let lastRetrievedResetCode: string | undefined;
-
-function requireResetCodeEnv(name: string): string {
-    const value = process.env[name];
-    if (!value) {
-        throw new Error(`Missing required environment variable ${name}`);
-    }
-    return value;
-}
-
-async function navigateToEnterResetCodeScreen() {
+async function navigateToEnterResetCodeScreen(world: CatchRecordWorld) {
     const { email } = getAndroidTestCredentials();
     await signInPage.openForgottenPassword();
     await resetPasswordPage.enterEmail(email);
-    lastResetRequestAtMs = Date.now();
-    lastRetrievedResetCode = undefined;
+    world.lastResetRequestAtMs = Date.now();
+    world.lastRetrievedResetCode = undefined;
     await resetPasswordPage.submitResetCodeRequest();
     await expect(enterResetCodePage.heading).toBeDisplayed();
 }
@@ -33,17 +23,21 @@ Given('I am on the reset your password screen', async () => {
     await expect(resetPasswordPage.heading).toBeDisplayed();
 });
 
-Given('I am on the enter your reset code screen', async () => {
-    await navigateToEnterResetCodeScreen();
+Given('I am on the enter your reset code screen', async function (this: CatchRecordWorld) {
+    await navigateToEnterResetCodeScreen(this);
 });
 
-Given('I am on the create a new password screen', { timeout: 6 * 60 * 1000 }, async () => {
-    await navigateToEnterResetCodeScreen();
-    const resetCode = await getLatestResetCode(lastResetRequestAtMs);
-    await enterResetCodePage.enterResetCode(resetCode);
-    await enterResetCodePage.submitResetCode();
-    await expect(createNewPasswordPage.heading).toBeDisplayed();
-});
+Given(
+    'I am on the create a new password screen',
+    { timeout: 6 * 60 * 1000 },
+    async function (this: CatchRecordWorld) {
+        await navigateToEnterResetCodeScreen(this);
+        const resetCode = await getLatestResetCode(this.lastResetRequestAtMs);
+        await enterResetCodePage.enterResetCode(resetCode);
+        await enterResetCodePage.submitResetCode();
+        await expect(createNewPasswordPage.heading).toBeDisplayed();
+    },
+);
 
 When('I open the forgotten password link', async () => {
     await signInPage.openForgottenPassword();
@@ -58,9 +52,9 @@ When('I enter the test account email for password reset', async () => {
     await resetPasswordPage.enterEmail(email);
 });
 
-When('I submit the reset code request', async () => {
-    lastResetRequestAtMs = Date.now();
-    lastRetrievedResetCode = undefined;
+When('I submit the reset code request', async function (this: CatchRecordWorld) {
+    this.lastResetRequestAtMs = Date.now();
+    this.lastRetrievedResetCode = undefined;
     await resetPasswordPage.submitResetCodeRequest();
 });
 
@@ -69,30 +63,38 @@ When('I enter reset code {string}', async (code: string) => {
 });
 
 When('I enter an expired reset code', async () => {
-    const expiredCode = requireResetCodeEnv('ANDROID_EXPIRED_RESET_CODE');
+    const expiredCode = requireEnv('ANDROID_EXPIRED_RESET_CODE');
     await enterResetCodePage.enterResetCode(expiredCode);
 });
 
-When('I retrieve the reset code from email', { timeout: 6 * 60 * 1000 }, async () => {
-    lastRetrievedResetCode = await getLatestResetCode(lastResetRequestAtMs);
-});
+When(
+    'I retrieve the reset code from email',
+    { timeout: 6 * 60 * 1000 },
+    async function (this: CatchRecordWorld) {
+        this.lastRetrievedResetCode = await getLatestResetCode(this.lastResetRequestAtMs);
+    },
+);
 
 When('I return to the Android app', async () => {
     await enterResetCodePage.moveToBackground(1);
     await enterResetCodePage.openApp();
 });
 
-When('I enter the retrieved reset code', async () => {
-    if (!lastRetrievedResetCode) {
+When('I enter the retrieved reset code', async function (this: CatchRecordWorld) {
+    if (!this.lastRetrievedResetCode) {
         throw new Error('No reset code has been retrieved from email in this scenario');
     }
-    await enterResetCodePage.enterResetCode(lastRetrievedResetCode);
+    await enterResetCodePage.enterResetCode(this.lastRetrievedResetCode);
 });
 
-When('I enter the valid reset code from email', { timeout: 6 * 60 * 1000 }, async () => {
-    const resetCode = await getLatestResetCode(lastResetRequestAtMs);
-    await enterResetCodePage.enterResetCode(resetCode);
-});
+When(
+    'I enter the valid reset code from email',
+    { timeout: 6 * 60 * 1000 },
+    async function (this: CatchRecordWorld) {
+        const resetCode = await getLatestResetCode(this.lastResetRequestAtMs);
+        await enterResetCodePage.enterResetCode(resetCode);
+    },
+);
 
 When('I submit the reset code', async () => {
     await enterResetCodePage.submitResetCode();
@@ -173,8 +175,8 @@ Then('the send a new code option is displayed', async () => {
     await expect(enterResetCodePage.sendNewCodeOption).toBeDisplayed();
 });
 
-Then('the password-reset email contains a reset code', () => {
-    expect(lastRetrievedResetCode?.trim().length).toBeGreaterThan(0);
+Then('the password-reset email contains a reset code', function (this: CatchRecordWorld) {
+    expect(this.lastRetrievedResetCode?.trim().length).toBeGreaterThan(0);
 });
 
 Then('the reset password email field is empty', async () => {

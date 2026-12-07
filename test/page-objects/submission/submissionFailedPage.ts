@@ -3,13 +3,7 @@ import { logStep } from '../../common/logger';
 
 export class SubmissionFailedPage extends BasePage {
     get heading() {
-        return $(
-            '//android.widget.TextView[@text="Could not send your catch record" and @heading="true"]',
-        );
-    }
-
-    get referenceText() {
-        return $('//android.widget.TextView[contains(@text, "Your catch record reference")]');
+        return this.headingWithText('Could not send your catch record');
     }
 
     get savedOnDeviceText() {
@@ -25,17 +19,11 @@ export class SubmissionFailedPage extends BasePage {
     }
 
     get tryAgainButton() {
-        return $(
-            '//android.view.View[@clickable="true"][.//android.widget.TextView[@text="Try again"]]',
-        );
+        return this.clickableWithText('Try again');
     }
 
     errorContaining(text: string) {
-        return $(`//android.widget.TextView[contains(@text, "${text}")]`);
-    }
-
-    async getRecordReference(): Promise<string> {
-        return this.readRecordReference(this.referenceText);
+        return $(`//android.widget.TextView[contains(@text, ${this.xpathLiteral(text)})]`);
     }
 
     async clickTryAgain() {

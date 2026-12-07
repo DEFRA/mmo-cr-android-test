@@ -7,15 +7,11 @@ export abstract class BasePortPage extends BaseSearchPage {
     abstract get heading(): ChainablePromiseElement;
 
     get addPortButton() {
-        return $(
-            '//android.view.View[@clickable="true"][.//android.widget.TextView[@text="Add port"]]',
-        );
+        return this.clickableWithText('Add port');
     }
 
     searchResult(portName: string) {
-        return $(
-            `//android.view.View[@clickable="true"][.//android.widget.TextView[@text="${portName}"]]`,
-        );
+        return this.clickableWithText(portName);
     }
 
     async clickAddPort() {

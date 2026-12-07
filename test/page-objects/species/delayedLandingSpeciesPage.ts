@@ -3,8 +3,8 @@ import { logStep } from '../../common/logger';
 
 export class DelayedLandingSpeciesPage extends BasePage {
     get heading() {
-        return $(
-            '//android.widget.TextView[@text="Which species from this trip are you not landing straight away?" and @heading="true"]',
+        return this.headingWithText(
+            'Which species from this trip are you not landing straight away?',
         );
     }
 
@@ -13,9 +13,7 @@ export class DelayedLandingSpeciesPage extends BasePage {
     }
 
     speciesItemRow(speciesName: string) {
-        return $(
-            `//android.view.View[@checkable="true" and .//android.widget.TextView[@text="${speciesName}"]]`,
-        );
+        return this.checkableWithText(speciesName);
     }
 
     get weightField() {

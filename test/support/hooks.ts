@@ -1,13 +1,13 @@
 import { After, Before } from '@wdio/cucumber-framework';
-import signInPage from '../page-objects/auth/signInPage';
+import { basePage } from '../page-objects/base/basePage';
 import NetworkHelper from '../helpers/networkHelper';
 
 Before(async () => {
-    await signInPage.openApp();
+    await basePage.openApp();
 });
 
 After(async () => {
-    await signInPage.close();
+    await basePage.close();
 });
 
 After({ tags: '@offline' }, async () => {

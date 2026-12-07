@@ -2,12 +2,12 @@ import { BaseSearchPage } from '../base/baseSearchPage';
 
 export class GearPage extends BaseSearchPage {
     get heading() {
-        return $('//android.widget.TextView[@text="What gear did you use?" and @heading="true"]');
+        return this.headingWithText('What gear did you use?');
     }
 
     searchResult(gearName: string) {
         return $(
-            `//android.view.View[@clickable="true" or @checkable="true"][.//android.widget.TextView[contains(@text, "${gearName}")]]`,
+            `//android.view.View[@clickable="true" or @checkable="true"][.//android.widget.TextView[contains(@text, ${this.xpathLiteral(gearName)})]]`,
         );
     }
 }

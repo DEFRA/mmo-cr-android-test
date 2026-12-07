@@ -9,9 +9,7 @@ export class SelectedSpeciesPage extends BasePage {
     }
 
     speciesItemRow(speciesName: string) {
-        return $(
-            `//android.view.View[@checkable="true" and .//android.widget.TextView[@text="${speciesName}"]]`,
-        );
+        return this.checkableWithText(speciesName);
     }
 
     private weightField(label: string) {
@@ -31,19 +29,19 @@ export class SelectedSpeciesPage extends BasePage {
     }
 
     get addBelowMinWeightButton() {
-        return $('//android.widget.Button[@text="Add weight below minimum size retained (kg)"]');
+        return this.buttonWithText('Add weight below minimum size retained (kg)');
     }
 
     get addDiscardedWeightButton() {
-        return $('//android.widget.Button[@text="Add weight legally discarded (kg)"]');
+        return this.buttonWithText('Add weight legally discarded (kg)');
     }
 
     get removeSpeciesLink() {
-        return $('//android.widget.Button[@text="Remove a species"]');
+        return this.buttonWithText('Remove a species');
     }
 
     get addSpeciesLink() {
-        return $('//android.widget.Button[@text="Add a species"]');
+        return this.buttonWithText('Add a species');
     }
 
     async waitForLoaded() {

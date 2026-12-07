@@ -3,9 +3,7 @@ import tripEndDatePage from './tripEndDatePage';
 
 export class TripStartDatePage extends BaseDatePage {
     get heading() {
-        return $(
-            '//android.widget.TextView[@text="What date did your trip start?" and @heading="true"]',
-        );
+        return this.headingWithText('What date did your trip start?');
     }
 
     override async enterDateAndContinue(day: string, month: string, year: string) {

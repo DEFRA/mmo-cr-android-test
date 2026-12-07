@@ -35,16 +35,19 @@ export class GearMeasurementPage extends BasePage {
     }
 
     private async fillDisplayedEmptyFields(fallbackValue: string) {
-        const fields = await this.allFields;
-        for (const field of fields) {
+        const count = await this.allFields.length;
+        for (let i = 0; i < count; i++) {
+            const getField = () => $(`(//android.widget.EditText)[${i + 1}]`);
+            const field = getField();
             if ((await field.isDisplayed()) && (await field.getText()) === '') {
-                await field.setValue(fallbackValue);
+                await this.setFieldValue(getField, fallbackValue);
             }
         }
     }
 
     async enterMeasurementsAndContinue(meshSize: string | number, shots?: string | number) {
         logStep(`Entering gear measurements and continuing: mesh=${meshSize}, shots=${shots}`);
+        await $('//android.widget.EditText').waitForDisplayed();
         if (await this.meshSizeField.isExisting()) {
             await this.enterMeshSize(meshSize);
         }

@@ -4,7 +4,7 @@ import { logStep } from '../../common/logger';
 // Live-verified against emulator-5554 via Appium UI hierarchy (except inlineValidationError).
 export class CreateNewPasswordPage extends BasePage {
     get heading() {
-        return $('//android.widget.TextView[@text="Create a new password" and @heading="true"]');
+        return this.headingWithText('Create a new password');
     }
 
     get passwordGuidance() {
@@ -45,9 +45,7 @@ export class CreateNewPasswordPage extends BasePage {
     }
 
     get saveNewPasswordButton() {
-        return $(
-            '//android.view.View[@clickable="true"][.//android.widget.TextView[@text="Save new password"]]',
-        );
+        return this.clickableWithText('Save new password');
     }
 
     // unverified: exact inline error text/element not yet captured from live XML.

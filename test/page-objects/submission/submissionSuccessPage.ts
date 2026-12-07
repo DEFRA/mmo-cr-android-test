@@ -8,10 +8,6 @@ export class SubmissionSuccessPage extends BasePage {
         );
     }
 
-    get referenceText() {
-        return $('//android.widget.TextView[contains(@text, "Your catch record reference")]');
-    }
-
     get sendToCompleteHeading() {
         return $(
             '//android.widget.TextView[@text="Send your catch record to complete this submission"]',
@@ -25,7 +21,7 @@ export class SubmissionSuccessPage extends BasePage {
     }
 
     get checkRecordsLink() {
-        return $('//android.widget.Button[@text="Check your catch records"]');
+        return this.buttonWithText('Check your catch records');
     }
 
     get checkRecordsDescription() {
@@ -41,20 +37,7 @@ export class SubmissionSuccessPage extends BasePage {
     }
 
     get viewRecordsButton() {
-        return $(
-            '//android.view.View[@clickable="true"][.//android.widget.TextView[@text="View your catch records"]]',
-        );
-    }
-
-    // unverified — button label "Download PDF" confirmed from screenshot; exact XML hierarchy not yet verified
-    get downloadPdfButton() {
-        return $(
-            '//android.view.View[@clickable="true"][.//android.widget.TextView[@text="Download PDF"]]',
-        );
-    }
-
-    async getRecordReference(): Promise<string> {
-        return this.readRecordReference(this.referenceText);
+        return this.clickableWithText('View your catch records');
     }
 
     async clickCheckRecords() {
@@ -65,11 +48,6 @@ export class SubmissionSuccessPage extends BasePage {
     async clickViewRecords() {
         logStep('Clicking view records');
         await this.tap(this.viewRecordsButton);
-    }
-
-    async clickDownloadPdf() {
-        logStep('Clicking Download PDF on submission confirmation screen');
-        await this.tap(this.downloadPdfButton, true);
     }
 }
 

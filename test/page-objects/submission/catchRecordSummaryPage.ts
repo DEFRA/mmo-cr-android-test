@@ -3,21 +3,23 @@ import { logStep } from '../../common/logger';
 
 export class CatchRecordSummaryPage extends BasePage {
     get heading() {
-        return $('//android.widget.TextView[@text="Check your catch record" and @heading="true"]');
+        return this.headingWithText('Check your catch record');
     }
 
     sectionHeading(title: string) {
-        return $(`//android.widget.TextView[@text="${title}" and @heading="true"]`);
+        return this.headingWithText(title);
     }
 
     fieldValue(label: string) {
         return $(
-            `//android.widget.TextView[@text="${label}"]/following-sibling::android.widget.TextView[1]`,
+            `//android.widget.TextView[@text=${this.xpathLiteral(label)}]/following-sibling::android.widget.TextView[1]`,
         );
     }
 
     changeLink(rowLabel: string) {
-        return $(`//android.widget.Button[@content-desc="Change ${rowLabel}"]`);
+        return $(
+            `//android.widget.Button[@content-desc=${this.xpathLiteral(`Change ${rowLabel}`)}]`,
+        );
     }
 
     get declarationIntro() {
@@ -33,9 +35,7 @@ export class CatchRecordSummaryPage extends BasePage {
     }
 
     get acceptAndSubmitButton() {
-        return $(
-            '//android.view.View[@clickable="true"][.//android.widget.TextView[@text="Accept and submit trip details"]]',
-        );
+        return this.clickableWithText('Accept and submit trip details');
     }
 
     textContaining(text: string) {
@@ -70,8 +70,7 @@ export class CatchRecordSummaryPage extends BasePage {
         logStep(`Clicking Change for ${rowLabel}`);
         const link = this.changeLink(rowLabel);
         await this.reveal(link);
-        await link.waitForDisplayed();
-        await link.click();
+        await this.tap(link);
     }
 
     async acceptAndSubmit() {

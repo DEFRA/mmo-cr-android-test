@@ -3,13 +3,11 @@ import { logStep } from '../../common/logger';
 
 export class SelectedGearsPage extends BasePage {
     get heading() {
-        return $('//android.widget.TextView[@text="What gear did you use?" and @heading="true"]');
+        return this.headingWithText('What gear did you use?');
     }
 
     gearItemRow(gearName: string) {
-        return $(
-            `//android.view.View[@checkable="true" and .//android.widget.TextView[@text="${gearName}"]]`,
-        );
+        return this.checkableWithText(gearName);
     }
 
     get shotsField() {
@@ -18,15 +16,12 @@ export class SelectedGearsPage extends BasePage {
 
     async selectGearCheckbox(gearName: string) {
         logStep(`Selecting gear checkbox ${gearName}`);
-        const row = this.gearItemRow(gearName);
-        await row.waitForDisplayed();
-        await row.click();
+        await this.tap(this.gearItemRow(gearName));
     }
 
     async enterShots(shots: string | number) {
         logStep(`Entering shots ${shots}`);
-        await this.shotsField.waitForDisplayed();
-        await this.shotsField.setValue(shots.toString());
+        await this.setFieldValue(() => this.shotsField, shots.toString());
     }
 }
 

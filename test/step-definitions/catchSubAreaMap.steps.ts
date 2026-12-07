@@ -23,9 +23,7 @@ When(
     /^I drag the map (up|down|left|right)$/,
     async function (this: CatchRecordWorld, direction: 'up' | 'down' | 'left' | 'right') {
         this.mapSnapshot = await catchAreaPage.getMapSnapshot();
-        for (let i = 0; i < 3; i++) {
-            await catchAreaPage.dragMap(direction);
-        }
+        await catchAreaPage.dragMap(direction, 3);
     },
 );
 

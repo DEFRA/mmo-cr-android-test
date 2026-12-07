@@ -28,15 +28,11 @@ export class EnterResetCodePage extends BasePage {
     }
 
     get continueButton() {
-        return $(
-            '//android.view.View[@clickable="true"][.//android.widget.TextView[@text="Continue"]]',
-        );
+        return this.clickableWithText('Continue');
     }
 
     get sendNewCodeOption() {
-        return $(
-            '//android.view.View[@clickable="true"][.//android.widget.TextView[@text="Send a new code"]]',
-        );
+        return this.clickableWithText('Send a new code');
     }
 
     // Unverified: error banner / inline error text not yet captured on invalid/expired code.

@@ -3,8 +3,8 @@ import { logStep } from '../../common/logger';
 
 export class DelayedLandingPage extends BaseYesNoPage {
     get heading() {
-        return $(
-            '//android.widget.TextView[@text="Is there any catch from this trip that you will not be landing straight away?" and @heading="true"]',
+        return this.headingWithText(
+            'Is there any catch from this trip that you will not be landing straight away?',
         );
     }
 

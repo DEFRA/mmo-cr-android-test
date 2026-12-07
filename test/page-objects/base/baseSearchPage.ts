@@ -32,10 +32,10 @@ export abstract class BaseSearchPage extends BasePage {
         const result = this.searchResult(name);
         if (this.scrollToResult) {
             await this.hideKeyboard();
-            await this.scrollUntilDisplayed(result);
+            await this.tap(result, true);
+            return;
         }
-        await result.waitForDisplayed();
-        await result.click();
+        await this.tap(result);
     }
 
     async searchSelectAndContinue(searchText: string, name: string) {

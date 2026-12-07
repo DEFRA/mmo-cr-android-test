@@ -18,9 +18,7 @@ export class ResetPasswordPage extends BasePage {
     }
 
     get sendResetCodeButton() {
-        return $(
-            '//android.view.View[@clickable="true"][.//android.widget.TextView[@text="Send reset code"]]',
-        );
+        return this.clickableWithText('Send reset code');
     }
 
     get inlineValidationError() {

@@ -8,7 +8,7 @@ export class SignInPage extends BasePage {
     }
 
     get heading() {
-        return $('//android.widget.TextView[@text="Sign in" and @heading="true"]');
+        return this.headingWithText('Sign in');
     }
 
     get emailLabel() {
@@ -28,13 +28,11 @@ export class SignInPage extends BasePage {
     }
 
     get signInButton() {
-        return $(
-            '//android.view.View[@clickable="true"][.//android.widget.TextView[@text="Sign in"]]',
-        );
+        return this.clickableWithText('Sign in');
     }
 
     get forgottenPasswordLink() {
-        return $('//android.widget.Button[@text="Forgotten your password?"]');
+        return this.buttonWithText('Forgotten your password?');
     }
 
     get helpHeading() {
@@ -42,9 +40,7 @@ export class SignInPage extends BasePage {
     }
 
     get createAccountLink() {
-        return $(
-            '//android.view.View[@clickable="true"][.//android.widget.TextView[@text="Create an account"]]',
-        );
+        return this.clickableWithText('Create an account');
     }
 
     get vesselOwnerLabel() {
@@ -74,13 +70,13 @@ export class SignInPage extends BasePage {
     }
 
     errorContaining(text: string) {
-        return $(`//*[contains(@text, "${text}") or contains(@content-desc, "${text}")]`);
+        const literal = this.xpathLiteral(text);
+        return $(`//*[contains(@text, ${literal}) or contains(@content-desc, ${literal})]`);
     }
 
     async enterEmail(email: string) {
         logStep('Entering email ' + email.substring(0, 3) + '***');
-        await this.emailField.waitForDisplayed();
-        await this.emailField.setValue(email);
+        await this.setFieldValue(() => this.emailField, email);
     }
 
     async enterPassword(password: string) {

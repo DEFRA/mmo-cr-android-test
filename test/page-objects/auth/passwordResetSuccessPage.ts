@@ -1,5 +1,5 @@
-import { BasePage } from './base/basePage';
-import { logStep } from '../common/logger';
+import { BasePage } from '../base/basePage';
+import { logStep } from '../../common/logger';
 
 // Selectors on this page are based on CRAR-360 acceptance criteria and are not live-verified.
 export class PasswordResetSuccessPage extends BasePage {

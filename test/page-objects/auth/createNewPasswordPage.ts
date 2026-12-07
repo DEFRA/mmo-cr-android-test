@@ -1,5 +1,5 @@
-import { BasePage } from './base/basePage';
-import { logStep } from '../common/logger';
+import { BasePage } from '../base/basePage';
+import { logStep } from '../../common/logger';
 
 // Live-verified against emulator-5554 via Appium UI hierarchy (except inlineValidationError).
 export class CreateNewPasswordPage extends BasePage {

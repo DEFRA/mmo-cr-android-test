@@ -12,12 +12,12 @@ The XML may be the whole request (pasted on its own, attached as a file, or pass
 
 ## Class & base-class conventions
 
-- Page objects live in `test/page-objects/`, import `BasePage` from `./base/basePage` (or a specific base class in `test/page-objects/base/`: `BaseSearchPage`, `BasePortPage`, `BaseYesNoPage`, `BaseDatePage`) and `logStep` from `../common/logger`, declare `export class XxxPage extends BasePage`, and end with `export default new XxxPage();`.
+- Page objects live in `test/page-objects/<category>/` (`auth`, `app`, `trip`, `gear`, `catch-area`, `species`, `submission`), import `BasePage` from `../base/basePage` (or a specific base class in `test/page-objects/base/`: `BaseSearchPage`, `BasePortPage`, `BaseYesNoPage`, `BaseDatePage`) and `logStep` from `../../common/logger`, declare `export class XxxPage extends BasePage`, and end with `export default new XxxPage();`.
 - Every action method starts with `logStep('<what it does>')`.
 
 ## Selector conventions — follow the repo exactly
 
-Study `test/page-objects/base/basePage.ts`, `departurePortPage.ts`, `gearPage.ts`, and `selectedSpeciesPage.ts` before writing. Selector priority:
+Study `test/page-objects/base/basePage.ts`, `trip/departurePortPage.ts`, `gear/gearPage.ts`, and `species/selectedSpeciesPage.ts` before writing. Selector priority:
 
 1. **content-desc (accessibility id):** `$('~<content-desc>')` when a node has a stable, non-empty `content-desc` (e.g. `~GOV.UK`).
 2. **resource-id:** `$('//*[@resource-id="<pkg>:id/<name>"]')` when a meaningful `resource-id` exists.

@@ -1,9 +1,9 @@
 import { Given, Then, When } from '@wdio/cucumber-framework';
-import createNewPasswordPage from '../page-objects/createNewPasswordPage';
-import enterResetCodePage from '../page-objects/enterResetCodePage';
-import passwordResetSuccessPage from '../page-objects/passwordResetSuccessPage';
-import resetPasswordPage from '../page-objects/resetPasswordPage';
-import signInPage from '../page-objects/signInPage';
+import createNewPasswordPage from '../page-objects/auth/createNewPasswordPage';
+import enterResetCodePage from '../page-objects/auth/enterResetCodePage';
+import passwordResetSuccessPage from '../page-objects/auth/passwordResetSuccessPage';
+import resetPasswordPage from '../page-objects/auth/resetPasswordPage';
+import signInPage from '../page-objects/auth/signInPage';
 import { getLatestResetCode } from '../helpers/gmailOtpHelper';
 import { getAndroidTestCredentials } from '../helpers/testCredentials';
 

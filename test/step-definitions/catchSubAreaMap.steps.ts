@@ -1,7 +1,7 @@
 import { Then, When } from '@wdio/cucumber-framework';
-import catchAreaPage from '../page-objects/catchAreaPage';
-import catchRecordSummaryPage from '../page-objects/catchRecordSummaryPage';
-import speciesPage from '../page-objects/speciesPage';
+import catchAreaPage from '../page-objects/catch-area/catchAreaPage';
+import catchRecordSummaryPage from '../page-objects/submission/catchRecordSummaryPage';
+import speciesPage from '../page-objects/species/speciesPage';
 import type { CatchRecordWorld } from '../support/world';
 
 function selectedAreaCode(world: CatchRecordWorld): string {

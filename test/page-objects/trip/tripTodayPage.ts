@@ -1,4 +1,4 @@
-import { BaseYesNoPage } from './base/baseYesNoPage';
+import { BaseYesNoPage } from '../base/baseYesNoPage';
 import departurePortPage from './departurePortPage';
 import tripStartDatePage from './tripStartDatePage';
 

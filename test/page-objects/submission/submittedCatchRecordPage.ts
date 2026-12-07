@@ -1,5 +1,5 @@
-import { BasePage } from './base/basePage';
-import { logStep } from '../common/logger';
+import { BasePage } from '../base/basePage';
+import { logStep } from '../../common/logger';
 
 export class SubmittedCatchRecordPage extends BasePage {
     // unverified — submitted catch record detail screen XML not yet provided

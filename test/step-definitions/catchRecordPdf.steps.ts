@@ -1,7 +1,7 @@
 import { Then, When } from '@wdio/cucumber-framework';
-import homePage from '../page-objects/homePage';
-import submissionSuccessPage from '../page-objects/submissionSuccessPage';
-import submittedCatchRecordPage from '../page-objects/submittedCatchRecordPage';
+import homePage from '../page-objects/app/homePage';
+import submissionSuccessPage from '../page-objects/submission/submissionSuccessPage';
+import submittedCatchRecordPage from '../page-objects/submission/submittedCatchRecordPage';
 
 type PdfScreen = 'submission confirmation' | 'submitted catch record';
 

@@ -1,4 +1,4 @@
-import { BasePortPage } from './base/basePortPage';
+import { BasePortPage } from '../base/basePortPage';
 
 export class DeparturePortPage extends BasePortPage {
     get heading() {

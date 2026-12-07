@@ -1,6 +1,6 @@
-import { BasePage } from './base/basePage';
+import { BasePage } from '../base/basePage';
 import catchRecordSummaryPage from './catchRecordSummaryPage';
-import { logStep } from '../common/logger';
+import { logStep } from '../../common/logger';
 
 // Shown after the delayed landing question when the trip ended more than 24 hours ago.
 export class LateSubmissionWarningPage extends BasePage {

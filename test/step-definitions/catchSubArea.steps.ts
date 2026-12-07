@@ -1,6 +1,6 @@
 import { Then, When } from '@wdio/cucumber-framework';
-import catchRecordSummaryPage from '../page-objects/catchRecordSummaryPage';
-import catchSubAreaPage from '../page-objects/catchSubAreaPage';
+import catchRecordSummaryPage from '../page-objects/submission/catchRecordSummaryPage';
+import catchSubAreaPage from '../page-objects/catch-area/catchSubAreaPage';
 import type { CatchRecordWorld } from '../support/world';
 
 Then('the sub area {string} is not in the suggested list', async (areaCode: string) => {

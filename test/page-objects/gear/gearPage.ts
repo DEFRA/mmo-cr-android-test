@@ -1,4 +1,4 @@
-import { BaseSearchPage } from './base/baseSearchPage';
+import { BaseSearchPage } from '../base/baseSearchPage';
 
 export class GearPage extends BaseSearchPage {
     get heading() {

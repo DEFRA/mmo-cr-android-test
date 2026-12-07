@@ -1,5 +1,5 @@
-import { BasePage } from './base/basePage';
-import { logStep, logWarn } from '../common/logger';
+import { BasePage } from '../base/basePage';
+import { logStep, logWarn } from '../../common/logger';
 
 export class CatchAreaPage extends BasePage {
     get heading() {

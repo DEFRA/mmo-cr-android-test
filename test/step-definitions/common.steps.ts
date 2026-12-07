@@ -1,7 +1,7 @@
 import { Given, Then, When } from '@wdio/cucumber-framework';
-import homePage from '../page-objects/homePage';
-import settingsPage from '../page-objects/settingsPage';
-import signInPage from '../page-objects/signInPage';
+import homePage from '../page-objects/app/homePage';
+import settingsPage from '../page-objects/app/settingsPage';
+import signInPage from '../page-objects/auth/signInPage';
 import { BasePage } from '../page-objects/base/basePage';
 import { getAndroidTestCredentials } from '../helpers/testCredentials';
 import NetworkHelper from '../helpers/networkHelper';

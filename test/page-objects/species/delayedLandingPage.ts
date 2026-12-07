@@ -1,5 +1,5 @@
-import { BaseYesNoPage } from './base/baseYesNoPage';
-import { logStep } from '../common/logger';
+import { BaseYesNoPage } from '../base/baseYesNoPage';
+import { logStep } from '../../common/logger';
 
 export class DelayedLandingPage extends BaseYesNoPage {
     get heading() {

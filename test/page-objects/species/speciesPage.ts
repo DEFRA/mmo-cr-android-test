@@ -1,4 +1,4 @@
-import { BaseSearchPage } from './base/baseSearchPage';
+import { BaseSearchPage } from '../base/baseSearchPage';
 
 export class SpeciesPage extends BaseSearchPage {
     protected override readonly waitForSuggestions = false;

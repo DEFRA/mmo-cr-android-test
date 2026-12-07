@@ -51,7 +51,7 @@ config/                 WebdriverIO configs (base, local Android, BrowserStack)
 test/features/          Gherkin feature files (*.feature)
 test/step-definitions/  Cucumber step definitions (*.steps.ts)
 test/support/           hooks.ts, world.ts, parameterTypes.ts ({page}) and pages.ts (page registry)
-test/page-objects/      Page objects, one per app screen
+test/page-objects/      Page objects grouped by feature/journey (base, auth, app, trip, gear, catch-area, species, submission)
 test/helpers/           Journey navigator, network and credential helpers
 test/common/            Logger and date utilities
 ```

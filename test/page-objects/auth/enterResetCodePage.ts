@@ -19,10 +19,6 @@ export class EnterResetCodePage extends BasePage {
         );
     }
 
-    get expiryGuidance() {
-        return $('//android.widget.TextView[@text="This code will expire after 5 minutes."]');
-    }
-
     get resetCodeField() {
         return $('//android.widget.EditText[.//android.view.View[@content-desc="Reset code"]]');
     }

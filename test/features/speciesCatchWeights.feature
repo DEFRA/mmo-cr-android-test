@@ -7,11 +7,7 @@ Feature: Record catch weights for selected species
 
     Background:
         Given I am signed in
-        And I start a catch record
-        And I select vessel "ACHILLES"
-        And I select a trip for today
-        And I select departure port "Hastings" and return port "Dover"
-        And I select gear "Seine nets" with mesh size 10 and 10 shots
+        And I have reached the catch area screen
         And I select a catch area from the map
         And I search "At" and add species "Atlantic salmon"
 

@@ -1,5 +1,5 @@
 @catchRecord
-Feature:Manage catch record statuses
+Feature: Manage catch record statuses
 
     As a vessel owner, skipper or authorised user
     I want to see the correct status for each of my catch records

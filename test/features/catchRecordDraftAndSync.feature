@@ -1,6 +1,6 @@
 @catchRecord
 @draftAndSync
-Feature:Continue with catch a record after closing
+Feature: Continue a catch record after closing
 
     As a fisher
     I want my catch record progress to be saved and sent when I have a connection
@@ -10,11 +10,7 @@ Feature:Continue with catch a record after closing
         Given I am signed in
 
     Scenario: Catch area map resumes after the app is minimised
-        When I start a catch record
-        And I select vessel "ACHILLES"
-        And I select a trip for today
-        And I select departure port "Hastings" and return port "Dover"
-        And I select gear "Seine nets" with mesh size 10 and 10 shots
+        Given I have reached the catch area screen
         Then the catch area map is displayed
         When I minimise the app for 10 seconds
         Then the catch area map is displayed

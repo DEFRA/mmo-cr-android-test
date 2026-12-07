@@ -1,5 +1,5 @@
 @catchRecord
-Feature:Validate catch-record trip dates and duration
+Feature: Validate catch-record trip dates and duration
 
     As a catch-recording user
     I want the service to validate the trip start date and trip duration

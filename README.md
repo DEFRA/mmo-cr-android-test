@@ -122,7 +122,12 @@ CUCUMBER_TAGS='@catchRecord and not @offline' npm run test:android
 2. Reuse existing steps where possible (search `test/step-definitions/`); shared steps live in `common.steps.ts`.
 3. New steps must call page objects rather than use raw selectors.
 
-The **BDD → Test Case** Copilot agent (`.github/agents/`) generates features and step definitions from plain-text scenarios. `.github/instructions/agent-routing.instructions.md` tells Copilot to hand pasted Gherkin to this agent (and pasted Android page source XML to **XML → Page Object**, which updates the matching page object's locators or creates a new one), so you can paste a scenario into chat without selecting the agent first. The agent then runs `npm run steps:check`, `typecheck`, `lint` and `format`.
+Two Copilot custom agents in `.github/agents/` help write tests:
+
+- **BDD → Test Case** turns plain-text Gherkin scenarios into feature files and step definitions, reusing existing steps, page objects and test data. When a screen or locator is missing, it hands the page source XML to the XML agent.
+- **XML → Page Object** takes an Android page source XML dump (from `appium_get_page_source` / `driver.getPageSource()`) and updates the matching page object's locators, or creates a new page object.
+
+`.github/instructions/agent-routing.instructions.md` routes pasted Gherkin or XML to the right agent, so you can paste either into chat without selecting an agent first. Both agents finish by running `npm run format && npm run git:pre-commit-hook && npm run steps:check`.
 
 For step navigation and "undefined step" warnings in VS Code, point the Cucumber extension at this project's folders in `.vscode/settings.json`:
 
@@ -135,7 +140,7 @@ For step navigation and "undefined step" warnings in VS Code, point the Cucumber
 
 ### MCP servers
 
-`.mcp.json` configures two MCP servers for AI agents (such as the agents in `.github/agents/`) to inspect the running app:
+`.mcp.json` configures two MCP servers that AI agents (such as the agents in `.github/agents/`) use to inspect the running app. VS Code reads `.vscode/mcp.json` instead, which is gitignored; copy the servers into it under a `servers` key, keeping the names `appium-mcp` and `wdio-mcp` because the agents' `tools` lists refer to them:
 
 - `appium-mcp` — Appium page source, locators and gestures. It uses `ANDROID_HOME`, falling back to `ANDROID_SDK_ROOT`, then the default SDK location (`~/Library/Android/sdk` on macOS, `~/Android/Sdk` on Linux). It starts through `sh`, so it does not work on Windows without a POSIX shell.
 - `wdio-mcp` — WebdriverIO sessions.

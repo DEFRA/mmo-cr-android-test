@@ -8,20 +8,10 @@ export class SubmissionSuccessPage extends BasePage {
         );
     }
 
-    get sendToCompleteHeading() {
-        return $(
-            '//android.widget.TextView[@text="Send your catch record to complete this submission"]',
-        );
-    }
-
     get offlineSavedMessage() {
         return $(
             '//android.widget.TextView[@text="Your catch record has been saved and will be sent automatically when you next have a mobile signal or Wi-Fi connection."]',
         );
-    }
-
-    get checkRecordsLink() {
-        return this.buttonWithText('Check your catch records');
     }
 
     get checkRecordsDescription() {
@@ -38,11 +28,6 @@ export class SubmissionSuccessPage extends BasePage {
 
     get viewRecordsButton() {
         return this.clickableWithText('View your catch records');
-    }
-
-    async clickCheckRecords() {
-        logStep('Clicking check your catch records');
-        await this.tap(this.checkRecordsLink);
     }
 
     async clickViewRecords() {

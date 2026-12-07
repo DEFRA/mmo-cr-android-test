@@ -1,6 +1,6 @@
 @catchRecord
 @catchSubAreaMap
-Feature:(CRAR-120) Select statistical sub area using the map
+Feature: (CRAR-120) Select statistical sub area using the map
 
     As a fisher
     I want to select the statistical sub area where the majority of my catch was caught using either an interactive map or a list of statistical sub areas
@@ -8,11 +8,7 @@ Feature:(CRAR-120) Select statistical sub area using the map
 
     Background:
         Given I am signed in
-        And I start a catch record
-        And I select vessel "ACHILLES"
-        And I select a trip for today
-        And I select departure port "Hastings" and return port "Dover"
-        And I select gear "Seine nets" with mesh size 10 and 10 shots
+        And I have reached the catch area screen
 
     Scenario: Select area using the map
         Given the catch area map is displayed

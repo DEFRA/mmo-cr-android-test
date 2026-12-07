@@ -38,6 +38,10 @@ When('I start a catch record', async () => {
     await androidFlowNavigator.startCatchRecord();
 });
 
+Given('I have reached the catch area screen', async () => {
+    await androidFlowNavigator.reachCatchArea(completedCatchRecordData);
+});
+
 When('I select vessel {string}', async (vessel: string) => {
     await androidFlowNavigator.selectVessel(vessel);
 });
@@ -183,6 +187,12 @@ Then('the compliance declaration is displayed', async () => {
         maxSwipes: 10,
     });
     await expect(catchRecordSummaryPage.declarationIntro).toBeDisplayed();
+    await catchRecordSummaryPage.scrollUntilDisplayed(
+        catchRecordSummaryPage.declarationConfirming,
+        {
+            maxSwipes: 2,
+        },
+    );
     await expect(catchRecordSummaryPage.declarationConfirming).toBeDisplayed();
     await catchRecordSummaryPage.scrollUntilDisplayed(
         catchRecordSummaryPage.acceptAndSubmitButton,

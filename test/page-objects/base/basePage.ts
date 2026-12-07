@@ -72,9 +72,11 @@ export class BasePage {
         try {
             await this.saveAndContinueButton.waitForDisplayed({ timeout: 1000 });
         } catch {
-            logWarn('BasePage: Save and Continue button not visible, scrolling forward to find it');
-            await $('android=new UiScrollable(new UiSelector().scrollable(true)).scrollForward()');
+            logWarn('BasePage: Save and Continue button not visible, scrolling to find it');
+            await this.hideKeyboard();
+            await this.scrollUntilDisplayed(this.saveAndContinueButton);
             await this.saveAndContinueButton.waitForDisplayed({ timeout: 1000 });
+            await driver.pause(200);
         }
         await this.saveAndContinueButton.click();
     }

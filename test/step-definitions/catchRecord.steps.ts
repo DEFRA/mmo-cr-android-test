@@ -23,12 +23,16 @@ function dateFromPhrase(phrase: string) {
     return formatDate(date);
 }
 
-Given('I have reached the catch record summary screen', async () => {
-    await androidFlowNavigator.reachCatchRecordSummary({
-        ...completedCatchRecordData,
-        catchArea: '38E95',
-    });
-});
+Given(
+    /^I have reached the catch record summary screen( with species not landed straight away)?$/,
+    async (delayedLanding: string | undefined) => {
+        await androidFlowNavigator.reachCatchRecordSummary({
+            ...completedCatchRecordData,
+            catchArea: '38E95',
+            delayedLanding: Boolean(delayedLanding),
+        });
+    },
+);
 
 When('I start a catch record', async () => {
     await androidFlowNavigator.startCatchRecord();

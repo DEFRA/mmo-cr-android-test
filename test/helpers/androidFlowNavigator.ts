@@ -4,6 +4,7 @@ import catchAreaPage from '../page-objects/catchAreaPage';
 import catchRecordSummaryPage from '../page-objects/catchRecordSummaryPage';
 import catchSubAreaPage from '../page-objects/catchSubAreaPage';
 import delayedLandingPage from '../page-objects/delayedLandingPage';
+import delayedLandingSpeciesPage from '../page-objects/delayedLandingSpeciesPage';
 import departurePortPage from '../page-objects/departurePortPage';
 import gearMeasurementPage from '../page-objects/gearMeasurementPage';
 import gearPage from '../page-objects/gearPage';
@@ -126,11 +127,12 @@ export class AndroidFlowNavigator {
         await selectedSpeciesPage.saveAndContinue();
     }
 
-    async selectDelayedLanding(isDelayed: boolean) {
+    async selectDelayedLanding(isDelayed: boolean, speciesName?: string) {
         logStep(`Selecting delayed landing: ${isDelayed}`);
         await delayedLandingPage.heading.waitForDisplayed();
         if (isDelayed) {
             await delayedLandingPage.selectYesAndContinue();
+            await delayedLandingSpeciesPage.selectSpeciesAndContinue(speciesName);
         } else {
             await delayedLandingPage.selectNoAndContinue();
         }
@@ -155,7 +157,7 @@ export class AndroidFlowNavigator {
             data.species.belowMinimumWeight,
             data.species.discardedWeight,
         );
-        await this.selectDelayedLanding(data.delayedLanding);
+        await this.selectDelayedLanding(data.delayedLanding, data.species.name);
         await catchRecordSummaryPage.heading.waitForDisplayed();
     }
 

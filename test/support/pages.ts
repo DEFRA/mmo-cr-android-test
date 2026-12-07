@@ -3,6 +3,7 @@ import catchRecordSummaryPage from '../page-objects/catchRecordSummaryPage';
 import catchSubAreaPage from '../page-objects/catchSubAreaPage';
 import createNewPasswordPage from '../page-objects/createNewPasswordPage';
 import delayedLandingPage from '../page-objects/delayedLandingPage';
+import delayedLandingSpeciesPage from '../page-objects/delayedLandingSpeciesPage';
 import departurePortPage from '../page-objects/departurePortPage';
 import enterResetCodePage from '../page-objects/enterResetCodePage';
 import gearMeasurementPage from '../page-objects/gearMeasurementPage';
@@ -49,6 +50,7 @@ const pages = {
     species: () => speciesPage.heading,
     'selected species': () => selectedSpeciesPage.heading,
     'delayed landing': () => delayedLandingPage.heading,
+    'delayed landing species': () => delayedLandingSpeciesPage.heading,
     'catch record summary': () => catchRecordSummaryPage.heading,
     'submission failed': () => submissionFailedPage.heading,
     'submission success': () => submissionSuccessPage.heading,

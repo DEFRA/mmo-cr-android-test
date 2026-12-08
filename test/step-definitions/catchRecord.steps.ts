@@ -14,6 +14,7 @@ import tripStartDatePage from '../page-objects/trip/tripStartDatePage';
 import tripTodayPage from '../page-objects/trip/tripTodayPage';
 import { logInfo } from '../common/logger';
 import { formatDate } from '../common/dateHelper';
+import type { CatchRecordWorld } from '../support/world';
 
 function dateFromPhrase(phrase: string) {
     const date = new Date();
@@ -217,9 +218,10 @@ Then('the offline submission confirmation details are displayed', async () => {
     await expect(submissionSuccessPage.viewRecordsButton).toBeDisplayed();
 });
 
-Then('a record reference is shown', async () => {
+Then('a record reference is shown', async function (this: CatchRecordWorld) {
     const referenceId = await submissionSuccessPage.getRecordReference();
     expect(referenceId).toBeTruthy();
+    this.expectedPdfReference = referenceId;
     logInfo(`Catch record reference: ${referenceId}`);
 });
 

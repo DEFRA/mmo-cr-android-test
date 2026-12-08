@@ -20,10 +20,10 @@ When(
     async function (this: CatchRecordWorld, screen: PdfScreen) {
         const page = pdfPage(screen);
         this.pdfFilesBeforeDownload = await PdfDownloadHelper.listPdfFiles();
-        this.expectedPdfReference =
-            screen === 'submission confirmation' && (await page.referenceText.isDisplayed())
-                ? await page.getRecordReference()
-                : undefined;
+        if (!this.expectedPdfReference && screen === 'submission confirmation') {
+            await page.scrollUntilDisplayed(page.referenceText, { direction: 'up' });
+            this.expectedPdfReference = await page.getRecordReference();
+        }
         await page.clickDownloadPdf();
     },
 );
@@ -46,11 +46,14 @@ Then(
     async function (this: CatchRecordWorld) {
         await submissionSuccessPage.waitForPdfOpened();
         await submissionSuccessPage.confirmSystemSaveIfDisplayed();
-        await PdfDownloadHelper.waitForDownloadedPdf(
+        const downloadedPdf = await PdfDownloadHelper.waitForDownloadedPdf(
             this.pdfFilesBeforeDownload ?? new Set(),
             this.expectedPdfReference,
             30000,
         );
+        if (this.expectedPdfReference) {
+            expect(downloadedPdf.name).toContain(this.expectedPdfReference);
+        }
         // Allow Android's download/viewer UI to finish writing and settling before After() closes the app.
         await browser.pause(2000);
     },

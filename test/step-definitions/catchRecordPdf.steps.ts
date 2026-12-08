@@ -1,7 +1,9 @@
 import { Then, When } from '@wdio/cucumber-framework';
+import PdfDownloadHelper from '../helpers/pdfDownloadHelper';
 import homePage from '../page-objects/app/homePage';
 import submissionSuccessPage from '../page-objects/submission/submissionSuccessPage';
 import submittedCatchRecordPage from '../page-objects/submission/submittedCatchRecordPage';
+import type { CatchRecordWorld } from '../support/world';
 
 type PdfScreen = 'submission confirmation' | 'submitted catch record';
 
@@ -15,8 +17,14 @@ When('I open a submitted catch record', async () => {
 
 When(
     /^I select Download PDF on the (submission confirmation|submitted catch record) screen$/,
-    async (screen: PdfScreen) => {
-        await pdfPage(screen).clickDownloadPdf();
+    async function (this: CatchRecordWorld, screen: PdfScreen) {
+        const page = pdfPage(screen);
+        this.pdfFilesBeforeDownload = await PdfDownloadHelper.listPdfFiles();
+        this.expectedPdfReference =
+            screen === 'submission confirmation' && (await page.referenceText.isDisplayed())
+                ? await page.getRecordReference()
+                : undefined;
+        await page.clickDownloadPdf();
     },
 );
 
@@ -33,9 +41,20 @@ Then(
     },
 );
 
-Then('the catch record PDF is downloaded and opened in a PDF viewer', async () => {
-    await submissionSuccessPage.waitForPdfOpened();
-});
+Then(
+    'the catch record PDF is downloaded and opened in a PDF viewer',
+    async function (this: CatchRecordWorld) {
+        await submissionSuccessPage.waitForPdfOpened();
+        await submissionSuccessPage.confirmSystemSaveIfDisplayed();
+        await PdfDownloadHelper.waitForDownloadedPdf(
+            this.pdfFilesBeforeDownload ?? new Set(),
+            this.expectedPdfReference,
+            30000,
+        );
+        // Allow Android's download/viewer UI to finish writing and settling before After() closes the app.
+        await browser.pause(2000);
+    },
+);
 
 Then(
     'the Download PDF option is unavailable or an offline connectivity message is displayed',

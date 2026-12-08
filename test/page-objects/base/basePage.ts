@@ -218,10 +218,16 @@ export class BasePage {
         return $('//android.widget.TextView[contains(@text, "Your catch record reference")]');
     }
 
-    // unverified — exact Android PDF viewer / download confirmation UI not yet verified via XML
+    // Exclude the "Download PDF" button itself so waitForPdfOpened does not match before the viewer opens.
     get pdfViewerOrChooser() {
         return $(
-            '//android.widget.TextView[contains(@text, "PDF") or contains(@text, "Open with") or contains(@text, "Download")]',
+            '//android.widget.TextView[not(@text="Download PDF") and (contains(@text, "PDF") or contains(@text, "Open with") or contains(@text, "Download"))]',
+        );
+    }
+
+    get systemSaveButton() {
+        return $(
+            '//android.widget.Button[@text="SAVE" or @text="Save" or @resource-id="android:id/button1"]',
         );
     }
 
@@ -230,7 +236,20 @@ export class BasePage {
         await this.tap(this.downloadPdfButton, true);
     }
 
-    async waitForPdfOpened(timeout = 15000) {
+    async confirmSystemSaveIfDisplayed(timeout = 5000): Promise<boolean> {
+        const appeared = await this.systemSaveButton
+            .waitForDisplayed({ timeout })
+            .then(() => true)
+            .catch(() => false);
+        if (!appeared) {
+            return false;
+        }
+        logStep('Confirming Save in Android Downloads picker');
+        await this.systemSaveButton.click();
+        return true;
+    }
+
+    async waitForPdfOpened(timeout = 20000) {
         logStep('Waiting for catch record PDF to open in a viewer or chooser');
         await driver.waitUntil(
             async () => {

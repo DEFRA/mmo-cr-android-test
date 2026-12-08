@@ -10,6 +10,8 @@ export class CatchRecordWorld extends World {
     mapSnapshot?: string;
     lastResetRequestAtMs?: number;
     lastRetrievedResetCode?: string;
+    pdfFilesBeforeDownload?: Set<string>;
+    expectedPdfReference?: string;
 }
 
 setWorldConstructor(CatchRecordWorld);

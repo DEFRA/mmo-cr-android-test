@@ -84,3 +84,11 @@ Feature: Review and submit catch record
         Then the summary section "Species not landed" is displayed
         And the summary shows "Not landed" as "Yes"
         And a Change link is displayed for "Not landed"
+
+    # Triggering an HTTP 5xx response from the submission endpoint requires backend fault injection.
+    @manual @skip
+    Scenario: Displays the submission failed screen when the backend rejects submission
+        Given I have reached the catch record summary screen
+        And the submission endpoint returns a server error
+        When I accept and submit the catch record
+        Then I should be on the submission failed page

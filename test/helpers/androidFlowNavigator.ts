@@ -137,25 +137,45 @@ export class AndroidFlowNavigator {
         }
     }
 
-    async reachCatchArea({ vessel, tripToday, ports, gear }: CatchRecordData) {
+    async reachDeparturePort({ vessel, tripToday }: CatchRecordData) {
         await this.startCatchRecord();
         await this.selectVessel(vessel);
         await this.selectTripDates(tripToday);
-        await this.selectPorts(ports.departure, ports.return);
-        await this.selectGear(gear.name, gear.meshSize, gear.shots);
+        await departurePortPage.heading.waitForDisplayed();
+    }
+
+    async reachGear(data: CatchRecordData) {
+        await this.reachDeparturePort(data);
+        await this.selectPorts(data.ports.departure, data.ports.return);
+        await gearPage.heading.waitForDisplayed();
+    }
+
+    async reachCatchArea(data: CatchRecordData) {
+        await this.reachGear(data);
+        await this.selectGear(data.gear.name, data.gear.meshSize, data.gear.shots);
         await catchAreaPage.heading.waitForDisplayed();
     }
 
-    async reachCatchRecordSummary(data: CatchRecordData) {
-        logStep('Completing journey to catch record summary screen');
+    async reachSpecies(data: CatchRecordData) {
         await this.reachCatchArea(data);
         await this.selectAreas(data.catchArea);
+        await speciesPage.heading.waitForDisplayed();
+    }
+
+    async reachDelayedLanding(data: CatchRecordData) {
+        await this.reachSpecies(data);
         await this.selectSpecies(
             data.species.name,
             data.species.retainedWeight,
             data.species.belowMinimumWeight,
             data.species.discardedWeight,
         );
+        await delayedLandingPage.heading.waitForDisplayed();
+    }
+
+    async reachCatchRecordSummary(data: CatchRecordData) {
+        logStep('Completing journey to catch record summary screen');
+        await this.reachDelayedLanding(data);
         await this.selectDelayedLanding(data.delayedLanding, data.species.name);
         await catchRecordSummaryPage.heading.waitForDisplayed();
     }

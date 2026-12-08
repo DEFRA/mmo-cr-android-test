@@ -42,6 +42,10 @@ Given('I am offline', async () => {
     await expect(basePage.offlineBanner).toBeDisplayed();
 });
 
+When('the device goes offline', async () => {
+    await NetworkHelper.goOffline();
+});
+
 When('I go back online', async () => {
     await NetworkHelper.goOnline();
     await basePage.offlineBannerLabel.waitForDisplayed({

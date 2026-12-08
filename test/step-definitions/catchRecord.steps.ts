@@ -19,7 +19,9 @@ import type { CatchRecordWorld } from '../support/world';
 function dateFromPhrase(phrase: string) {
     const date = new Date();
     if (phrase !== 'today') {
-        date.setDate(date.getDate() - Number.parseInt(phrase, 10));
+        const days = Number.parseInt(phrase, 10);
+        const offset = phrase.includes('from today') ? days : -days;
+        date.setDate(date.getDate() + offset);
     }
     return formatDate(date);
 }
@@ -48,8 +50,13 @@ When('I select vessel {string}', async (vessel: string) => {
 });
 
 When(
-    /^I (try to )?enter a trip (start|end) date of (today|\d+ days? ago)$/,
-    async (tryOnly: string | undefined, bound: 'start' | 'end', when: string) => {
+    /^I (try to )?enter a trip (start|end) date of (today|\d+ days? (?:ago|from today))$/,
+    async function (
+        this: CatchRecordWorld,
+        tryOnly: string | undefined,
+        bound: 'start' | 'end',
+        when: string,
+    ) {
         const { day, month, year } = dateFromPhrase(when);
         if (bound === 'start') {
             await tripTodayPage.heading.waitForDisplayed();
@@ -58,12 +65,31 @@ When(
             await tripEndDatePage.heading.waitForDisplayed();
         }
         const page = bound === 'start' ? tripStartDatePage : tripEndDatePage;
+        if (tryOnly && when.includes('from today')) {
+            const accepted = await page.tryEnterDate(day, month, year);
+            this.dateRejectedByPicker = !accepted;
+            if (accepted) {
+                await page.saveAndContinue();
+            }
+            return;
+        }
         if (tryOnly) {
             await page.enterDate(day, month, year);
             await page.saveAndContinue();
         } else {
             await page.enterDateAndContinue(day, month, year);
         }
+    },
+);
+
+Then(
+    /^the future trip (start|end) date is rejected$/,
+    async function (this: CatchRecordWorld, bound: 'start' | 'end') {
+        if (this.dateRejectedByPicker) {
+            return;
+        }
+        const page = bound === 'start' ? tripStartDatePage : tripEndDatePage;
+        await expect(page.heading).toBeDisplayed();
     },
 );
 

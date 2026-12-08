@@ -80,6 +80,10 @@ Then('the centre of the selected sub area is displayed', async function (this: C
     );
 });
 
+Then('no sub area suggestions are displayed', async () => {
+    expect(await catchSubAreaPage.suggestions.length).toBe(0);
+});
+
 Then('the summary shows sub area {string}', async (areaCode: string) => {
     await catchRecordSummaryPage.scrollToText(areaCode);
     await expect(catchRecordSummaryPage.textContaining(areaCode)).toBeDisplayed();

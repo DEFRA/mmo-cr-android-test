@@ -18,6 +18,11 @@ Feature: Create, save, submit and manage catch records offline
             | Draft action     | Select what you want to do with your draft record                            |
             | Statistical area | Select the statistical sub area where the majority of your catch was caught. |
 
+    Scenario: Delayed landing question must be answered
+        Given I have reached the "Delayed landing" question
+        When I continue without answering the "Delayed landing" question
+        Then I should be on the delayed landing page
+
     Scenario: Trip start date over 365 days ago is rejected
         When I start a catch record
         And I select vessel "ACHILLES"

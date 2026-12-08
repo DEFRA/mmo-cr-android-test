@@ -11,6 +11,7 @@ export class CatchRecordWorld extends World {
     afterMapSnapshot?: string;
     lastResetRequestAtMs?: number;
     lastRetrievedResetCode?: string;
+    dateRejectedByPicker?: boolean;
     pdfFilesBeforeDownload?: Set<string>;
     expectedPdfReference?: string;
 }

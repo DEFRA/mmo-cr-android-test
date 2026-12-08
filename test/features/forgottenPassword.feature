@@ -183,3 +183,20 @@ Feature: Forgotten password reset flow
         Then I should be on the reset your password page
         And a network or service error message is displayed
         And the send reset code button is displayed
+
+    @offline
+    Scenario: Handles network failure when submitting a reset code
+        Given I am on the enter your reset code screen
+        And the device goes offline
+        When I enter reset code "123456"
+        And I submit the reset code
+        Then I should be on the enter your reset code page
+
+    @offline
+    Scenario: Handles network failure when saving a new password
+        Given I am on the create a new password screen
+        And the device goes offline
+        When I enter new password "NewPassword123!"
+        And I enter confirm new password "NewPassword123!"
+        And I save the new password
+        Then I should be on the create a new password page

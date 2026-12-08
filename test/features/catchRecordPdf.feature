@@ -41,7 +41,7 @@ Feature: Download catch record PDF
 
     Scenario: Download PDF for a submitted trip with omitted optional weights
         Given I have reached the catch area screen
-        And I manually select catch area "38E95"
+        And I select a catch area from the map
         And I search "At" and add species "Atlantic salmon"
         And I select the species "Atlantic salmon"
         And I enter "5" in the "above minimum size retained" weight field

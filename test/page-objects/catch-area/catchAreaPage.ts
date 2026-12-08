@@ -42,8 +42,8 @@ export class CatchAreaPage extends BasePage {
     }
 
     private async mapBounds() {
-        const { x, y } = await this.map.getLocation();
-        const { width, height } = await this.map.getSize();
+        const map = await this.map;
+        const { x, y, width, height } = await driver.getElementRect(map.elementId);
         return {
             x,
             y,
@@ -54,7 +54,7 @@ export class CatchAreaPage extends BasePage {
         };
     }
 
-    private async waitForMapToSettle() {
+    private async waitForMapToSettle(): Promise<string> {
         let previous = await this.getMapSnapshot();
         await browser.waitUntil(
             async () => {
@@ -65,6 +65,7 @@ export class CatchAreaPage extends BasePage {
             },
             { timeout: 5000, interval: 300, timeoutMsg: 'Map did not stop moving.' },
         );
+        return previous;
     }
 
     async selectLocation() {
@@ -143,12 +144,16 @@ export class CatchAreaPage extends BasePage {
     }
 
     override async saveAndContinue() {
-        await this.scrollPastMapTo(this.saveAndContinueButton);
-        const { y } = await this.saveAndContinueButton.getLocation();
-        const { height: buttonHeight } = await this.saveAndContinueButton.getSize();
-        const { height: screenHeight } = await driver.getWindowSize();
-        if (y + buttonHeight > screenHeight * 0.85) {
-            await this.swipeScreen('down', await this.mapMarginX());
+        const marginX = await this.mapMarginX();
+        const windowSize = await driver.getWindowSize();
+        await this.scrollUntilDisplayed(this.saveAndContinueButton, {
+            swipeX: marginX,
+            windowSize,
+        });
+        const button = await this.saveAndContinueButton;
+        const { y, height: buttonHeight } = await driver.getElementRect(button.elementId);
+        if (y + buttonHeight > windowSize.height * 0.85) {
+            await this.swipeScreen('down', marginX, windowSize);
         }
         await super.saveAndContinue();
     }
@@ -164,23 +169,23 @@ export class CatchAreaPage extends BasePage {
         return browser.takeElementScreenshot(map.elementId);
     }
 
-    async zoomMap(direction: 'in' | 'out') {
+    async zoomMap(direction: 'in' | 'out'): Promise<string> {
         logStep(`Zooming ${direction} on the map`);
         const map = await this.map;
         await driver.execute(
             direction === 'in' ? 'mobile: pinchOpenGesture' : 'mobile: pinchCloseGesture',
             { elementId: map.elementId, percent: 0.5 },
         );
-        await this.waitForMapToSettle();
+        return this.waitForMapToSettle();
     }
 
-    async dragMap(direction: 'up' | 'down' | 'left' | 'right', repeat = 1) {
+    async dragMap(direction: 'up' | 'down' | 'left' | 'right', repeat = 1): Promise<string> {
         logStep(`Dragging the map ${direction}`);
         const points = await this.dragPoints(direction);
         for (let i = 0; i < repeat; i++) {
             await driver.execute('mobile: dragGesture', points);
         }
-        await this.waitForMapToSettle();
+        return this.waitForMapToSettle();
     }
 
     private async dragPoints(direction: 'up' | 'down' | 'left' | 'right') {

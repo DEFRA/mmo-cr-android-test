@@ -52,11 +52,12 @@ export class GearMeasurementPage extends BasePage {
             await this.enterMeshSize(meshSize);
         }
         const hasShots = shots !== undefined && (await this.shotsField.isExisting());
-        if (hasShots && (await this.shotsField.isDisplayed())) {
+        const shotsDisplayed = hasShots && (await this.shotsField.isDisplayed());
+        if (shotsDisplayed) {
             await this.enterShots(shots);
         }
         await this.fillDisplayedEmptyFields(meshSize.toString());
-        if (hasShots && !(await this.shotsField.isDisplayed())) {
+        if (hasShots && !shotsDisplayed) {
             await this.enterShots(shots);
         }
         await this.saveAndContinue();

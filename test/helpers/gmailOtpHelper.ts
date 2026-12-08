@@ -3,6 +3,7 @@ import { existsSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 import tls from 'node:tls';
+import { setTimeout as sleep } from 'node:timers/promises';
 import { promisify } from 'node:util';
 import { logInfo, logStep } from '../common/logger';
 
@@ -155,10 +156,6 @@ function runImapSession(user: string, appPassword: string, sinceMs?: number): Pr
 
 const DEFAULT_POLL_TIMEOUT_MS = 5 * 60 * 1000;
 const DEFAULT_POLL_INTERVAL_MS = 15 * 1000;
-
-function sleep(ms: number): Promise<void> {
-    return new Promise((resolve) => setTimeout(resolve, ms));
-}
 
 async function fetchLatestResetCodeOnce(sinceMs?: number): Promise<string> {
     const gmailUser = process.env.GMAIL_USER?.trim();

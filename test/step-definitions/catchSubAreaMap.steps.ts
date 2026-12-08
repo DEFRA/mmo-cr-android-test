@@ -15,7 +15,7 @@ When(
     /^I zoom (in|out) on the map$/,
     async function (this: CatchRecordWorld, direction: 'in' | 'out') {
         this.mapSnapshot = await catchAreaPage.getMapSnapshot();
-        await catchAreaPage.zoomMap(direction);
+        this.afterMapSnapshot = await catchAreaPage.zoomMap(direction);
     },
 );
 
@@ -23,12 +23,14 @@ When(
     /^I drag the map (up|down|left|right)$/,
     async function (this: CatchRecordWorld, direction: 'up' | 'down' | 'left' | 'right') {
         this.mapSnapshot = await catchAreaPage.getMapSnapshot();
-        await catchAreaPage.dragMap(direction, 3);
+        this.afterMapSnapshot = await catchAreaPage.dragMap(direction, 3);
     },
 );
 
 Then('the map view changes', async function (this: CatchRecordWorld) {
-    expect(await catchAreaPage.getMapSnapshot()).not.toEqual(this.mapSnapshot);
+    const currentSnapshot = this.afterMapSnapshot ?? (await catchAreaPage.getMapSnapshot());
+    this.afterMapSnapshot = undefined;
+    expect(currentSnapshot).not.toEqual(this.mapSnapshot);
 });
 
 async function selectAreaOnMap(this: CatchRecordWorld) {

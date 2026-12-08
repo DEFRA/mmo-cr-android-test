@@ -51,6 +51,9 @@ export class BasePage {
     }
 
     textContainingAnyOf(texts: string[]) {
+        if (texts.length === 0) {
+            throw new Error('textContainingAnyOf requires at least one text');
+        }
         const conditions = texts
             .map((text) => `contains(@text, ${this.xpathLiteral(text)})`)
             .join(' or ');
@@ -58,29 +61,40 @@ export class BasePage {
     }
 
     async scrollToTextContainingAnyOf(texts: string[]) {
-        if (await this.textContainingAnyOf(texts).isDisplayed()) {
+        if (texts.length === 0 || (await this.textContainingAnyOf(texts).isDisplayed())) {
             return;
         }
         for (const text of texts) {
-            const element = await $(
-                `android=new UiScrollable(new UiSelector().scrollable(true)).scrollIntoView(new UiSelector().textContains("${text.replace(/"/g, '\\"')}"))`,
-            );
-            if (await element.isExisting()) {
-                return;
+            try {
+                const element = $(
+                    `android=new UiScrollable(new UiSelector().scrollable(true)).scrollIntoView(new UiSelector().textContains("${text.replace(/"/g, '\\"')}"))`,
+                );
+                if (await element.isExisting()) {
+                    return;
+                }
+            } catch {
+                // Continue trying remaining candidates if UiScrollable cannot find this text.
             }
         }
     }
 
     // Compose screens can recompose just after they appear, which drops typed text or makes the
     // field stale, so retry until the field holds the value.
-    async setFieldValue(getField: () => ChainablePromiseElement, value: string, attempts = 3) {
+    async setFieldValue(
+        getField: () => ChainablePromiseElement,
+        value: string,
+        { attempts = 3, masked = false }: { attempts?: number; masked?: boolean } = {},
+    ) {
+        const matchesValue = (text: string) =>
+            masked ? text.length === value.length : text === value;
+
         for (let attempt = 1; attempt <= attempts; attempt++) {
             try {
                 const field = getField();
                 await field.waitForDisplayed();
                 await field.setValue(value);
                 const settled = await browser
-                    .waitUntil(async () => (await getField().getText()) === value, {
+                    .waitUntil(async () => matchesValue(await getField().getText()), {
                         timeout: 500,
                         interval: 100,
                     })
@@ -101,9 +115,12 @@ export class BasePage {
 
     protected async tap(element: ChainablePromiseElement, scroll = false) {
         if (scroll) {
-            await this.scrollUntilDisplayed(element);
+            if (!(await this.scrollUntilDisplayed(element))) {
+                await element.waitForDisplayed();
+            }
+        } else {
+            await element.waitForDisplayed();
         }
-        await element.waitForDisplayed();
         await element.click();
     }
 
@@ -112,8 +129,9 @@ export class BasePage {
         if (!(await this.saveAndContinueButton.isDisplayed())) {
             logWarn('BasePage: Save and Continue button not visible, scrolling to find it');
             await this.hideKeyboard();
-            await this.scrollUntilDisplayed(this.saveAndContinueButton);
-            await this.saveAndContinueButton.waitForDisplayed({ timeout: 1000 });
+            if (!(await this.scrollUntilDisplayed(this.saveAndContinueButton))) {
+                await this.saveAndContinueButton.waitForDisplayed({ timeout: 1000 });
+            }
         }
         await this.saveAndContinueButton.click();
     }
@@ -124,8 +142,12 @@ export class BasePage {
         }
     }
 
-    protected async swipeScreen(direction: 'up' | 'down' = 'down', swipeX?: number) {
-        const { width, height } = await driver.getWindowSize();
+    protected async swipeScreen(
+        direction: 'up' | 'down' = 'down',
+        swipeX?: number,
+        windowSize?: { width: number; height: number },
+    ) {
+        const { width, height } = windowSize ?? (await driver.getWindowSize());
         const x = swipeX ?? Math.floor(width / 2);
         // Swiping the finger upwards reveals content further down the page, and vice versa.
         const [startY, endY] =
@@ -154,11 +176,25 @@ export class BasePage {
             maxSwipes = 5,
             swipeX,
             direction = 'down',
-        }: { maxSwipes?: number; swipeX?: number; direction?: 'up' | 'down' } = {},
-    ) {
-        for (let attempt = 0; attempt < maxSwipes && !(await element.isDisplayed()); attempt++) {
-            await this.swipeScreen(direction, swipeX);
+            windowSize,
+        }: {
+            maxSwipes?: number;
+            swipeX?: number;
+            direction?: 'up' | 'down';
+            windowSize?: { width: number; height: number };
+        } = {},
+    ): Promise<boolean> {
+        if (await element.isDisplayed()) {
+            return true;
         }
+        const resolvedSize = windowSize ?? (await driver.getWindowSize());
+        for (let attempt = 0; attempt < maxSwipes; attempt++) {
+            await this.swipeScreen(direction, swipeX, resolvedSize);
+            if (await element.isDisplayed()) {
+                return true;
+            }
+        }
+        return false;
     }
 
     async scrollToTop() {

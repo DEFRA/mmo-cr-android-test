@@ -8,13 +8,17 @@ import { getLatestResetCode } from '../helpers/gmailOtpHelper';
 import { getAndroidTestCredentials, requireEnv } from '../helpers/testCredentials';
 import type { CatchRecordWorld } from '../support/world';
 
+async function submitResetCodeRequestForWorld(world: CatchRecordWorld) {
+    world.lastResetRequestAtMs = Date.now();
+    world.lastRetrievedResetCode = undefined;
+    await resetPasswordPage.submitResetCodeRequest();
+}
+
 async function navigateToEnterResetCodeScreen(world: CatchRecordWorld) {
     const { email } = getAndroidTestCredentials();
     await signInPage.openForgottenPassword();
     await resetPasswordPage.enterEmail(email);
-    world.lastResetRequestAtMs = Date.now();
-    world.lastRetrievedResetCode = undefined;
-    await resetPasswordPage.submitResetCodeRequest();
+    await submitResetCodeRequestForWorld(world);
     await expect(enterResetCodePage.heading).toBeDisplayed();
 }
 
@@ -53,9 +57,7 @@ When('I enter the test account email for password reset', async () => {
 });
 
 When('I submit the reset code request', async function (this: CatchRecordWorld) {
-    this.lastResetRequestAtMs = Date.now();
-    this.lastRetrievedResetCode = undefined;
-    await resetPasswordPage.submitResetCodeRequest();
+    await submitResetCodeRequestForWorld(this);
 });
 
 When('I enter reset code {string}', async (code: string) => {

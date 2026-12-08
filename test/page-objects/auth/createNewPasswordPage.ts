@@ -57,14 +57,12 @@ export class CreateNewPasswordPage extends BasePage {
 
     async enterNewPassword(password: string) {
         logStep('Entering new password');
-        await this.newPasswordField.waitForDisplayed();
-        await this.newPasswordField.setValue(password);
+        await this.setFieldValue(() => this.newPasswordField, password, { masked: true });
     }
 
     async enterConfirmNewPassword(password: string) {
         logStep('Entering confirm new password');
-        await this.confirmNewPasswordField.waitForDisplayed();
-        await this.confirmNewPasswordField.setValue(password);
+        await this.setFieldValue(() => this.confirmNewPasswordField, password, { masked: true });
     }
 
     async toggleNewPasswordVisibility(action: 'Show' | 'Hide') {

@@ -45,7 +45,10 @@ function extractEntryData(
     throw new Error(`Unsupported ZIP compression method: ${method}`);
 }
 
-function extractPdfsFromZip(base64Zip: string): DownloadedPdf[] {
+function extractPdfsFromZip(
+    base64Zip: string,
+    shouldInclude?: (fileName: string) => boolean,
+): DownloadedPdf[] {
     if (!base64Zip) {
         return [];
     }
@@ -73,8 +76,10 @@ function extractPdfsFromZip(base64Zip: string): DownloadedPdf[] {
 
         if (entryName.toLowerCase().endsWith('.pdf')) {
             const fileName = entryName.split('/').pop() ?? entryName;
-            const content = extractEntryData(zip, localOffset, method, compressedSize);
-            pdfs.push({ name: fileName, content });
+            if (!shouldInclude || shouldInclude(fileName)) {
+                const content = extractEntryData(zip, localOffset, method, compressedSize);
+                pdfs.push({ name: fileName, content });
+            }
         }
 
         offset += 46 + fileNameLen + extraLen + commentLen;
@@ -105,16 +110,14 @@ export class PdfDownloadHelper {
         logStep(`Verifying PDF file downloaded to ${ANDROID_DOWNLOADS_DIR}`);
         let downloadedPdf: DownloadedPdf | undefined;
 
+        const matchesCandidate = (name: string) =>
+            !previousFiles.has(name) && (!expectedReference || name.includes(expectedReference));
+
         await driver.waitUntil(
             async () => {
                 const base64Zip = await driver.pullFolder(ANDROID_DOWNLOADS_DIR);
-                const pdfs = extractPdfsFromZip(base64Zip);
-                const newValidPdf = pdfs.find(
-                    (pdf) =>
-                        !previousFiles.has(pdf.name) &&
-                        (!expectedReference || pdf.name.includes(expectedReference)) &&
-                        isValidPdf(pdf),
-                );
+                const pdfs = extractPdfsFromZip(base64Zip, matchesCandidate);
+                const newValidPdf = pdfs.find(isValidPdf);
                 if (newValidPdf) {
                     downloadedPdf = newValidPdf;
                     return true;
@@ -123,7 +126,7 @@ export class PdfDownloadHelper {
             },
             {
                 timeout,
-                interval: 500,
+                interval: 1000,
                 timeoutMsg: `No valid new PDF file${expectedReference ? ` for ${expectedReference}` : ''} found in ${ANDROID_DOWNLOADS_DIR}`,
             },
         );

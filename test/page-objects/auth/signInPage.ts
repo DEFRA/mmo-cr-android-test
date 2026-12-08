@@ -81,8 +81,7 @@ export class SignInPage extends BasePage {
 
     async enterPassword(password: string) {
         logStep('Entering password');
-        await this.passwordField.waitForDisplayed();
-        await this.passwordField.setValue(password);
+        await this.setFieldValue(() => this.passwordField, password, { masked: true });
     }
 
     async signIn(email: string, password: string) {

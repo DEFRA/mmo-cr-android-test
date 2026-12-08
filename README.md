@@ -56,7 +56,7 @@ test/helpers/           Journey navigator, network and credential helpers
 test/common/            Logger and date utilities
 ```
 
-Page names usable in steps such as `Then I should be on the gear page` are registered in `test/support/pages.ts`. When adding a page, also add its name to the `{page}` regex in `test/support/parameterTypes.ts`.
+Page names usable in steps such as `Then I should be on the gear page` are registered in `test/support/pages.ts`.
 
 `hooks.ts` opens the app before and closes it after every scenario, and restores the network after `@offline` scenarios.
 
@@ -195,7 +195,7 @@ npm run test:android:browserstack:feature -- test/features/signIn.feature
 CUCUMBER_TAGS='@signIn' npm run test:android:browserstack
 ```
 
-It shares the settings in [config/wdio.base.conf.ts](config/wdio.base.conf.ts) with the local config, but uses a 1-minute step timeout (5 minutes locally).
+It shares the settings in [config/wdio.base.conf.ts](config/wdio.base.conf.ts) with the local config, but uses a 1-minute step timeout (1.5 minutes locally).
 
 `npm test` runs the same config through the CDP proxy and is used by the CDP Portal. If any scenario fails, a `FAILED` file is written so `entrypoint.sh` exits with a non-zero code.
 

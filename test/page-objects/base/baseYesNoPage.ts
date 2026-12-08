@@ -19,4 +19,16 @@ export abstract class BaseYesNoPage extends BasePage {
         logStep('Selecting No');
         await this.tap(this.noOption);
     }
+
+    async selectYesAndContinue() {
+        logStep('Selecting Yes and continuing');
+        await this.selectYes();
+        await this.saveAndContinue();
+    }
+
+    async selectNoAndContinue() {
+        logStep('Selecting No and continuing');
+        await this.selectNo();
+        await this.saveAndContinue();
+    }
 }

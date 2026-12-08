@@ -13,7 +13,7 @@ You are a test-authoring specialist for this **Android-only** WebdriverIO + Appi
 
 - Step definitions import `Given` / `When` / `Then` (and `DataTable` type) from `@wdio/cucumber-framework`; page objects are singletons in `test/page-objects/<category>/` (`app`, `auth`, `catch-area`, `gear`, `species`, `submission`, `trip`).
 - Step files: `common.steps.ts` (shared: sign-in, offline, navigation, generic messages), `catchRecord.steps.ts` (journey), `catchRecordSync.steps.ts` (drafts/sync), `manageCatchRecords.steps.ts`, `catchSubArea.steps.ts`, `catchSubAreaMap.steps.ts`, `selectedSpecies.steps.ts`, `catchRecordPdf.steps.ts`, `signIn.steps.ts`, `forgottenPassword.steps.ts`.
-- `{page}` parameter type: register new `Then I should be on the ... page` screens in `test/support/pages.ts` and `test/support/parameterTypes.ts`.
+- `{page}` parameter type: register new `Then I should be on the ... page` screens in `test/support/pages.ts`.
 - Hooks (`test/support/hooks.ts`) open the app before and close it after every scenario, and restore the network after `@offline`. Never add open/close steps.
 - Helpers: `androidFlowNavigator` (`test/helpers/androidFlowNavigator.ts`), `NetworkHelper.goOffline()` / `goOnline()`, `getAndroidTestCredentials()`, `getLatestResetCode()` (`gmailOtpHelper.ts`), `formatDate(date)` → `{ day, month, year }` (`test/common/dateHelper.ts`).
 

@@ -43,10 +43,11 @@ export class CatchRecordSummaryPage extends BasePage {
     }
 
     private async reveal(element: ChainablePromiseElement, maxSwipes = 10) {
-        if (!(await element.isDisplayed())) {
-            await this.scrollToTop();
-            await this.scrollUntilDisplayed(element, { maxSwipes });
+        if (await this.scrollUntilDisplayed(element, { maxSwipes })) {
+            return;
         }
+        await this.scrollToTop();
+        await this.scrollUntilDisplayed(element, { maxSwipes });
     }
 
     async scrollToText(text: string) {
@@ -62,7 +63,6 @@ export class CatchRecordSummaryPage extends BasePage {
         logStep(`Getting field value for ${label}`);
         const field = this.fieldValue(label);
         await this.reveal(field);
-        await field.waitForDisplayed();
         return field.getText();
     }
 

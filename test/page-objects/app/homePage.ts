@@ -22,17 +22,20 @@ export class HomePage extends BasePage {
     async waitForRecordWithStatus(status: string, timeout = 15000) {
         logStep(`Waiting for a record with status: ${status}`);
         const record = this.recordWithStatus(status);
-        // Keep checking while waiting, since the row may be below the fold or still syncing.
+        let attempt = 0;
+        // Check the top of the list first while syncing; only sweep downward periodically.
         await browser.waitUntil(
             async () => {
                 if (await record.isDisplayed()) {
                     return true;
                 }
-                await this.scrollUntilDisplayed(record, { maxSwipes: 3 });
-                if (await record.isDisplayed()) {
-                    return true;
+                attempt += 1;
+                if (attempt % 3 === 0) {
+                    if (await this.scrollUntilDisplayed(record, { maxSwipes: 3 })) {
+                        return true;
+                    }
+                    await this.scrollToTop();
                 }
-                await this.scrollToTop();
                 return false;
             },
             { timeout, timeoutMsg: `No record with status "${status}" was displayed` },

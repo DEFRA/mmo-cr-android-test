@@ -54,8 +54,6 @@ Then(
         if (this.expectedPdfReference) {
             expect(downloadedPdf.name).toContain(this.expectedPdfReference);
         }
-        // Allow Android's download/viewer UI to finish writing and settling before After() closes the app.
-        await browser.pause(2000);
     },
 );
 

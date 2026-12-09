@@ -55,13 +55,13 @@ Feature: Manually enter statistical sub area
   Scenario: Blank statistical sub area is rejected
     Given I select the "Other" sub area
     When I save and continue
-    Then I should be on the catch sub area page
+    Then the catch sub area screen is displayed
 
   Scenario: Partial statistical sub area without selecting a result is rejected
     Given I select the "Other" sub area
     And I enter sub area code "31F"
     When I save and continue
-    Then I should be on the catch sub area page
+    Then the catch sub area screen is displayed
 
   Scenario: No suggestions shown for non-matching sub area search
     Given I select the "Other" sub area

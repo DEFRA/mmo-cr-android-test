@@ -30,6 +30,15 @@ export abstract class BaseDatePage extends BasePage {
         await this.saveAndContinue();
     }
 
+    async tryEnterDate(day: string, month: string, year: string): Promise<boolean> {
+        try {
+            await this.enterDate(day, month, year);
+            return true;
+        } catch {
+            return false;
+        }
+    }
+
     // Each wheel is exposed as a SeekBar, so its value is set directly rather than swiped.
     // The app clamps values it does not allow (e.g. future dates, 31 Feb), which is caught below.
     private async setPickerValue(label: 'Day' | 'Month' | 'Year', value: string) {

@@ -11,3 +11,4 @@ https://eaflood.atlassian.net/browse/CRAR-<number>
 - [ ] `npm run format:check`
 - [ ] `npm run lint`
 - [ ] `npm run typecheck`
+- [ ] `npm run steps:check`

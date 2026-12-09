@@ -1,31 +1,35 @@
 import { Given, Then, When } from '@wdio/cucumber-framework';
-import homePage from '../page-objects/homePage';
-import settingsPage from '../page-objects/settingsPage';
-import signInPage from '../page-objects/signInPage';
-import { BasePage } from '../page-objects/base/basePage';
+import homePage from '../page-objects/app/homePage';
+import settingsPage from '../page-objects/app/settingsPage';
+import signInPage from '../page-objects/auth/signInPage';
+import { basePage } from '../page-objects/base/basePage';
 import { getAndroidTestCredentials } from '../helpers/testCredentials';
 import NetworkHelper from '../helpers/networkHelper';
 import { pageHeading, type PageName } from '../support/pages';
 import { logStep } from '../common/logger';
 
-const currentPage = new BasePage();
-
 Given('I am signed in', async () => {
-    await browser.waitUntil(
-        async () =>
-            (await homePage.heading.isDisplayed()) || (await signInPage.heading.isDisplayed()),
+    const screen = await browser.waitUntil(
+        async () => {
+            if (await homePage.heading.isDisplayed()) {
+                return 'home' as const;
+            }
+            if (await signInPage.heading.isDisplayed()) {
+                return 'signIn' as const;
+            }
+            return false;
+        },
         {
             timeout: 15000,
             timeoutMsg: 'Neither the home screen nor the sign-in screen was displayed.',
         },
     );
 
-    if (!(await homePage.heading.isDisplayed())) {
+    if (screen === 'signIn') {
         const { email, password } = getAndroidTestCredentials();
         await signInPage.signIn(email, password);
+        await homePage.heading.waitForDisplayed({ timeout: 15000 });
     }
-
-    await homePage.heading.waitForDisplayed({ timeout: 15000 });
 });
 
 When('I sign out', async () => {
@@ -34,22 +38,26 @@ When('I sign out', async () => {
 
 Given('I am offline', async () => {
     await NetworkHelper.goOffline();
-    await expect(currentPage.offlineBannerLabel).toBeDisplayed({ wait: 10000 });
-    await expect(currentPage.offlineBanner).toBeDisplayed();
+    await expect(basePage.offlineBannerLabel).toBeDisplayed({ wait: 10000 });
+    await expect(basePage.offlineBanner).toBeDisplayed();
+});
+
+When('the device goes offline', async () => {
+    await NetworkHelper.goOffline();
 });
 
 When('I go back online', async () => {
     await NetworkHelper.goOnline();
-    await currentPage.offlineBannerLabel.waitForDisplayed({
+    await basePage.offlineBannerLabel.waitForDisplayed({
         timeout: 30000,
         reverse: true,
         timeoutMsg: 'Offline banner was still displayed 30s after going back online',
     });
-    await expect(currentPage.offlineBanner).not.toBeDisplayed();
+    await expect(basePage.offlineBanner).not.toBeDisplayed();
 });
 
 When('I save and continue', async () => {
-    await currentPage.saveAndContinue();
+    await basePage.saveAndContinue();
 });
 
 When('I wait {int} seconds', { timeout: 5 * 60 * 1000 }, async (seconds: number) => {
@@ -65,7 +73,7 @@ Then(
     /^a message containing "([^"]*)"(?: or "([^"]*)")? is displayed$/,
     async (first: string, second?: string) => {
         const texts = second ? [first, second] : [first];
-        await currentPage.scrollToTextContainingAnyOf(texts);
-        await expect(currentPage.textContainingAnyOf(texts)).toBeDisplayed();
+        await basePage.scrollToTextContainingAnyOf(texts);
+        await expect(basePage.textContainingAnyOf(texts)).toBeDisplayed();
     },
 );

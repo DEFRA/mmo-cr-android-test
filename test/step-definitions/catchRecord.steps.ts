@@ -2,36 +2,47 @@ import { Given, Then, When } from '@wdio/cucumber-framework';
 import type { DataTable } from '@wdio/cucumber-framework';
 import androidFlowNavigator from '../helpers/androidFlowNavigator';
 import { completedCatchRecordData } from '../data/catchRecordSync.data';
-import catchAreaPage from '../page-objects/catchAreaPage';
-import catchRecordSummaryPage from '../page-objects/catchRecordSummaryPage';
-import catchSubAreaPage from '../page-objects/catchSubAreaPage';
-import gearMeasurementPage from '../page-objects/gearMeasurementPage';
-import homePage from '../page-objects/homePage';
-import selectedSpeciesPage from '../page-objects/selectedSpeciesPage';
-import submissionSuccessPage from '../page-objects/submissionSuccessPage';
-import tripEndDatePage from '../page-objects/tripEndDatePage';
-import tripStartDatePage from '../page-objects/tripStartDatePage';
-import tripTodayPage from '../page-objects/tripTodayPage';
+import catchAreaPage from '../page-objects/catch-area/catchAreaPage';
+import catchRecordSummaryPage from '../page-objects/submission/catchRecordSummaryPage';
+import catchSubAreaPage from '../page-objects/catch-area/catchSubAreaPage';
+import gearMeasurementPage from '../page-objects/gear/gearMeasurementPage';
+import homePage from '../page-objects/app/homePage';
+import selectedSpeciesPage from '../page-objects/species/selectedSpeciesPage';
+import submissionSuccessPage from '../page-objects/submission/submissionSuccessPage';
+import tripEndDatePage from '../page-objects/trip/tripEndDatePage';
+import tripStartDatePage from '../page-objects/trip/tripStartDatePage';
+import tripTodayPage from '../page-objects/trip/tripTodayPage';
 import { logInfo } from '../common/logger';
 import { formatDate } from '../common/dateHelper';
+import type { CatchRecordWorld } from '../support/world';
 
 function dateFromPhrase(phrase: string) {
     const date = new Date();
     if (phrase !== 'today') {
-        date.setDate(date.getDate() - Number.parseInt(phrase, 10));
+        const days = Number.parseInt(phrase, 10);
+        const offset = phrase.includes('from today') ? days : -days;
+        date.setDate(date.getDate() + offset);
     }
     return formatDate(date);
 }
 
-Given('I have reached the catch record summary screen', async () => {
-    await androidFlowNavigator.reachCatchRecordSummary({
-        ...completedCatchRecordData,
-        catchArea: '38E95',
-    });
-});
+Given(
+    /^I have reached the catch record summary screen( with species not landed straight away)?$/,
+    async (delayedLanding: string | undefined) => {
+        await androidFlowNavigator.reachCatchRecordSummary({
+            ...completedCatchRecordData,
+            catchArea: '38E95',
+            delayedLanding: Boolean(delayedLanding),
+        });
+    },
+);
 
 When('I start a catch record', async () => {
     await androidFlowNavigator.startCatchRecord();
+});
+
+Given('I have reached the catch area screen', async () => {
+    await androidFlowNavigator.reachCatchArea(completedCatchRecordData);
 });
 
 When('I select vessel {string}', async (vessel: string) => {
@@ -39,8 +50,13 @@ When('I select vessel {string}', async (vessel: string) => {
 });
 
 When(
-    /^I (try to )?enter a trip (start|end) date of (today|\d+ days? ago)$/,
-    async (tryOnly: string | undefined, bound: 'start' | 'end', when: string) => {
+    /^I (try to )?enter a trip (start|end) date of (today|\d+ days? (?:ago|from today))$/,
+    async function (
+        this: CatchRecordWorld,
+        tryOnly: string | undefined,
+        bound: 'start' | 'end',
+        when: string,
+    ) {
         const { day, month, year } = dateFromPhrase(when);
         if (bound === 'start') {
             await tripTodayPage.heading.waitForDisplayed();
@@ -49,12 +65,31 @@ When(
             await tripEndDatePage.heading.waitForDisplayed();
         }
         const page = bound === 'start' ? tripStartDatePage : tripEndDatePage;
+        if (tryOnly && when.includes('from today')) {
+            const accepted = await page.tryEnterDate(day, month, year);
+            this.dateRejectedByPicker = !accepted;
+            if (accepted) {
+                await page.saveAndContinue();
+            }
+            return;
+        }
         if (tryOnly) {
             await page.enterDate(day, month, year);
             await page.saveAndContinue();
         } else {
             await page.enterDateAndContinue(day, month, year);
         }
+    },
+);
+
+Then(
+    /^the future trip (start|end) date is rejected$/,
+    async function (this: CatchRecordWorld, bound: 'start' | 'end') {
+        if (this.dateRejectedByPicker) {
+            return;
+        }
+        const page = bound === 'start' ? tripStartDatePage : tripEndDatePage;
+        await expect(page.heading).toBeDisplayed();
     },
 );
 
@@ -179,6 +214,12 @@ Then('the compliance declaration is displayed', async () => {
         maxSwipes: 10,
     });
     await expect(catchRecordSummaryPage.declarationIntro).toBeDisplayed();
+    await catchRecordSummaryPage.scrollUntilDisplayed(
+        catchRecordSummaryPage.declarationConfirming,
+        {
+            maxSwipes: 2,
+        },
+    );
     await expect(catchRecordSummaryPage.declarationConfirming).toBeDisplayed();
     await catchRecordSummaryPage.scrollUntilDisplayed(
         catchRecordSummaryPage.acceptAndSubmitButton,
@@ -203,9 +244,10 @@ Then('the offline submission confirmation details are displayed', async () => {
     await expect(submissionSuccessPage.viewRecordsButton).toBeDisplayed();
 });
 
-Then('a record reference is shown', async () => {
+Then('a record reference is shown', async function (this: CatchRecordWorld) {
     const referenceId = await submissionSuccessPage.getRecordReference();
     expect(referenceId).toBeTruthy();
+    this.expectedPdfReference = referenceId;
     logInfo(`Catch record reference: ${referenceId}`);
 });
 

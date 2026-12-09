@@ -15,37 +15,91 @@ export class BasePage {
     }
 
     get saveAndContinueButton() {
+        return this.clickableWithText('Save and continue');
+    }
+
+    // Escapes values for XPath 1.0 string literals containing single or double quotes.
+    protected xpathLiteral(value: string): string {
+        if (!value.includes('"')) {
+            return `"${value}"`;
+        }
+        if (!value.includes("'")) {
+            return `'${value}'`;
+        }
+        const parts = value.split('"').map((part) => `"${part}"`);
+        return `concat(${parts.join(", '\"', ")})`;
+    }
+
+    protected headingWithText(text: string) {
+        return $(`//android.widget.TextView[@text=${this.xpathLiteral(text)} and @heading="true"]`);
+    }
+
+    protected clickableWithText(text: string) {
         return $(
-            '//android.view.View[@clickable="true"][.//android.widget.TextView[@text="Save and continue"]]',
+            `//android.view.View[@clickable="true"][.//android.widget.TextView[@text=${this.xpathLiteral(text)}]]`,
         );
     }
 
+    protected checkableWithText(text: string) {
+        return $(
+            `//android.view.View[@checkable="true"][.//android.widget.TextView[@text=${this.xpathLiteral(text)}]]`,
+        );
+    }
+
+    protected buttonWithText(text: string) {
+        return $(`//android.widget.Button[@text=${this.xpathLiteral(text)}]`);
+    }
+
     textContainingAnyOf(texts: string[]) {
-        const conditions = texts.map((text) => `contains(@text, "${text}")`).join(' or ');
+        if (texts.length === 0) {
+            throw new Error('textContainingAnyOf requires at least one text');
+        }
+        const conditions = texts
+            .map((text) => `contains(@text, ${this.xpathLiteral(text)})`)
+            .join(' or ');
         return $(`//android.widget.TextView[${conditions}]`);
     }
 
     async scrollToTextContainingAnyOf(texts: string[]) {
+        if (texts.length === 0 || (await this.textContainingAnyOf(texts).isDisplayed())) {
+            return;
+        }
         for (const text of texts) {
-            const element = await $(
-                `android=new UiScrollable(new UiSelector().scrollable(true)).scrollIntoView(new UiSelector().textContains("${text.replace(/"/g, '\\"')}"))`,
-            );
-            if (await element.isExisting()) {
-                return;
+            try {
+                const element = $(
+                    `android=new UiScrollable(new UiSelector().scrollable(true)).scrollIntoView(new UiSelector().textContains("${text.replace(/"/g, '\\"')}"))`,
+                );
+                if (await element.isExisting()) {
+                    return;
+                }
+            } catch {
+                // Continue trying remaining candidates if UiScrollable cannot find this text.
             }
         }
     }
 
     // Compose screens can recompose just after they appear, which drops typed text or makes the
     // field stale, so retry until the field holds the value.
-    async setFieldValue(getField: () => ChainablePromiseElement, value: string, attempts = 3) {
+    async setFieldValue(
+        getField: () => ChainablePromiseElement,
+        value: string,
+        { attempts = 3, masked = false }: { attempts?: number; masked?: boolean } = {},
+    ) {
+        const matchesValue = (text: string) =>
+            masked ? text.length === value.length : text === value;
+
         for (let attempt = 1; attempt <= attempts; attempt++) {
             try {
                 const field = getField();
                 await field.waitForDisplayed();
                 await field.setValue(value);
-                await driver.pause(300);
-                if ((await getField().getText()) === value) {
+                const settled = await browser
+                    .waitUntil(async () => matchesValue(await getField().getText()), {
+                        timeout: 500,
+                        interval: 100,
+                    })
+                    .catch(() => false);
+                if (settled) {
                     return;
                 }
                 logWarn(`Field text is not "${value}" (attempt ${attempt}), retrying`);
@@ -61,20 +115,23 @@ export class BasePage {
 
     protected async tap(element: ChainablePromiseElement, scroll = false) {
         if (scroll) {
-            await this.scrollUntilDisplayed(element);
+            if (!(await this.scrollUntilDisplayed(element))) {
+                await element.waitForDisplayed();
+            }
+        } else {
+            await element.waitForDisplayed();
         }
-        await element.waitForDisplayed();
         await element.click();
     }
 
     async saveAndContinue() {
         logStep('Clicking Save and Continue');
-        try {
-            await this.saveAndContinueButton.waitForDisplayed({ timeout: 1000 });
-        } catch {
-            logWarn('BasePage: Save and Continue button not visible, scrolling forward to find it');
-            await $('android=new UiScrollable(new UiSelector().scrollable(true)).scrollForward()');
-            await this.saveAndContinueButton.waitForDisplayed({ timeout: 1000 });
+        if (!(await this.saveAndContinueButton.isDisplayed())) {
+            logWarn('BasePage: Save and Continue button not visible, scrolling to find it');
+            await this.hideKeyboard();
+            if (!(await this.scrollUntilDisplayed(this.saveAndContinueButton))) {
+                await this.saveAndContinueButton.waitForDisplayed({ timeout: 1000 });
+            }
         }
         await this.saveAndContinueButton.click();
     }
@@ -85,8 +142,12 @@ export class BasePage {
         }
     }
 
-    protected async swipeScreen(direction: 'up' | 'down' = 'down', swipeX?: number) {
-        const { width, height } = await driver.getWindowSize();
+    protected async swipeScreen(
+        direction: 'up' | 'down' = 'down',
+        swipeX?: number,
+        windowSize?: { width: number; height: number },
+    ) {
+        const { width, height } = windowSize ?? (await driver.getWindowSize());
         const x = swipeX ?? Math.floor(width / 2);
         // Swiping the finger upwards reveals content further down the page, and vice versa.
         const [startY, endY] =
@@ -115,11 +176,25 @@ export class BasePage {
             maxSwipes = 5,
             swipeX,
             direction = 'down',
-        }: { maxSwipes?: number; swipeX?: number; direction?: 'up' | 'down' } = {},
-    ) {
-        for (let attempt = 0; attempt < maxSwipes && !(await element.isDisplayed()); attempt++) {
-            await this.swipeScreen(direction, swipeX);
+            windowSize,
+        }: {
+            maxSwipes?: number;
+            swipeX?: number;
+            direction?: 'up' | 'down';
+            windowSize?: { width: number; height: number };
+        } = {},
+    ): Promise<boolean> {
+        if (await element.isDisplayed()) {
+            return true;
         }
+        const resolvedSize = windowSize ?? (await driver.getWindowSize());
+        for (let attempt = 0; attempt < maxSwipes; attempt++) {
+            await this.swipeScreen(direction, swipeX, resolvedSize);
+            if (await element.isDisplayed()) {
+                return true;
+            }
+        }
+        return false;
     }
 
     async scrollToTop() {
@@ -171,15 +246,71 @@ export class BasePage {
         await driver.terminateApp(this.appId);
     }
 
-    protected async readRecordReference(
-        referenceElement: ChainablePromiseElement,
-    ): Promise<string> {
+    get downloadPdfButton() {
+        return this.clickableWithText('Download PDF');
+    }
+
+    get referenceText() {
+        return $('//android.widget.TextView[contains(@text, "Your catch record reference")]');
+    }
+
+    // Exclude the "Download PDF" button itself so waitForPdfOpened does not match before the viewer opens.
+    get pdfViewerOrChooser() {
+        return $(
+            '//android.widget.TextView[not(@text="Download PDF") and (contains(@text, "PDF") or contains(@text, "Open with") or contains(@text, "Download"))]',
+        );
+    }
+
+    get systemSaveButton() {
+        return $(
+            '//android.widget.Button[@text="SAVE" or @text="Save" or @resource-id="android:id/button1"]',
+        );
+    }
+
+    async clickDownloadPdf() {
+        logStep('Clicking Download PDF');
+        await this.tap(this.downloadPdfButton, true);
+    }
+
+    async confirmSystemSaveIfDisplayed(timeout = 5000): Promise<boolean> {
+        const appeared = await this.systemSaveButton
+            .waitForDisplayed({ timeout })
+            .then(() => true)
+            .catch(() => false);
+        if (!appeared) {
+            return false;
+        }
+        logStep('Confirming Save in Android Downloads picker');
+        await this.systemSaveButton.click();
+        return true;
+    }
+
+    async waitForPdfOpened(timeout = 20000) {
+        logStep('Waiting for catch record PDF to open in a viewer or chooser');
+        await driver.waitUntil(
+            async () => {
+                const currentPackage = await driver.getCurrentPackage();
+                if (currentPackage !== this.appId) {
+                    return true;
+                }
+                return this.pdfViewerOrChooser.isDisplayed();
+            },
+            {
+                timeout,
+                timeoutMsg: 'Catch record PDF did not open in a PDF viewer or download chooser',
+            },
+        );
+    }
+
+    async getRecordReference(): Promise<string> {
         logStep('Getting record reference');
-        await referenceElement.waitForDisplayed();
-        const text = await referenceElement.getText();
+        await this.referenceText.waitForDisplayed();
+        const text = await this.referenceText.getText();
         const prefix = 'reference ';
         const reference = text.includes(prefix) ? (text.split(prefix)[1]?.trim() ?? text) : text;
         logStep(`Record reference is ${reference}`);
         return reference;
     }
 }
+
+export const basePage = new BasePage();

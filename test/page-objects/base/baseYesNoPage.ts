@@ -3,11 +3,11 @@ import { logStep } from '../../common/logger';
 
 export abstract class BaseYesNoPage extends BasePage {
     get yesOption() {
-        return $('//android.view.View[@checkable="true"][.//android.widget.TextView[@text="Yes"]]');
+        return this.checkableWithText('Yes');
     }
 
     get noOption() {
-        return $('//android.view.View[@checkable="true"][.//android.widget.TextView[@text="No"]]');
+        return this.checkableWithText('No');
     }
 
     async selectYes() {
@@ -18,5 +18,17 @@ export abstract class BaseYesNoPage extends BasePage {
     async selectNo() {
         logStep('Selecting No');
         await this.tap(this.noOption);
+    }
+
+    async selectYesAndContinue() {
+        logStep('Selecting Yes and continuing');
+        await this.selectYes();
+        await this.saveAndContinue();
+    }
+
+    async selectNoAndContinue() {
+        logStep('Selecting No and continuing');
+        await this.selectNo();
+        await this.saveAndContinue();
     }
 }

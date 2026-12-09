@@ -8,6 +8,12 @@ export class CatchRecordWorld extends World {
     previousSubAreaCoordinates?: string;
     selectedMapAreaCode?: string | null;
     mapSnapshot?: string;
+    afterMapSnapshot?: string;
+    lastResetRequestAtMs?: number;
+    lastRetrievedResetCode?: string;
+    dateRejectedByPicker?: boolean;
+    pdfFilesBeforeDownload?: Set<string>;
+    expectedPdfReference?: string;
 }
 
 setWorldConstructor(CatchRecordWorld);

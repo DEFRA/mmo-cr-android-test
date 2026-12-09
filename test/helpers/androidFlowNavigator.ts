@@ -1,21 +1,22 @@
 import { logStep } from '../common/logger';
 import type { CatchRecordData } from '../data/catchRecordSync.data';
-import catchAreaPage from '../page-objects/catchAreaPage';
-import catchRecordSummaryPage from '../page-objects/catchRecordSummaryPage';
-import catchSubAreaPage from '../page-objects/catchSubAreaPage';
-import delayedLandingPage from '../page-objects/delayedLandingPage';
-import departurePortPage from '../page-objects/departurePortPage';
-import gearMeasurementPage from '../page-objects/gearMeasurementPage';
-import gearPage from '../page-objects/gearPage';
-import homePage from '../page-objects/homePage';
-import returnPortPage from '../page-objects/returnPortPage';
-import selectVesselPage from '../page-objects/selectVesselPage';
-import selectedGearsPage from '../page-objects/selectedGearsPage';
-import selectedSpeciesPage from '../page-objects/selectedSpeciesPage';
-import speciesPage from '../page-objects/speciesPage';
-import tripEndDatePage from '../page-objects/tripEndDatePage';
-import tripStartDatePage from '../page-objects/tripStartDatePage';
-import tripTodayPage from '../page-objects/tripTodayPage';
+import catchAreaPage from '../page-objects/catch-area/catchAreaPage';
+import catchRecordSummaryPage from '../page-objects/submission/catchRecordSummaryPage';
+import catchSubAreaPage from '../page-objects/catch-area/catchSubAreaPage';
+import delayedLandingPage from '../page-objects/species/delayedLandingPage';
+import delayedLandingSpeciesPage from '../page-objects/species/delayedLandingSpeciesPage';
+import departurePortPage from '../page-objects/trip/departurePortPage';
+import gearMeasurementPage from '../page-objects/gear/gearMeasurementPage';
+import gearPage from '../page-objects/gear/gearPage';
+import homePage from '../page-objects/app/homePage';
+import returnPortPage from '../page-objects/trip/returnPortPage';
+import selectVesselPage from '../page-objects/trip/selectVesselPage';
+import selectedGearsPage from '../page-objects/gear/selectedGearsPage';
+import selectedSpeciesPage from '../page-objects/species/selectedSpeciesPage';
+import speciesPage from '../page-objects/species/speciesPage';
+import tripEndDatePage from '../page-objects/trip/tripEndDatePage';
+import tripStartDatePage from '../page-objects/trip/tripStartDatePage';
+import tripTodayPage from '../page-objects/trip/tripTodayPage';
 
 export type DateData = { day: string; month: string; year: string };
 
@@ -110,8 +111,7 @@ export class AndroidFlowNavigator {
             `Selecting species: ${speciesName} (weights: ${retainedWeight} / ${belowMinWeight} / ${discardedWeight})`,
         );
         await speciesPage.heading.waitForDisplayed();
-        const searchText = speciesName.length > 2 ? speciesName.substring(0, 2) : speciesName;
-        await speciesPage.searchSelectAndContinue(searchText, speciesName);
+        await speciesPage.searchSelectAndContinue(speciesName, speciesName);
 
         await selectedSpeciesPage.waitForLoaded();
         await selectedSpeciesPage.selectSpeciesCheckbox(speciesName);
@@ -126,36 +126,57 @@ export class AndroidFlowNavigator {
         await selectedSpeciesPage.saveAndContinue();
     }
 
-    async selectDelayedLanding(isDelayed: boolean) {
+    async selectDelayedLanding(isDelayed: boolean, speciesName?: string) {
         logStep(`Selecting delayed landing: ${isDelayed}`);
         await delayedLandingPage.heading.waitForDisplayed();
         if (isDelayed) {
             await delayedLandingPage.selectYesAndContinue();
+            await delayedLandingSpeciesPage.selectSpeciesAndContinue(speciesName);
         } else {
             await delayedLandingPage.selectNoAndContinue();
         }
     }
 
-    async reachCatchArea({ vessel, tripToday, ports, gear }: CatchRecordData) {
+    async reachDeparturePort({ vessel, tripToday }: CatchRecordData) {
         await this.startCatchRecord();
         await this.selectVessel(vessel);
         await this.selectTripDates(tripToday);
-        await this.selectPorts(ports.departure, ports.return);
-        await this.selectGear(gear.name, gear.meshSize, gear.shots);
+        await departurePortPage.heading.waitForDisplayed();
+    }
+
+    async reachGear(data: CatchRecordData) {
+        await this.reachDeparturePort(data);
+        await this.selectPorts(data.ports.departure, data.ports.return);
+        await gearPage.heading.waitForDisplayed();
+    }
+
+    async reachCatchArea(data: CatchRecordData) {
+        await this.reachGear(data);
+        await this.selectGear(data.gear.name, data.gear.meshSize, data.gear.shots);
         await catchAreaPage.heading.waitForDisplayed();
     }
 
-    async reachCatchRecordSummary(data: CatchRecordData) {
-        logStep('Completing journey to catch record summary screen');
+    async reachSpecies(data: CatchRecordData) {
         await this.reachCatchArea(data);
         await this.selectAreas(data.catchArea);
+        await speciesPage.heading.waitForDisplayed();
+    }
+
+    async reachDelayedLanding(data: CatchRecordData) {
+        await this.reachSpecies(data);
         await this.selectSpecies(
             data.species.name,
             data.species.retainedWeight,
             data.species.belowMinimumWeight,
             data.species.discardedWeight,
         );
-        await this.selectDelayedLanding(data.delayedLanding);
+        await delayedLandingPage.heading.waitForDisplayed();
+    }
+
+    async reachCatchRecordSummary(data: CatchRecordData) {
+        logStep('Completing journey to catch record summary screen');
+        await this.reachDelayedLanding(data);
+        await this.selectDelayedLanding(data.delayedLanding, data.species.name);
         await catchRecordSummaryPage.heading.waitForDisplayed();
     }
 

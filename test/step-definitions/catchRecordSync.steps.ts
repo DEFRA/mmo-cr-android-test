@@ -1,8 +1,8 @@
 import { Given, Then, When } from '@wdio/cucumber-framework';
 import androidFlowNavigator from '../helpers/androidFlowNavigator';
 import NetworkHelper from '../helpers/networkHelper';
-import homePage from '../page-objects/homePage';
-import submissionSuccessPage from '../page-objects/submissionSuccessPage';
+import homePage from '../page-objects/app/homePage';
+import submissionSuccessPage from '../page-objects/submission/submissionSuccessPage';
 import { completedCatchRecordData, offlineCatchRecordData } from '../data/catchRecordSync.data';
 import type { CatchRecordWorld } from '../support/world';
 

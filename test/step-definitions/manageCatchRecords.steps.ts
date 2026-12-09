@@ -1,9 +1,10 @@
 import { Given, When } from '@wdio/cucumber-framework';
 import androidFlowNavigator from '../helpers/androidFlowNavigator';
 import type { BasePage } from '../page-objects/base/basePage';
-import catchAreaPage from '../page-objects/catchAreaPage';
-import homePage from '../page-objects/homePage';
-import lateSubmissionWarningPage from '../page-objects/lateSubmissionWarningPage';
+import catchAreaPage from '../page-objects/catch-area/catchAreaPage';
+import delayedLandingPage from '../page-objects/species/delayedLandingPage';
+import homePage from '../page-objects/app/homePage';
+import lateSubmissionWarningPage from '../page-objects/submission/lateSubmissionWarningPage';
 import { completedCatchRecordData } from '../data/catchRecordSync.data';
 
 interface MandatoryQuestion {
@@ -22,6 +23,10 @@ const mandatoryQuestions: Record<string, MandatoryQuestion> = {
     'Statistical area': {
         page: catchAreaPage,
         reach: () => androidFlowNavigator.reachCatchArea(completedCatchRecordData),
+    },
+    'Delayed landing': {
+        page: delayedLandingPage,
+        reach: () => androidFlowNavigator.reachDelayedLanding(completedCatchRecordData),
     },
 };
 

@@ -76,7 +76,7 @@ export const baseConfig: Omit<WebdriverIO.Config, 'capabilities'> = {
     maxInstances: 1,
     bail: 0,
 
-    logLevel: 'info',
+    logLevel: (process.env.WDIO_LOG_LEVEL as WebdriverIO.Config['logLevel']) ?? 'warn',
     waitforTimeout: 10000,
     waitforInterval: 200,
     connectionRetryTimeout: 2 * oneMinute,

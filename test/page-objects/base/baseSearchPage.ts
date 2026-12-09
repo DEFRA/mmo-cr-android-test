@@ -17,11 +17,11 @@ export abstract class BaseSearchPage extends BasePage {
         );
     }
 
-    async enterSearchText(text: string) {
+    async enterSearchText(text: string, waitForSuggestions = this.waitForSuggestions) {
         logStep(`Entering search text ${text}`);
         await this.setFieldValue(() => this.searchField, text);
         // Suggestions only appear once at least two characters have been typed.
-        if (this.waitForSuggestions && text.trim().length >= 2) {
+        if (waitForSuggestions && text.trim().length >= 2) {
             await this.firstSuggestion.waitForDisplayed();
         }
     }
@@ -32,10 +32,10 @@ export abstract class BaseSearchPage extends BasePage {
         const result = this.searchResult(name);
         if (this.scrollToResult) {
             await this.hideKeyboard();
-            await this.scrollUntilDisplayed(result);
+            await this.tap(result, true);
+            return;
         }
-        await result.waitForDisplayed();
-        await result.click();
+        await this.tap(result);
     }
 
     async searchSelectAndContinue(searchText: string, name: string) {

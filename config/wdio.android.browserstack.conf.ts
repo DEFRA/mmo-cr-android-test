@@ -1,5 +1,11 @@
 import fs from 'node:fs';
-import { allureReporter, baseConfig, cucumberOptions, oneMinute } from './wdio.base.conf';
+import {
+    allureReporter,
+    baseConfig,
+    cleanReports,
+    cucumberOptions,
+    oneMinute,
+} from './wdio.base.conf';
 
 const projectName = 'mmo-cr-android-test';
 const buildName = `${projectName}-${process.env.ENVIRONMENT ?? 'local'}`;
@@ -33,12 +39,16 @@ export const config: WebdriverIO.Config & {
     commonCapabilities,
 
     capabilities: androidDevices.map((device) => ({
+        platformName: 'Android',
         'bstack:options': {
             ...commonCapabilities['bstack:options'],
             ...device,
-            platformName: 'android',
         },
     })),
+
+    onPrepare: () => {
+        cleanReports();
+    },
 
     services: [
         [
@@ -88,8 +98,8 @@ export const config: WebdriverIO.Config & {
     cucumberOpts: cucumberOptions(oneMinute),
 
     onComplete: function (exitCode, config, capabilities, results?: { failed?: number }) {
-        if (results?.failed && results.failed > 0) {
-            fs.writeFileSync('FAILED', JSON.stringify(results));
+        if (exitCode !== 0 || (results?.failed ?? 0) > 0) {
+            fs.writeFileSync('FAILED', JSON.stringify(results ?? { exitCode }));
         }
     },
 };

@@ -1,28 +1,30 @@
-import catchAreaPage from '../page-objects/catchAreaPage';
-import catchRecordSummaryPage from '../page-objects/catchRecordSummaryPage';
-import catchSubAreaPage from '../page-objects/catchSubAreaPage';
-import createNewPasswordPage from '../page-objects/createNewPasswordPage';
-import delayedLandingPage from '../page-objects/delayedLandingPage';
-import departurePortPage from '../page-objects/departurePortPage';
-import enterResetCodePage from '../page-objects/enterResetCodePage';
-import gearMeasurementPage from '../page-objects/gearMeasurementPage';
-import gearPage from '../page-objects/gearPage';
-import homePage from '../page-objects/homePage';
-import lateSubmissionWarningPage from '../page-objects/lateSubmissionWarningPage';
-import passwordResetSuccessPage from '../page-objects/passwordResetSuccessPage';
-import resetPasswordPage from '../page-objects/resetPasswordPage';
-import returnPortPage from '../page-objects/returnPortPage';
-import selectVesselPage from '../page-objects/selectVesselPage';
-import selectedGearsPage from '../page-objects/selectedGearsPage';
-import selectedSpeciesPage from '../page-objects/selectedSpeciesPage';
-import settingsPage from '../page-objects/settingsPage';
-import signInPage from '../page-objects/signInPage';
-import speciesPage from '../page-objects/speciesPage';
-import submissionFailedPage from '../page-objects/submissionFailedPage';
-import submissionSuccessPage from '../page-objects/submissionSuccessPage';
-import tripEndDatePage from '../page-objects/tripEndDatePage';
-import tripStartDatePage from '../page-objects/tripStartDatePage';
-import tripTodayPage from '../page-objects/tripTodayPage';
+import catchAreaPage from '../page-objects/catch-area/catchAreaPage';
+import catchRecordSummaryPage from '../page-objects/submission/catchRecordSummaryPage';
+import catchSubAreaPage from '../page-objects/catch-area/catchSubAreaPage';
+import createNewPasswordPage from '../page-objects/auth/createNewPasswordPage';
+import delayedLandingPage from '../page-objects/species/delayedLandingPage';
+import delayedLandingSpeciesPage from '../page-objects/species/delayedLandingSpeciesPage';
+import departurePortPage from '../page-objects/trip/departurePortPage';
+import enterResetCodePage from '../page-objects/auth/enterResetCodePage';
+import gearMeasurementPage from '../page-objects/gear/gearMeasurementPage';
+import gearPage from '../page-objects/gear/gearPage';
+import homePage from '../page-objects/app/homePage';
+import lateSubmissionWarningPage from '../page-objects/submission/lateSubmissionWarningPage';
+import passwordResetSuccessPage from '../page-objects/auth/passwordResetSuccessPage';
+import resetPasswordPage from '../page-objects/auth/resetPasswordPage';
+import returnPortPage from '../page-objects/trip/returnPortPage';
+import selectVesselPage from '../page-objects/trip/selectVesselPage';
+import selectedGearsPage from '../page-objects/gear/selectedGearsPage';
+import selectedSpeciesPage from '../page-objects/species/selectedSpeciesPage';
+import settingsPage from '../page-objects/app/settingsPage';
+import signInPage from '../page-objects/auth/signInPage';
+import speciesPage from '../page-objects/species/speciesPage';
+import submissionFailedPage from '../page-objects/submission/submissionFailedPage';
+import submissionSuccessPage from '../page-objects/submission/submissionSuccessPage';
+import submittedCatchRecordPage from '../page-objects/submission/submittedCatchRecordPage';
+import tripEndDatePage from '../page-objects/trip/tripEndDatePage';
+import tripStartDatePage from '../page-objects/trip/tripStartDatePage';
+import tripTodayPage from '../page-objects/trip/tripTodayPage';
 
 type Element = ReturnType<typeof $>;
 
@@ -48,9 +50,11 @@ const pages = {
     species: () => speciesPage.heading,
     'selected species': () => selectedSpeciesPage.heading,
     'delayed landing': () => delayedLandingPage.heading,
+    'delayed landing species': () => delayedLandingSpeciesPage.heading,
     'catch record summary': () => catchRecordSummaryPage.heading,
     'submission failed': () => submissionFailedPage.heading,
     'submission success': () => submissionSuccessPage.heading,
+    'submitted catch record': () => submittedCatchRecordPage.heading,
     'late submission warning': () => lateSubmissionWarningPage.heading,
 } satisfies Record<string, () => Element>;
 

@@ -1,0 +1,39 @@
+import { BasePage } from '../base/basePage';
+import { logStep } from '../../common/logger';
+
+export class SubmissionSuccessPage extends BasePage {
+    get heading() {
+        return $(
+            '//android.widget.TextView[(@text="Your catch record has been submitted" or @text="Your catch record has been recorded") and @heading="true"]',
+        );
+    }
+
+    get offlineSavedMessage() {
+        return $(
+            '//android.widget.TextView[@text="Your catch record has been saved and will be sent automatically when you next have a mobile signal or Wi-Fi connection."]',
+        );
+    }
+
+    get checkRecordsDescription() {
+        return $(
+            '//android.widget.TextView[@text="to make sure the status changes to Submitted. You are responsible for making sure we receive it."]',
+        );
+    }
+
+    get within24HoursNotice() {
+        return $(
+            '//android.widget.TextView[@text="You must record your catch within 24 hours of landing."]',
+        );
+    }
+
+    get viewRecordsButton() {
+        return this.clickableWithText('View your catch records');
+    }
+
+    async clickViewRecords() {
+        logStep('Clicking view records');
+        await this.tap(this.viewRecordsButton);
+    }
+}
+
+export default new SubmissionSuccessPage();

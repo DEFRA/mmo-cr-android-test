@@ -1,13 +1,13 @@
 @catchRecord
 Feature: Review and submit catch record
-    As a fisher using the Android mobile application
-    I want to review all information entered in my catch record before submission
-    So that I can verify the details are correct, make any amendments if required, and confidently submit the record
+        As a fisher using the Android mobile application
+        I want to review all information entered in my catch record before submission
+        So that I can verify the details are correct, make any amendments if required, and confidently submit the record
 
     Background:
         Given I am signed in
 
-    Scenario: Displays trip, gear, species, declaration, and submit controls on the review screen
+    Scenario: Displays every answer on the review screen and submits the record online
         Given I have reached the catch record summary screen
         Then I should be on the catch record summary page
         And the summary section "Trip" is displayed
@@ -38,22 +38,15 @@ Feature: Review and submit catch record
         And the summary shows "Weight below minimum size retained" as "1 kg"
         And the summary shows "Weight legally discarded" as "1 kg"
         And the compliance declaration is displayed
+        When I accept and submit the catch record
+        Then I should be on the submission success page
+        And a record reference is shown
+        When I view my records
+        Then I should be on the home page
+        And a record with status "Submitted" is displayed
 
-    Scenario: Navigates to return port when changing trip information from the review screen
-        Given I have reached the catch record summary screen
-        When I choose to change "Return port" on the summary screen
-        Then I should be on the return port page
-
-    # App bug: CheckYourAnswersSupport omits changeGearUseId on StatisticalSubArea, so MapScreen shows missing-gear error.
-    @skip
-    Scenario: Changes statistical sub area from the review screen and reflects the updated area
-        Given I have reached the catch record summary screen
-        When I choose to change "Statistical sub area" on the summary screen
-        Then the catch area map is displayed
-        When I select a catch area from the map
-        Then I should be on the catch record summary page
-
-    Scenario: Preserves and updates gear measurements when changed from the review screen
+    # Each change returns to the summary screen, so the amendments share one journey.
+    Scenario: Amends answers from the review screen
         Given I have reached the catch record summary screen
         When I choose to change "Mesh size" on the summary screen
         Then I should be on the gear measurement page
@@ -61,24 +54,18 @@ Feature: Review and submit catch record
         When I update gear mesh size to 20
         Then I should be on the catch record summary page
         And the summary shows "Mesh size" as "20 mm"
-
-    Scenario: Preserves and updates species weights when changed from the review screen
-        Given I have reached the catch record summary screen
         When I choose to change "Weight above minimum size retained" on the summary screen
         Then I should be on the selected species page
         And the retained weight field shows "5"
         When I update the retained weight to "8" and continue
         Then I should be on the catch record summary page
         And the summary shows "Weight above minimum size retained" as "8 kg"
-
-    Scenario: Submits catch record online and updates status to Submitted
-        Given I have reached the catch record summary screen
-        When I accept and submit the catch record
-        Then I should be on the submission success page
-        And a record reference is shown
-        When I view my records
-        Then I should be on the home page
-        And a record with status "Submitted" is displayed
+        When I choose to change "Statistical sub area" on the summary screen
+        Then the catch area map is displayed
+        When I select a catch area from the map
+        Then I should be on the catch record summary page
+        When I choose to change "Return port" on the summary screen
+        Then I should be on the return port page
 
     @offline
     Scenario: Submits catch record offline, shows offline confirmation details, and shows Complete/Pending status
@@ -92,9 +79,16 @@ Feature: Review and submit catch record
         Then I should be on the home page
         And a record with status "Complete/Pending" is displayed
 
-    @manual @skip
     Scenario: Displays and updates species not landed section on the review screen
         Given I have reached the catch record summary screen with species not landed straight away
         Then the summary section "Species not landed" is displayed
         And the summary shows "Not landed" as "Yes"
         And a Change link is displayed for "Not landed"
+
+    # Triggering an HTTP 5xx response from the submission endpoint requires backend fault injection.
+    @manual @skip
+    Scenario: Displays the submission failed screen when the backend rejects submission
+        Given I have reached the catch record summary screen
+        And the submission endpoint returns a server error
+        When I accept and submit the catch record
+        Then I should be on the submission failed page

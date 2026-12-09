@@ -94,3 +94,8 @@ Feature: Validate catch record ports, gear, species search, and delayed landing 
             | 0      |
             | -1     |
             | abc    |
+
+    Scenario: Draft action must be selected before continuing
+        Given I have reached the "Draft action" question
+        When I continue without answering the "Draft action" question
+        Then a message containing "Select what you want to do with this draft record" is displayed

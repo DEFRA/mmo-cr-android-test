@@ -1,5 +1,5 @@
 import { extractTextItems, type StructuredTextItem } from 'unpdf';
-import { formatDate } from '../common/dateHelper';
+import { formatDisplayDate } from '../common/dateHelper';
 import { logInfo, logStep } from '../common/logger';
 import type { CatchRecordData } from '../data/catchRecordSync.data';
 
@@ -144,7 +144,10 @@ function validateCatchEntry(catchSection: string, entry: ExpectedPdfCatchEntry):
     );
     assertContains(catchSection, entry.speciesName, 'Catch Details');
 
-    const speciesPattern = new RegExp(`${escapeRegex(entry.speciesName)}\\b([\\s\\S]{0,120})`, 'i');
+    const speciesPattern = new RegExp(
+        `${escapeRegex(entry.speciesName)}(?:\\b|(?=\\s|$))([\\s\\S]{0,120})`,
+        'i',
+    );
     const speciesWindow = catchSection.match(speciesPattern)?.[1] ?? catchSection;
     assertMatches(
         speciesWindow,
@@ -242,14 +245,16 @@ export class PdfContentValidator {
         assertContains(generalSection, expected.vessel, 'General Details Vessel Name');
         assertContains(generalSection, 'Under 10m', 'General Details Vessel Category');
 
-        assertContains(tripSection, 'Departure Port:', 'Trip Details');
-        assertContains(tripSection, expected.departurePort, 'Trip Details Departure Port');
-        assertContains(tripSection, 'Departure Date:', 'Trip Details');
-        assertContains(tripSection, expected.departureDate, 'Trip Details Departure Date');
-        assertContains(tripSection, 'Return Port:', 'Trip Details');
-        assertContains(tripSection, expected.returnPort, 'Trip Details Return Port');
-        assertContains(tripSection, 'Return Date:', 'Trip Details');
-        assertContains(tripSection, expected.returnDate, 'Trip Details Return Date');
+        const tripFields: [string, string, string][] = [
+            ['Departure Port:', expected.departurePort, 'Trip Details Departure Port'],
+            ['Departure Date:', expected.departureDate, 'Trip Details Departure Date'],
+            ['Return Port:', expected.returnPort, 'Trip Details Return Port'],
+            ['Return Date:', expected.returnDate, 'Trip Details Return Date'],
+        ];
+        for (const [label, value, context] of tripFields) {
+            assertContains(tripSection, label, 'Trip Details');
+            assertContains(tripSection, value, context);
+        }
 
         for (const pattern of CATCH_HEADER_PATTERNS) {
             assertMatches(catchSection, pattern, 'Catch Details table header');
@@ -280,8 +285,7 @@ export class PdfContentValidator {
 }
 
 export function formatPdfDate(date: Date = new Date()): string {
-    const { day, month, year } = formatDate(date);
-    return `${day}/${month}/${year}`;
+    return formatDisplayDate(date);
 }
 
 export function createExpectedPdfData(

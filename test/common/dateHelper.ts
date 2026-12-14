@@ -7,3 +7,8 @@ export function formatDate(date: Date): DateData {
         year: String(date.getFullYear()),
     };
 }
+
+export function formatDisplayDate(date: Date = new Date()): string {
+    const { day, month, year } = formatDate(date);
+    return `${day}/${month}/${year}`;
+}

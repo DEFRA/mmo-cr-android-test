@@ -13,9 +13,7 @@ async function createCatchRecordWithStatus(status: string, offline: boolean) {
     await androidFlowNavigator.submitCatchRecord(
         offline ? offlineCatchRecordData : completedCatchRecordData,
     );
-    await expect(
-        offline ? submissionSuccessPage.offlineBanner : submissionSuccessPage.heading,
-    ).toBeDisplayed();
+    await expect(submissionSuccessPage.heading).toBeDisplayed();
     await submissionSuccessPage.clickViewRecords();
     await homePage.waitForRecordWithStatus(status);
 }

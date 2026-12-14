@@ -3,19 +3,9 @@ import { logStep } from '../../common/logger';
 
 export type NotificationKind = 'single' | 'multiple';
 
-const SINGLE_TITLES = [
-    'Catch Records - Record Submitted',
-    'Catch Records - Record Received',
-    'Record Submitted',
-    'Record Received',
-];
+const SINGLE_TITLES = ['Record Submitted', 'Record Received'];
 
-const MULTIPLE_TITLES = [
-    'Catch Records - Records Submitted',
-    'Catch Records - Records Received',
-    'Records Submitted',
-    'Records Received',
-];
+const MULTIPLE_TITLES = ['Records Submitted', 'Records Received'];
 
 const SINGLE_BODIES = [
     'Your catch record has been submitted',
@@ -98,14 +88,7 @@ export class DeviceNotificationPage extends BasePage {
     }
 
     async expectNoSubmissionNotification() {
-        logStep('Verifying no catch record submission notification is displayed');
-        await this.openShade();
-        try {
-            const count = await this.countVisibleSubmissionNotifications();
-            expect(count).toBe(0);
-        } finally {
-            await this.closeShade();
-        }
+        await this.expectSubmissionNotificationCount(0);
     }
 
     async expectSubmissionNotificationCount(expectedCount: number) {
@@ -127,20 +110,7 @@ export class DeviceNotificationPage extends BasePage {
         const y = Math.floor(location.y + size.height / 2);
         const endX = Math.max(width - 10, startX + 100);
 
-        await browser.performActions([
-            {
-                type: 'pointer',
-                id: 'dismiss-notification',
-                parameters: { pointerType: 'touch' },
-                actions: [
-                    { type: 'pointerMove', duration: 0, x: startX, y },
-                    { type: 'pointerDown', button: 0 },
-                    { type: 'pointerMove', duration: 300, x: endX, y },
-                    { type: 'pointerUp', button: 0 },
-                ],
-            },
-        ]);
-        await browser.pause(300);
+        await this.swipe(startX, y, endX, y, 300, 'dismiss-notification');
     }
 
     async clearSubmissionNotifications() {

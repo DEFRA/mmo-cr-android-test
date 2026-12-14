@@ -142,6 +142,45 @@ export class BasePage {
         }
     }
 
+    protected async tapAt(x: number, y: number, id = 'touch-tap') {
+        await browser.performActions([
+            {
+                type: 'pointer',
+                id,
+                parameters: { pointerType: 'touch' },
+                actions: [
+                    { type: 'pointerMove', duration: 0, x, y },
+                    { type: 'pointerDown', button: 0 },
+                    { type: 'pointerUp', button: 0 },
+                ],
+            },
+        ]);
+    }
+
+    protected async swipe(
+        startX: number,
+        startY: number,
+        endX: number,
+        endY: number,
+        duration = 400,
+        id = 'touch-swipe',
+    ) {
+        await browser.performActions([
+            {
+                type: 'pointer',
+                id,
+                parameters: { pointerType: 'touch' },
+                actions: [
+                    { type: 'pointerMove', duration: 0, x: startX, y: startY },
+                    { type: 'pointerDown', button: 0 },
+                    { type: 'pointerMove', duration, x: endX, y: endY },
+                    { type: 'pointerUp', button: 0 },
+                ],
+            },
+        ]);
+        await browser.pause(300);
+    }
+
     protected async swipeScreen(
         direction: 'up' | 'down' = 'down',
         swipeX?: number,
@@ -154,20 +193,7 @@ export class BasePage {
             direction === 'down'
                 ? [Math.floor(height * 0.7), Math.floor(height * 0.4)]
                 : [Math.floor(height * 0.4), Math.floor(height * 0.7)];
-        await browser.performActions([
-            {
-                type: 'pointer',
-                id: 'page-scroll',
-                parameters: { pointerType: 'touch' },
-                actions: [
-                    { type: 'pointerMove', duration: 0, x, y: startY },
-                    { type: 'pointerDown', button: 0 },
-                    { type: 'pointerMove', duration: 400, x, y: endY },
-                    { type: 'pointerUp', button: 0 },
-                ],
-            },
-        ]);
-        await browser.pause(300);
+        await this.swipe(x, startY, x, endY, 400, 'page-scroll');
     }
 
     async scrollUntilDisplayed(
@@ -198,7 +224,13 @@ export class BasePage {
     }
 
     async scrollToTop() {
-        await $('android=new UiScrollable(new UiSelector().scrollable(true)).scrollToBeginning(5)');
+        try {
+            await $(
+                'android=new UiScrollable(new UiSelector().scrollable(true)).scrollToBeginning(5)',
+            );
+        } catch {
+            // Content that already fits within the viewport has no scrollable container.
+        }
     }
 
     async goBack(times = 1) {
@@ -304,6 +336,7 @@ export class BasePage {
 
     async waitForPdfSaved(timeout = 20000) {
         logStep('Waiting for "PDF saved" confirmation in app');
+        const deadline = Date.now() + timeout;
         const visible = await this.pdfSavedMessage
             .waitForDisplayed({ timeout: Math.min(timeout, 5000) })
             .then(() => true)
@@ -311,7 +344,7 @@ export class BasePage {
         if (!visible) {
             await this.scrollUntilDisplayed(this.pdfSavedMessage, { maxSwipes: 2 });
             await this.pdfSavedMessage.waitForDisplayed({
-                timeout,
+                timeout: Math.max(1000, deadline - Date.now()),
                 timeoutMsg: '"PDF saved" confirmation message was not displayed',
             });
         }

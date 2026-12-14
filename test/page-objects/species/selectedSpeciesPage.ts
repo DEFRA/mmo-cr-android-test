@@ -13,7 +13,9 @@ export class SelectedSpeciesPage extends BasePage {
     }
 
     private weightField(label: string) {
-        return $(`//android.widget.EditText[.//android.view.View[@content-desc="${label}"]]`);
+        return $(
+            `//android.widget.EditText[.//android.view.View[@content-desc=${this.xpathLiteral(label)}]]`,
+        );
     }
 
     get retainedWeightField() {
@@ -53,24 +55,24 @@ export class SelectedSpeciesPage extends BasePage {
         await this.tap(this.speciesItemRow(speciesName));
     }
 
-    private async fill(field: ChainablePromiseElement, weight: string | number) {
-        await this.scrollUntilDisplayed(field);
-        await this.setFieldValue(() => field, weight.toString());
+    private async fill(getField: () => ChainablePromiseElement, weight: string | number) {
+        await this.scrollUntilDisplayed(getField());
+        await this.setFieldValue(getField, weight.toString());
     }
 
     async enterRetainedWeight(weight: string | number) {
         logStep(`Entering retained weight ${weight}`);
-        await this.fill(this.retainedWeightField, weight);
+        await this.fill(() => this.retainedWeightField, weight);
     }
 
     async enterBelowMinWeight(weight: string | number) {
         logStep(`Entering below minimum weight ${weight}`);
-        await this.fill(this.belowMinWeightField, weight);
+        await this.fill(() => this.belowMinWeightField, weight);
     }
 
     async enterDiscardedWeight(weight: string | number) {
         logStep(`Entering discarded weight ${weight}`);
-        await this.fill(this.discardedWeightField, weight);
+        await this.fill(() => this.discardedWeightField, weight);
     }
 
     async clickAddBelowMinWeight() {

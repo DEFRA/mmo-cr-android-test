@@ -2,6 +2,7 @@ import { Then, When } from '@wdio/cucumber-framework';
 import PdfContentValidator from '../helpers/pdfContentValidator';
 import PdfDownloadHelper from '../helpers/pdfDownloadHelper';
 import homePage from '../page-objects/app/homePage';
+import { basePage } from '../page-objects/base/basePage';
 import submissionSuccessPage from '../page-objects/submission/submissionSuccessPage';
 import submittedCatchRecordPage from '../page-objects/submission/submittedCatchRecordPage';
 import type { CatchRecordWorld } from '../support/world';
@@ -43,8 +44,8 @@ Then(
 );
 
 Then('the catch record PDF is downloaded and saved', async function (this: CatchRecordWorld) {
-    await submissionSuccessPage.confirmSystemSaveIfDisplayed();
-    await submissionSuccessPage.waitForPdfSaved();
+    await basePage.confirmSystemSaveIfDisplayed();
+    await basePage.waitForPdfSaved();
     const downloadedPdf = await PdfDownloadHelper.waitForDownloadedPdf(
         this.pdfFilesBeforeDownload ?? new Set(),
         this.expectedPdfReference,
@@ -90,9 +91,14 @@ Then(
         }
 
         await submittedCatchRecordPage.clickDownloadPdf();
-        const hasOfflineNotice =
-            (await submittedCatchRecordPage.offlineDownloadNotice.isDisplayed()) ||
-            (await submittedCatchRecordPage.offlineBannerLabel.isDisplayed());
-        expect(hasOfflineNotice).toBe(true);
+        await browser.waitUntil(
+            async () =>
+                (await submittedCatchRecordPage.offlineDownloadNotice.isDisplayed()) ||
+                (await submittedCatchRecordPage.offlineBannerLabel.isDisplayed()),
+            {
+                timeoutMsg:
+                    'Expected an offline notice or offline banner after selecting Download PDF offline',
+            },
+        );
     },
 );

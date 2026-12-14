@@ -57,7 +57,9 @@ Then('the selected area is highlighted', async function (this: CatchRecordWorld)
 });
 
 Then('the corresponding list item is selected', async function (this: CatchRecordWorld) {
-    expect(await catchAreaPage.isSelectedAreaTextDisplayed(selectedAreaCode(this))).toBe(true);
+    const areaCode = selectedAreaCode(this);
+    await catchAreaPage.isSelectedAreaTextDisplayed(areaCode);
+    await expect(catchAreaPage.selectedAreaText(areaCode)).toBeDisplayed();
 });
 
 Then('I proceed to the next step of the catch recording journey', async () => {

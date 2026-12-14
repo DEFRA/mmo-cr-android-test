@@ -146,7 +146,6 @@ export class AndroidFlowNavigator {
         await this.startCatchRecord();
         await this.selectVessel(vessel);
         await this.selectTripDates(tripToday);
-        await departurePortPage.heading.waitForDisplayed();
     }
 
     async reachGear(data: CatchRecordData) {
@@ -177,17 +176,20 @@ export class AndroidFlowNavigator {
         );
     }
 
-    async reachDelayedLanding(data: CatchRecordData): Promise<void> {
+    private async reachDelayedLandingWithSpecies(data: CatchRecordData): Promise<string> {
         await this.reachSpecies(data);
-        await this.selectConfiguredSpecies(data);
+        const selectedSpecies = await this.selectConfiguredSpecies(data);
         await delayedLandingPage.heading.waitForDisplayed();
+        return selectedSpecies;
+    }
+
+    async reachDelayedLanding(data: CatchRecordData): Promise<void> {
+        await this.reachDelayedLandingWithSpecies(data);
     }
 
     async reachCatchRecordSummary(data: CatchRecordData) {
         logStep('Completing journey to catch record summary screen');
-        await this.reachSpecies(data);
-        const selectedSpecies = await this.selectConfiguredSpecies(data);
-        await delayedLandingPage.heading.waitForDisplayed();
+        const selectedSpecies = await this.reachDelayedLandingWithSpecies(data);
         await this.selectDelayedLanding(data.delayedLanding, selectedSpecies);
         await catchRecordSummaryPage.heading.waitForDisplayed();
     }

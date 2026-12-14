@@ -13,7 +13,7 @@ import tripEndDatePage from '../page-objects/trip/tripEndDatePage';
 import tripStartDatePage from '../page-objects/trip/tripStartDatePage';
 import tripTodayPage from '../page-objects/trip/tripTodayPage';
 import { logInfo } from '../common/logger';
-import { formatDate } from '../common/dateHelper';
+import { formatDate, formatDisplayDate } from '../common/dateHelper';
 import {
     createExpectedPdfData,
     formatPdfDate,
@@ -243,8 +243,7 @@ Then('the summary shows {string} containing {string}', async (field: string, exp
 });
 
 Then("the summary shows today's date for {string}", async (field: string) => {
-    const { day, month, year } = formatDate(new Date());
-    expect(await catchRecordSummaryPage.getFieldValue(field)).toEqual(`${day}/${month}/${year}`);
+    expect(await catchRecordSummaryPage.getFieldValue(field)).toEqual(formatDisplayDate());
 });
 
 Then('the summary section {string} is displayed', async (title: string) => {

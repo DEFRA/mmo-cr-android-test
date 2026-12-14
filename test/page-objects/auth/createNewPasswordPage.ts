@@ -15,7 +15,7 @@ export class CreateNewPasswordPage extends BasePage {
 
     private passwordField(label: string) {
         return $(
-            `//android.widget.EditText[.//android.view.View[starts-with(@content-desc, "${label}")]]`,
+            `//android.widget.EditText[.//android.view.View[starts-with(@content-desc, ${this.xpathLiteral(label)})]]`,
         );
     }
 
@@ -24,7 +24,7 @@ export class CreateNewPasswordPage extends BasePage {
         action: 'Show' | 'Hide',
     ) {
         return $(
-            `//android.view.View[@clickable="true"][.//android.view.View[@content-desc="${action} ${target}"] and .//android.widget.TextView[@text="${action}"]]`,
+            `//android.view.View[@clickable="true"][.//android.view.View[@content-desc=${this.xpathLiteral(`${action} ${target}`)}] and .//android.widget.TextView[@text=${this.xpathLiteral(action)}]]`,
         );
     }
 

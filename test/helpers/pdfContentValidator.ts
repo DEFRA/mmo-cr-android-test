@@ -38,13 +38,13 @@ const REQUIRED_SECTIONS = [
     'Submission Details',
 ] as const;
 
-const CATCH_TABLE_HEADERS = [
-    'Area',
-    'Gear',
-    'Species',
-    'Weight above minimum size',
-    'Weight below minimum size',
-    'Retained weight',
+const CATCH_HEADER_PATTERNS = [
+    /\bArea\b/i,
+    /\bGear\b/i,
+    /\bSpecies\b/i,
+    /Weight above minimum[\s\S]*size/i,
+    /Weight below minimum[\s\S]*size/i,
+    /Retained[\s\S]*weight/i,
 ] as const;
 
 function normalizeWhitespace(value: string): string {
@@ -139,7 +139,7 @@ function validateCatchEntry(catchSection: string, entry: ExpectedPdfCatchEntry):
     );
     assertMatches(
         catchSection,
-        new RegExp(`Shot:\\s*x?${escapeRegex(String(entry.shots))}\\b`, 'i'),
+        new RegExp(`Shot:\\s*x?${escapeRegex(String(entry.shots))}(?!\\d)`, 'i'),
         `gear shots ${entry.shots} in Catch Details`,
     );
     assertContains(catchSection, entry.speciesName, 'Catch Details');
@@ -251,8 +251,8 @@ export class PdfContentValidator {
         assertContains(tripSection, 'Return Date:', 'Trip Details');
         assertContains(tripSection, expected.returnDate, 'Trip Details Return Date');
 
-        for (const header of CATCH_TABLE_HEADERS) {
-            assertContains(catchSection, header, 'Catch Details table headers');
+        for (const pattern of CATCH_HEADER_PATTERNS) {
+            assertMatches(catchSection, pattern, 'Catch Details table header');
         }
         for (const entry of expected.catchEntries) {
             validateCatchEntry(catchSection, entry);

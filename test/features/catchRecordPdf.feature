@@ -19,7 +19,7 @@ Feature: Download catch record PDF
         When I accept and submit the catch record
         Then I should be on the submission success page
         When I select Download PDF on the submission confirmation screen
-        Then the catch record PDF is downloaded and opened in a PDF viewer
+        Then the catch record PDF is downloaded and saved
 
     # Submitted catch record detail screen from trip history is not yet available/verified in the app.
     @skip
@@ -37,7 +37,7 @@ Feature: Download catch record PDF
         When I open my records list
         And I open a submitted catch record
         And I select Download PDF on the submitted catch record screen
-        Then the catch record PDF is downloaded and opened in a PDF viewer
+        Then the catch record PDF is downloaded and saved
 
     Scenario: Download PDF for a submitted trip with omitted optional weights
         Given I have reached the catch area screen
@@ -52,7 +52,7 @@ Feature: Download catch record PDF
         Then I should be on the submission success page
         And the Download PDF option is displayed on the submission confirmation screen
         When I select Download PDF on the submission confirmation screen
-        Then the catch record PDF is downloaded and opened in a PDF viewer
+        Then the catch record PDF is downloaded and saved
 
     @offline
     Scenario: Download PDF option is not displayed for an offline Complete/Pending submission

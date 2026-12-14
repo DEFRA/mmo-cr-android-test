@@ -41,21 +41,18 @@ Then(
     },
 );
 
-Then(
-    'the catch record PDF is downloaded and opened in a PDF viewer',
-    async function (this: CatchRecordWorld) {
-        await submissionSuccessPage.waitForPdfOpened();
-        await submissionSuccessPage.confirmSystemSaveIfDisplayed();
-        const downloadedPdf = await PdfDownloadHelper.waitForDownloadedPdf(
-            this.pdfFilesBeforeDownload ?? new Set(),
-            this.expectedPdfReference,
-            30000,
-        );
-        if (this.expectedPdfReference) {
-            expect(downloadedPdf.name).toContain(this.expectedPdfReference);
-        }
-    },
-);
+Then('the catch record PDF is downloaded and saved', async function (this: CatchRecordWorld) {
+    await submissionSuccessPage.confirmSystemSaveIfDisplayed();
+    await submissionSuccessPage.waitForPdfSaved();
+    const downloadedPdf = await PdfDownloadHelper.waitForDownloadedPdf(
+        this.pdfFilesBeforeDownload ?? new Set(),
+        this.expectedPdfReference,
+        30000,
+    );
+    if (this.expectedPdfReference) {
+        expect(downloadedPdf.name).toContain(this.expectedPdfReference);
+    }
+});
 
 Then(
     'the Download PDF option is unavailable or an offline connectivity message is displayed',

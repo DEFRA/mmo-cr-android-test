@@ -213,6 +213,11 @@ export class BasePage {
         await driver.execute('mobile: backgroundApp', { seconds });
     }
 
+    async sendToBackground() {
+        logStep('Sending app to the background');
+        await driver.pressKeyCode(3);
+    }
+
     async openApp(maxAttempts = 3) {
         let lastError: unknown;
 
@@ -250,15 +255,12 @@ export class BasePage {
         return this.clickableWithText('Download PDF');
     }
 
-    get referenceText() {
-        return $('//android.widget.TextView[contains(@text, "Your catch record reference")]');
+    get pdfSavedMessage() {
+        return $('//android.widget.TextView[@text="PDF saved"]');
     }
 
-    // Exclude the "Download PDF" button itself so waitForPdfOpened does not match before the viewer opens.
-    get pdfViewerOrChooser() {
-        return $(
-            '//android.widget.TextView[not(@text="Download PDF") and (contains(@text, "PDF") or contains(@text, "Open with") or contains(@text, "Download"))]',
-        );
+    get referenceText() {
+        return $('//android.widget.TextView[contains(@text, "Your catch record reference")]');
     }
 
     get systemSaveButton() {
@@ -272,34 +274,47 @@ export class BasePage {
         await this.tap(this.downloadPdfButton, true);
     }
 
-    async confirmSystemSaveIfDisplayed(timeout = 5000): Promise<boolean> {
-        const appeared = await this.systemSaveButton
-            .waitForDisplayed({ timeout })
-            .then(() => true)
-            .catch(() => false);
-        if (!appeared) {
-            return false;
+    async confirmSystemSaveIfDisplayed(timeout = 20000): Promise<boolean> {
+        const outcome = await driver
+            .waitUntil(
+                async () => {
+                    if (await this.systemSaveButton.isDisplayed()) {
+                        return 'save';
+                    }
+                    if (await this.pdfSavedMessage.isDisplayed()) {
+                        return 'saved';
+                    }
+                    return false;
+                },
+                {
+                    timeout,
+                    interval: 300,
+                    timeoutMsg: 'Neither system save dialog nor "PDF saved" message appeared',
+                },
+            )
+            .catch(() => null);
+
+        if (outcome === 'save') {
+            logStep('Confirming Save in Android Downloads picker');
+            await this.systemSaveButton.click();
+            return true;
         }
-        logStep('Confirming Save in Android Downloads picker');
-        await this.systemSaveButton.click();
-        return true;
+        return false;
     }
 
-    async waitForPdfOpened(timeout = 20000) {
-        logStep('Waiting for catch record PDF to open in a viewer or chooser');
-        await driver.waitUntil(
-            async () => {
-                const currentPackage = await driver.getCurrentPackage();
-                if (currentPackage !== this.appId) {
-                    return true;
-                }
-                return this.pdfViewerOrChooser.isDisplayed();
-            },
-            {
+    async waitForPdfSaved(timeout = 20000) {
+        logStep('Waiting for "PDF saved" confirmation in app');
+        const visible = await this.pdfSavedMessage
+            .waitForDisplayed({ timeout: Math.min(timeout, 5000) })
+            .then(() => true)
+            .catch(() => false);
+        if (!visible) {
+            await this.scrollUntilDisplayed(this.pdfSavedMessage, { maxSwipes: 2 });
+            await this.pdfSavedMessage.waitForDisplayed({
                 timeout,
-                timeoutMsg: 'Catch record PDF did not open in a PDF viewer or download chooser',
-            },
-        );
+                timeoutMsg: '"PDF saved" confirmation message was not displayed',
+            });
+        }
     }
 
     async getRecordReference(): Promise<string> {

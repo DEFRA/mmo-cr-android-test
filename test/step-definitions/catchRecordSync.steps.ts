@@ -49,6 +49,19 @@ Given('I have a catch record awaiting sync', async () => {
     await createCatchRecordWithStatus('Complete/Pending', true);
 });
 
+Given(
+    'I have {int} catch records awaiting sync',
+    { timeout: 5 * 60 * 1000 },
+    async (count: number) => {
+        if (count < 1) {
+            throw new Error(`Expected at least 1 catch record awaiting sync, got ${count}`);
+        }
+        for (let i = 0; i < count; i += 1) {
+            await createCatchRecordWithStatus('Complete/Pending', true);
+        }
+    },
+);
+
 Given('I have a catch record with status {string}', async (status: string) => {
     switch (status) {
         case 'Draft':

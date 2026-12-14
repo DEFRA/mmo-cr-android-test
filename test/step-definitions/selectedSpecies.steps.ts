@@ -1,6 +1,8 @@
 import { Then, When } from '@wdio/cucumber-framework';
+import { updateCurrentCatchEntry } from '../helpers/pdfContentValidator';
 import selectedSpeciesPage from '../page-objects/species/selectedSpeciesPage';
 import speciesPage from '../page-objects/species/speciesPage';
+import type { CatchRecordWorld } from '../support/world';
 
 When('I search {string} and add species {string}', async (searchText: string, species: string) => {
     await speciesPage.heading.waitForDisplayed();
@@ -8,8 +10,9 @@ When('I search {string} and add species {string}', async (searchText: string, sp
     await selectedSpeciesPage.waitForLoaded();
 });
 
-When('I select the species {string}', async (species: string) => {
+When('I select the species {string}', async function (this: CatchRecordWorld, species: string) {
     await selectedSpeciesPage.selectSpeciesCheckbox(species);
+    updateCurrentCatchEntry(this.expectedPdfData, { speciesName: species });
 });
 
 When('I add a below minimum size weight', async () => {
@@ -36,13 +39,21 @@ const weightFieldGetters = {
     'legally discarded': () => selectedSpeciesPage.discardedWeightField,
 } as const;
 
-When('I enter {string} in the {string} weight field', async (weight: string, field: string) => {
-    const setWeight = weightSetters[field];
-    if (!setWeight) {
-        throw new Error(`Unsupported species weight field: ${field}`);
-    }
-    await setWeight(weight);
-});
+When(
+    'I enter {string} in the {string} weight field',
+    async function (this: CatchRecordWorld, weight: string, field: string) {
+        const setWeight = weightSetters[field];
+        if (!setWeight) {
+            throw new Error(`Unsupported species weight field: ${field}`);
+        }
+        await setWeight(weight);
+        if (field === 'above minimum size retained') {
+            updateCurrentCatchEntry(this.expectedPdfData, { weightAboveMin: weight });
+        } else if (field === 'below minimum size retained') {
+            updateCurrentCatchEntry(this.expectedPdfData, { weightBelowMin: weight });
+        }
+    },
+);
 
 When('I choose to add another species', async () => {
     await selectedSpeciesPage.clickAddSpecies();

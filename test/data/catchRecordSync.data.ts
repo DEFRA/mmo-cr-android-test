@@ -1,4 +1,27 @@
-export const completedCatchRecordData = {
+export interface CatchRecordData {
+    vessel: string;
+    tripToday: boolean;
+    ports: {
+        departure: string;
+        return: string;
+    };
+    gear: {
+        name: string;
+        meshSize: number;
+        shots: number;
+    };
+    species: {
+        name: string;
+        fallbackNames?: string[];
+        retainedWeight: number;
+        belowMinimumWeight: number;
+        discardedWeight: number;
+    };
+    delayedLanding: boolean;
+    catchArea?: string;
+}
+
+export const completedCatchRecordData: CatchRecordData = {
     vessel: 'ACHILLES',
     tripToday: true,
     ports: {
@@ -17,10 +40,14 @@ export const completedCatchRecordData = {
         discardedWeight: 1,
     },
     delayedLanding: false,
-    catchArea: undefined as string | undefined,
+    catchArea: undefined,
 };
 
-export type CatchRecordData = typeof completedCatchRecordData;
-
-// Same journey as the online record; records are told apart by their status.
-export const offlineCatchRecordData: CatchRecordData = { ...completedCatchRecordData };
+// Offline runs before initial reference-data sync fall back to the app's bundled species list.
+export const offlineCatchRecordData: CatchRecordData = {
+    ...completedCatchRecordData,
+    species: {
+        ...completedCatchRecordData.species,
+        fallbackNames: ['Atlantic cod (COD)', 'Brown crab (TBC)', 'Plaice (TBC)'],
+    },
+};

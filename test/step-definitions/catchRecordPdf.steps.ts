@@ -1,4 +1,5 @@
 import { Then, When } from '@wdio/cucumber-framework';
+import PdfContentValidator from '../helpers/pdfContentValidator';
 import PdfDownloadHelper from '../helpers/pdfDownloadHelper';
 import homePage from '../page-objects/app/homePage';
 import submissionSuccessPage from '../page-objects/submission/submissionSuccessPage';
@@ -52,7 +53,28 @@ Then('the catch record PDF is downloaded and saved', async function (this: Catch
     if (this.expectedPdfReference) {
         expect(downloadedPdf.name).toContain(this.expectedPdfReference);
     }
+    await PdfContentValidator.validateBasicStructure(
+        downloadedPdf.content,
+        this.expectedPdfReference,
+    );
+    this.downloadedPdf = downloadedPdf;
 });
+
+Then(
+    'the downloaded PDF contains the expected catch record details',
+    async function (this: CatchRecordWorld) {
+        if (!this.downloadedPdf) {
+            throw new Error('No downloaded PDF was stored for validation');
+        }
+        if (!this.expectedPdfData) {
+            throw new Error('No expected catch record details were recorded for PDF validation');
+        }
+        await PdfContentValidator.validateCatchRecordPdf(this.downloadedPdf.content, {
+            ...this.expectedPdfData,
+            reference: this.expectedPdfReference,
+        });
+    },
+);
 
 Then(
     'the Download PDF option is unavailable or an offline connectivity message is displayed',

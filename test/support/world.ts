@@ -1,4 +1,6 @@
 import { World, setWorldConstructor } from '@wdio/cucumber-framework';
+import type { ExpectedCatchRecordPdfData } from '../helpers/pdfContentValidator';
+import type { DownloadedPdf } from '../helpers/pdfDownloadHelper';
 
 export class CatchRecordWorld extends World {
     email?: string;
@@ -14,6 +16,8 @@ export class CatchRecordWorld extends World {
     dateRejectedByPicker?: boolean;
     pdfFilesBeforeDownload?: Set<string>;
     expectedPdfReference?: string;
+    downloadedPdf?: DownloadedPdf;
+    expectedPdfData?: ExpectedCatchRecordPdfData;
 }
 
 setWorldConstructor(CatchRecordWorld);

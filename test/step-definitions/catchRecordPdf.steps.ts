@@ -34,7 +34,7 @@ Then(
     async (negated: string | undefined, screen: PdfScreen | undefined) => {
         const page = pdfPage(screen);
         if (negated) {
-            await expect(page.downloadPdfButton).not.toBeDisplayed();
+            await expect(page.downloadPdfButton).not.toBeExisting();
             return;
         }
         await page.scrollUntilDisplayed(page.downloadPdfButton);

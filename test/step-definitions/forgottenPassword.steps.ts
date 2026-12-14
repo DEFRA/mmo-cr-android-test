@@ -182,7 +182,7 @@ Then('the password-reset email contains a reset code', function (this: CatchReco
 });
 
 Then('the reset password email field is empty', async () => {
-    expect(await resetPasswordPage.emailField.getText()).toBe('');
+    await expect(resetPasswordPage.emailField).toHaveText('');
 });
 
 Then('the create new password controls are displayed', async () => {
@@ -203,7 +203,7 @@ Then(
                 ? createNewPasswordPage.newPasswordField
                 : createNewPasswordPage.confirmNewPasswordField;
         const expectedPasswordAttr = state === 'masked' ? 'true' : 'false';
-        expect(await field.getAttribute('password')).toBe(expectedPasswordAttr);
+        await expect(field).toHaveAttribute('password', expectedPasswordAttr);
     },
 );
 

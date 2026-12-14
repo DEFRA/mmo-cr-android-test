@@ -85,18 +85,7 @@ export class CatchAreaPage extends BasePage {
             const x = mapX + Math.floor(width * fx);
             const y = mapY + Math.floor(height * fy);
 
-            await browser.performActions([
-                {
-                    type: 'pointer',
-                    id: 'catch-area-map-tap',
-                    parameters: { pointerType: 'touch' },
-                    actions: [
-                        { type: 'pointerMove', duration: 0, x, y },
-                        { type: 'pointerDown', button: 0 },
-                        { type: 'pointerUp', button: 0 },
-                    ],
-                },
-            ]);
+            await this.tapAt(x, y, 'catch-area-map-tap');
 
             let selectedCode: string | null = null;
             const selected = await browser
@@ -121,9 +110,14 @@ export class CatchAreaPage extends BasePage {
         throw new Error('Could not select a catch area on the map.');
     }
 
-    private async mapMarginX(): Promise<number> {
-        const { x: mapX } = await this.map.getLocation();
-        return Math.max(1, Math.floor(mapX / 2));
+    private async mapMarginX(windowSize?: { width: number; height: number }): Promise<number> {
+        try {
+            const { x: mapX } = await this.map.getLocation();
+            return Math.max(1, Math.floor(mapX / 2));
+        } catch {
+            const { width } = windowSize ?? (await driver.getWindowSize());
+            return Math.max(1, Math.floor(width * 0.05));
+        }
     }
 
     private async scrollPastMapTo(target: ChainablePromiseElement) {
@@ -144,8 +138,8 @@ export class CatchAreaPage extends BasePage {
     }
 
     override async saveAndContinue() {
-        const marginX = await this.mapMarginX();
         const windowSize = await driver.getWindowSize();
+        const marginX = await this.mapMarginX(windowSize);
         await this.scrollUntilDisplayed(this.saveAndContinueButton, {
             swipeX: marginX,
             windowSize,

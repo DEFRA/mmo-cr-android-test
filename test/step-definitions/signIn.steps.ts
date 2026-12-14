@@ -82,22 +82,28 @@ Then('the create account instructions are displayed', async () => {
 });
 
 Then('the email field shows the entered email', async function (this: CatchRecordWorld) {
-    expect(await signInPage.emailField.getText()).toBe(this.email);
+    if (this.email === undefined) {
+        throw new Error('No email has been entered in this scenario');
+    }
+    await expect(signInPage.emailField).toHaveText(this.email);
 });
 
 Then(
     'the password field contains the entered password length',
     async function (this: CatchRecordWorld) {
-        expect((await signInPage.passwordField.getText()).length).toBe(this.password?.length);
+        if (this.password === undefined) {
+            throw new Error('No password has been entered in this scenario');
+        }
+        expect((await signInPage.passwordField.getText()).length).toBe(this.password.length);
     },
 );
 
 Then('the password field is empty', async () => {
-    expect(await signInPage.passwordField.getText()).toBe('');
+    await expect(signInPage.passwordField).toHaveText('');
 });
 
 Then('the password field is masked', async () => {
-    expect(await signInPage.passwordField.getAttribute('password')).toBe('true');
+    await expect(signInPage.passwordField).toHaveAttribute('password', 'true');
 });
 
 Then('the create account instructions are hidden', async () => {

@@ -22,6 +22,10 @@ export class GearMeasurementPage extends BasePage {
         return $$('//android.widget.EditText');
     }
 
+    get firstField() {
+        return $('//android.widget.EditText');
+    }
+
     async enterMeshSize(size: string | number) {
         logStep(`Entering mesh size ${size}`);
         await this.scrollUntilDisplayed(this.meshSizeField);
@@ -47,7 +51,7 @@ export class GearMeasurementPage extends BasePage {
 
     async enterMeasurementsAndContinue(meshSize: string | number, shots?: string | number) {
         logStep(`Entering gear measurements and continuing: mesh=${meshSize}, shots=${shots}`);
-        await $('//android.widget.EditText').waitForDisplayed();
+        await this.firstField.waitForDisplayed();
         if (await this.meshSizeField.isExisting()) {
             await this.enterMeshSize(meshSize);
         }

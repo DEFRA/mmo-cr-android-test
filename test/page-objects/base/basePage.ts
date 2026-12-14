@@ -142,6 +142,45 @@ export class BasePage {
         }
     }
 
+    protected async tapAt(x: number, y: number, id = 'touch-tap') {
+        await browser.performActions([
+            {
+                type: 'pointer',
+                id,
+                parameters: { pointerType: 'touch' },
+                actions: [
+                    { type: 'pointerMove', duration: 0, x, y },
+                    { type: 'pointerDown', button: 0 },
+                    { type: 'pointerUp', button: 0 },
+                ],
+            },
+        ]);
+    }
+
+    protected async swipe(
+        startX: number,
+        startY: number,
+        endX: number,
+        endY: number,
+        duration = 400,
+        id = 'touch-swipe',
+    ) {
+        await browser.performActions([
+            {
+                type: 'pointer',
+                id,
+                parameters: { pointerType: 'touch' },
+                actions: [
+                    { type: 'pointerMove', duration: 0, x: startX, y: startY },
+                    { type: 'pointerDown', button: 0 },
+                    { type: 'pointerMove', duration, x: endX, y: endY },
+                    { type: 'pointerUp', button: 0 },
+                ],
+            },
+        ]);
+        await browser.pause(300);
+    }
+
     protected async swipeScreen(
         direction: 'up' | 'down' = 'down',
         swipeX?: number,
@@ -154,20 +193,7 @@ export class BasePage {
             direction === 'down'
                 ? [Math.floor(height * 0.7), Math.floor(height * 0.4)]
                 : [Math.floor(height * 0.4), Math.floor(height * 0.7)];
-        await browser.performActions([
-            {
-                type: 'pointer',
-                id: 'page-scroll',
-                parameters: { pointerType: 'touch' },
-                actions: [
-                    { type: 'pointerMove', duration: 0, x, y: startY },
-                    { type: 'pointerDown', button: 0 },
-                    { type: 'pointerMove', duration: 400, x, y: endY },
-                    { type: 'pointerUp', button: 0 },
-                ],
-            },
-        ]);
-        await browser.pause(300);
+        await this.swipe(x, startY, x, endY, 400, 'page-scroll');
     }
 
     async scrollUntilDisplayed(
@@ -198,7 +224,13 @@ export class BasePage {
     }
 
     async scrollToTop() {
-        await $('android=new UiScrollable(new UiSelector().scrollable(true)).scrollToBeginning(5)');
+        try {
+            await $(
+                'android=new UiScrollable(new UiSelector().scrollable(true)).scrollToBeginning(5)',
+            );
+        } catch {
+            // Content that already fits within the viewport has no scrollable container.
+        }
     }
 
     async goBack(times = 1) {
@@ -211,6 +243,11 @@ export class BasePage {
     async moveToBackground(seconds: number) {
         logStep(`Moving app to the background for ${seconds} seconds`);
         await driver.execute('mobile: backgroundApp', { seconds });
+    }
+
+    async sendToBackground() {
+        logStep('Sending app to the background');
+        await driver.pressKeyCode(3);
     }
 
     async openApp(maxAttempts = 3) {
@@ -250,15 +287,12 @@ export class BasePage {
         return this.clickableWithText('Download PDF');
     }
 
-    get referenceText() {
-        return $('//android.widget.TextView[contains(@text, "Your catch record reference")]');
+    get pdfSavedMessage() {
+        return $('//android.widget.TextView[@text="PDF saved"]');
     }
 
-    // Exclude the "Download PDF" button itself so waitForPdfOpened does not match before the viewer opens.
-    get pdfViewerOrChooser() {
-        return $(
-            '//android.widget.TextView[not(@text="Download PDF") and (contains(@text, "PDF") or contains(@text, "Open with") or contains(@text, "Download"))]',
-        );
+    get referenceText() {
+        return $('//android.widget.TextView[contains(@text, "Your catch record reference")]');
     }
 
     get systemSaveButton() {
@@ -272,34 +306,48 @@ export class BasePage {
         await this.tap(this.downloadPdfButton, true);
     }
 
-    async confirmSystemSaveIfDisplayed(timeout = 5000): Promise<boolean> {
-        const appeared = await this.systemSaveButton
-            .waitForDisplayed({ timeout })
-            .then(() => true)
-            .catch(() => false);
-        if (!appeared) {
-            return false;
+    async confirmSystemSaveIfDisplayed(timeout = 20000): Promise<boolean> {
+        const outcome = await driver
+            .waitUntil(
+                async () => {
+                    if (await this.systemSaveButton.isDisplayed()) {
+                        return 'save';
+                    }
+                    if (await this.pdfSavedMessage.isDisplayed()) {
+                        return 'saved';
+                    }
+                    return false;
+                },
+                {
+                    timeout,
+                    interval: 300,
+                    timeoutMsg: 'Neither system save dialog nor "PDF saved" message appeared',
+                },
+            )
+            .catch(() => null);
+
+        if (outcome === 'save') {
+            logStep('Confirming Save in Android Downloads picker');
+            await this.systemSaveButton.click();
+            return true;
         }
-        logStep('Confirming Save in Android Downloads picker');
-        await this.systemSaveButton.click();
-        return true;
+        return false;
     }
 
-    async waitForPdfOpened(timeout = 20000) {
-        logStep('Waiting for catch record PDF to open in a viewer or chooser');
-        await driver.waitUntil(
-            async () => {
-                const currentPackage = await driver.getCurrentPackage();
-                if (currentPackage !== this.appId) {
-                    return true;
-                }
-                return this.pdfViewerOrChooser.isDisplayed();
-            },
-            {
-                timeout,
-                timeoutMsg: 'Catch record PDF did not open in a PDF viewer or download chooser',
-            },
-        );
+    async waitForPdfSaved(timeout = 20000) {
+        logStep('Waiting for "PDF saved" confirmation in app');
+        const deadline = Date.now() + timeout;
+        const visible = await this.pdfSavedMessage
+            .waitForDisplayed({ timeout: Math.min(timeout, 5000) })
+            .then(() => true)
+            .catch(() => false);
+        if (!visible) {
+            await this.scrollUntilDisplayed(this.pdfSavedMessage, { maxSwipes: 2 });
+            await this.pdfSavedMessage.waitForDisplayed({
+                timeout: Math.max(1000, deadline - Date.now()),
+                timeoutMsg: '"PDF saved" confirmation message was not displayed',
+            });
+        }
     }
 
     async getRecordReference(): Promise<string> {

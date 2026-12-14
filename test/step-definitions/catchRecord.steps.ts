@@ -13,7 +13,12 @@ import tripEndDatePage from '../page-objects/trip/tripEndDatePage';
 import tripStartDatePage from '../page-objects/trip/tripStartDatePage';
 import tripTodayPage from '../page-objects/trip/tripTodayPage';
 import { logInfo } from '../common/logger';
-import { formatDate } from '../common/dateHelper';
+import { formatDate, formatDisplayDate } from '../common/dateHelper';
+import {
+    createExpectedPdfData,
+    formatPdfDate,
+    updateCurrentCatchEntry,
+} from '../helpers/pdfContentValidator';
 import type { CatchRecordWorld } from '../support/world';
 
 function dateFromPhrase(phrase: string) {
@@ -28,25 +33,41 @@ function dateFromPhrase(phrase: string) {
 
 Given(
     /^I have reached the catch record summary screen( with species not landed straight away)?$/,
-    async (delayedLanding: string | undefined) => {
+    async function (this: CatchRecordWorld, delayedLanding: string | undefined) {
         await androidFlowNavigator.reachCatchRecordSummary({
             ...completedCatchRecordData,
             catchArea: '38E95',
             delayedLanding: Boolean(delayedLanding),
         });
+        this.expectedPdfData = createExpectedPdfData(completedCatchRecordData, {
+            catchArea: '38E95',
+            includeSpecies: true,
+        });
     },
 );
 
-When('I start a catch record', async () => {
+When('I start a catch record', async function (this: CatchRecordWorld) {
+    this.expectedPdfData = undefined;
+    this.expectedPdfReference = undefined;
+    this.downloadedPdf = undefined;
     await androidFlowNavigator.startCatchRecord();
 });
 
-Given('I have reached the catch area screen', async () => {
+Given('I have reached the catch area screen', async function (this: CatchRecordWorld) {
     await androidFlowNavigator.reachCatchArea(completedCatchRecordData);
+    this.expectedPdfData = createExpectedPdfData(completedCatchRecordData);
 });
 
-When('I select vessel {string}', async (vessel: string) => {
+When('I select vessel {string}', async function (this: CatchRecordWorld, vessel: string) {
     await androidFlowNavigator.selectVessel(vessel);
+    this.expectedPdfData = {
+        vessel,
+        departurePort: this.expectedPdfData?.departurePort ?? '',
+        returnPort: this.expectedPdfData?.returnPort ?? '',
+        departureDate: this.expectedPdfData?.departureDate ?? '',
+        returnDate: this.expectedPdfData?.returnDate ?? '',
+        catchEntries: this.expectedPdfData?.catchEntries ?? [],
+    };
 });
 
 When(
@@ -93,30 +114,55 @@ Then(
     },
 );
 
-When('I select a trip for today', async () => {
+When('I select a trip for today', async function (this: CatchRecordWorld) {
     await androidFlowNavigator.selectTripDates(true);
+    if (this.expectedPdfData) {
+        const today = formatPdfDate();
+        this.expectedPdfData.departureDate = today;
+        this.expectedPdfData.returnDate = today;
+    }
 });
 
 When(
     'I select departure port {string} and return port {string}',
-    async (departurePort: string, returnPort: string) => {
+    async function (this: CatchRecordWorld, departurePort: string, returnPort: string) {
         await androidFlowNavigator.selectPorts(departurePort, returnPort);
+        if (this.expectedPdfData) {
+            this.expectedPdfData.departurePort = departurePort;
+            this.expectedPdfData.returnPort = returnPort;
+        }
     },
 );
 
 When(
     'I select gear {string} with mesh size {int} and {int} shots',
-    async (gear: string, meshSize: number, shots: number) => {
+    async function (this: CatchRecordWorld, gear: string, meshSize: number, shots: number) {
         await androidFlowNavigator.selectGear(gear, meshSize, shots);
+        updateCurrentCatchEntry(this.expectedPdfData, {
+            gearName: gear,
+            meshSize,
+            shots,
+        });
     },
 );
 
-When('I manually select catch area {string}', async (area: string) => {
-    await androidFlowNavigator.selectAreas(area);
-});
+When(
+    'I manually select catch area {string}',
+    async function (this: CatchRecordWorld, area: string) {
+        await androidFlowNavigator.selectAreas(area);
+        updateCurrentCatchEntry(this.expectedPdfData, { area });
+    },
+);
 
-When('I select a catch area from the map', async () => {
-    await androidFlowNavigator.selectAreas();
+When('I select a catch area from the map', async function (this: CatchRecordWorld) {
+    await catchAreaPage.heading.waitForDisplayed();
+    await catchAreaPage.selectLocation();
+    const areaCode = await catchAreaPage.getSelectedAreaCode();
+    this.selectedMapAreaCode = areaCode;
+    if (areaCode) {
+        updateCurrentCatchEntry(this.expectedPdfData, { area: areaCode });
+    }
+    await catchAreaPage.saveAndContinue();
 });
 
 Then('the catch area map is displayed', async () => {
@@ -133,26 +179,34 @@ Then('the catch sub area screen is displayed', async () => {
     await expect(catchSubAreaPage.heading).toBeDisplayed();
 });
 
-When('I select species with the following weights:', async (table: DataTable) => {
-    const rows = table.hashes();
-    if (rows.length !== 1) {
-        throw new Error(`Expected one species weights row, received ${rows.length}`);
-    }
+When(
+    'I select species with the following weights:',
+    async function (this: CatchRecordWorld, table: DataTable) {
+        const rows = table.hashes();
+        if (rows.length !== 1) {
+            throw new Error(`Expected one species weights row, received ${rows.length}`);
+        }
 
-    const row = rows[0];
-    if (!row) {
-        throw new Error('Species weights table must include one data row');
-    }
+        const row = rows[0];
+        if (!row) {
+            throw new Error('Species weights table must include one data row');
+        }
 
-    const { species, retained, 'below minimum': belowMin, discarded } = row;
-    if (!species || !retained || !belowMin || !discarded) {
-        throw new Error(
-            'Species weights table must include species, retained, below minimum, and discarded',
-        );
-    }
+        const { species, retained, 'below minimum': belowMin, discarded } = row;
+        if (!species || !retained || !belowMin || !discarded) {
+            throw new Error(
+                'Species weights table must include species, retained, below minimum, and discarded',
+            );
+        }
 
-    await androidFlowNavigator.selectSpecies(species, retained, belowMin, discarded);
-});
+        await androidFlowNavigator.selectSpecies(species, retained, belowMin, discarded);
+        updateCurrentCatchEntry(this.expectedPdfData, {
+            speciesName: species,
+            weightAboveMin: retained,
+            weightBelowMin: belowMin,
+        });
+    },
+);
 
 When(/^I select (a|no) delayed landing$/, async (choice: string) => {
     await androidFlowNavigator.selectDelayedLanding(choice === 'a');
@@ -189,8 +243,7 @@ Then('the summary shows {string} containing {string}', async (field: string, exp
 });
 
 Then("the summary shows today's date for {string}", async (field: string) => {
-    const { day, month, year } = formatDate(new Date());
-    expect(await catchRecordSummaryPage.getFieldValue(field)).toEqual(`${day}/${month}/${year}`);
+    expect(await catchRecordSummaryPage.getFieldValue(field)).toEqual(formatDisplayDate());
 });
 
 Then('the summary section {string} is displayed', async (title: string) => {

@@ -25,7 +25,7 @@ async function runGmailCli(args: string[]): Promise<string> {
         const { stdout } = await execFileAsync('gmail', args, { timeout: 15000 });
         return stdout;
     } catch (err) {
-        const isNotFound = err instanceof Error && (err as NodeJS.ErrnoException).code === 'ENOENT';
+        const isNotFound = err instanceof Error && 'code' in err && err.code === 'ENOENT';
         const fallbackBin = join(homedir(), '.gemini', 'antigravity', 'bin', 'gmail');
         if (isNotFound && existsSync(fallbackBin)) {
             const { stdout } = await execFileAsync(fallbackBin, args, { timeout: 15000 });
@@ -85,6 +85,9 @@ function runImapSession(user: string, appPassword: string, sinceMs?: number): Pr
         });
         socket.on('error', (err) => {
             finish(err);
+        });
+        socket.on('close', () => {
+            finish(new Error('IMAP connection closed unexpectedly'));
         });
 
         const send = (cmd: string) => {

@@ -1,6 +1,8 @@
 import { Then, When } from '@wdio/cucumber-framework';
+import PdfContentValidator from '../helpers/pdfContentValidator';
 import PdfDownloadHelper from '../helpers/pdfDownloadHelper';
 import homePage from '../page-objects/app/homePage';
+import { basePage } from '../page-objects/base/basePage';
 import submissionSuccessPage from '../page-objects/submission/submissionSuccessPage';
 import submittedCatchRecordPage from '../page-objects/submission/submittedCatchRecordPage';
 import type { CatchRecordWorld } from '../support/world';
@@ -33,7 +35,7 @@ Then(
     async (negated: string | undefined, screen: PdfScreen | undefined) => {
         const page = pdfPage(screen);
         if (negated) {
-            await expect(page.downloadPdfButton).not.toBeDisplayed();
+            await expect(page.downloadPdfButton).not.toBeExisting();
             return;
         }
         await page.scrollUntilDisplayed(page.downloadPdfButton);
@@ -41,19 +43,37 @@ Then(
     },
 );
 
+Then('the catch record PDF is downloaded and saved', async function (this: CatchRecordWorld) {
+    await basePage.confirmSystemSaveIfDisplayed();
+    await basePage.waitForPdfSaved();
+    const downloadedPdf = await PdfDownloadHelper.waitForDownloadedPdf(
+        this.pdfFilesBeforeDownload ?? new Set(),
+        this.expectedPdfReference,
+        30000,
+    );
+    if (this.expectedPdfReference) {
+        expect(downloadedPdf.name).toContain(this.expectedPdfReference);
+    }
+    await PdfContentValidator.validateBasicStructure(
+        downloadedPdf.content,
+        this.expectedPdfReference,
+    );
+    this.downloadedPdf = downloadedPdf;
+});
+
 Then(
-    'the catch record PDF is downloaded and opened in a PDF viewer',
+    'the downloaded PDF contains the expected catch record details',
     async function (this: CatchRecordWorld) {
-        await submissionSuccessPage.waitForPdfOpened();
-        await submissionSuccessPage.confirmSystemSaveIfDisplayed();
-        const downloadedPdf = await PdfDownloadHelper.waitForDownloadedPdf(
-            this.pdfFilesBeforeDownload ?? new Set(),
-            this.expectedPdfReference,
-            30000,
-        );
-        if (this.expectedPdfReference) {
-            expect(downloadedPdf.name).toContain(this.expectedPdfReference);
+        if (!this.downloadedPdf) {
+            throw new Error('No downloaded PDF was stored for validation');
         }
+        if (!this.expectedPdfData) {
+            throw new Error('No expected catch record details were recorded for PDF validation');
+        }
+        await PdfContentValidator.validateCatchRecordPdf(this.downloadedPdf.content, {
+            ...this.expectedPdfData,
+            reference: this.expectedPdfReference,
+        });
     },
 );
 
@@ -71,9 +91,14 @@ Then(
         }
 
         await submittedCatchRecordPage.clickDownloadPdf();
-        const hasOfflineNotice =
-            (await submittedCatchRecordPage.offlineDownloadNotice.isDisplayed()) ||
-            (await submittedCatchRecordPage.offlineBannerLabel.isDisplayed());
-        expect(hasOfflineNotice).toBe(true);
+        await browser.waitUntil(
+            async () =>
+                (await submittedCatchRecordPage.offlineDownloadNotice.isDisplayed()) ||
+                (await submittedCatchRecordPage.offlineBannerLabel.isDisplayed()),
+            {
+                timeoutMsg:
+                    'Expected an offline notice or offline banner after selecting Download PDF offline',
+            },
+        );
     },
 );

@@ -126,7 +126,7 @@ export class PdfDownloadHelper {
             },
             {
                 timeout,
-                interval: 1000,
+                interval: 1500,
                 timeoutMsg: `No valid new PDF file${expectedReference ? ` for ${expectedReference}` : ''} found in ${ANDROID_DOWNLOADS_DIR}`,
             },
         );

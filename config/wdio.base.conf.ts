@@ -45,8 +45,8 @@ async function screenshotOnFailedStep(
 }
 
 export function cleanReports(): void {
-    for (const dir of ['allure-results', 'allure-report']) {
-        rmSync(dir, { recursive: true, force: true });
+    for (const path of ['allure-results', 'allure-report', 'FAILED']) {
+        rmSync(path, { recursive: true, force: true });
     }
 }
 

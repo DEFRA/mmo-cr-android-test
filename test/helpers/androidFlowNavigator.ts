@@ -106,15 +106,19 @@ export class AndroidFlowNavigator {
         retainedWeight: string | number,
         belowMinWeight: string | number,
         discardedWeight: string | number,
-    ) {
+        fallbackNames: string[] = [],
+    ): Promise<string> {
         logStep(
             `Selecting species: ${speciesName} (weights: ${retainedWeight} / ${belowMinWeight} / ${discardedWeight})`,
         );
         await speciesPage.heading.waitForDisplayed();
-        await speciesPage.searchSelectAndContinue(speciesName, speciesName);
+        const selectedSpecies = await speciesPage.searchSelectAndContinueWithFallback(
+            speciesName,
+            fallbackNames,
+        );
 
         await selectedSpeciesPage.waitForLoaded();
-        await selectedSpeciesPage.selectSpeciesCheckbox(speciesName);
+        await selectedSpeciesPage.selectSpeciesCheckbox(selectedSpecies);
         await selectedSpeciesPage.enterRetainedWeight(retainedWeight);
 
         await selectedSpeciesPage.clickAddBelowMinWeight();
@@ -124,6 +128,7 @@ export class AndroidFlowNavigator {
         await selectedSpeciesPage.enterDiscardedWeight(discardedWeight);
 
         await selectedSpeciesPage.saveAndContinue();
+        return selectedSpecies;
     }
 
     async selectDelayedLanding(isDelayed: boolean, speciesName?: string) {
@@ -141,7 +146,6 @@ export class AndroidFlowNavigator {
         await this.startCatchRecord();
         await this.selectVessel(vessel);
         await this.selectTripDates(tripToday);
-        await departurePortPage.heading.waitForDisplayed();
     }
 
     async reachGear(data: CatchRecordData) {
@@ -162,21 +166,31 @@ export class AndroidFlowNavigator {
         await speciesPage.heading.waitForDisplayed();
     }
 
-    async reachDelayedLanding(data: CatchRecordData) {
-        await this.reachSpecies(data);
-        await this.selectSpecies(
+    private async selectConfiguredSpecies(data: CatchRecordData): Promise<string> {
+        return this.selectSpecies(
             data.species.name,
             data.species.retainedWeight,
             data.species.belowMinimumWeight,
             data.species.discardedWeight,
+            data.species.fallbackNames,
         );
+    }
+
+    private async reachDelayedLandingWithSpecies(data: CatchRecordData): Promise<string> {
+        await this.reachSpecies(data);
+        const selectedSpecies = await this.selectConfiguredSpecies(data);
         await delayedLandingPage.heading.waitForDisplayed();
+        return selectedSpecies;
+    }
+
+    async reachDelayedLanding(data: CatchRecordData): Promise<void> {
+        await this.reachDelayedLandingWithSpecies(data);
     }
 
     async reachCatchRecordSummary(data: CatchRecordData) {
         logStep('Completing journey to catch record summary screen');
-        await this.reachDelayedLanding(data);
-        await this.selectDelayedLanding(data.delayedLanding, data.species.name);
+        const selectedSpecies = await this.reachDelayedLandingWithSpecies(data);
+        await this.selectDelayedLanding(data.delayedLanding, selectedSpecies);
         await catchRecordSummaryPage.heading.waitForDisplayed();
     }
 

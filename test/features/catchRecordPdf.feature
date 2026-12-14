@@ -7,19 +7,15 @@ Feature: Download catch record PDF
     Background:
         Given I am signed in
 
-    Scenario: Download PDF option is displayed on the submission confirmation screen
+    Scenario: Download PDF from the submission confirmation screen
         Given I have reached the catch record summary screen
         When I accept and submit the catch record
         Then I should be on the submission success page
         And a record reference is shown
         And the Download PDF option is displayed on the submission confirmation screen
-
-    Scenario: Download PDF from the submission confirmation screen
-        Given I have reached the catch record summary screen
-        When I accept and submit the catch record
-        Then I should be on the submission success page
         When I select Download PDF on the submission confirmation screen
-        Then the catch record PDF is downloaded and opened in a PDF viewer
+        Then the catch record PDF is downloaded and saved
+        And the downloaded PDF contains the expected catch record details
 
     # Submitted catch record detail screen from trip history is not yet available/verified in the app.
     @skip
@@ -37,7 +33,7 @@ Feature: Download catch record PDF
         When I open my records list
         And I open a submitted catch record
         And I select Download PDF on the submitted catch record screen
-        Then the catch record PDF is downloaded and opened in a PDF viewer
+        Then the catch record PDF is downloaded and saved
 
     Scenario: Download PDF for a submitted trip with omitted optional weights
         Given I have reached the catch area screen
@@ -52,7 +48,8 @@ Feature: Download catch record PDF
         Then I should be on the submission success page
         And the Download PDF option is displayed on the submission confirmation screen
         When I select Download PDF on the submission confirmation screen
-        Then the catch record PDF is downloaded and opened in a PDF viewer
+        Then the catch record PDF is downloaded and saved
+        And the downloaded PDF contains the expected catch record details
 
     @offline
     Scenario: Download PDF option is not displayed for an offline Complete/Pending submission
@@ -73,6 +70,8 @@ Feature: Download catch record PDF
         And I open a submitted catch record
         Then the Download PDF option is unavailable or an offline connectivity message is displayed
 
+    # PDF title, sections, table headers, and submitted fields are validated in the automated scenarios above;
+    # visual design styling and parity with the web-generated PDF require manual comparison.
     @manual @skip
     Scenario: Generated PDF matches the Under 10m Record of your catch design and Confluence mapping
         Given a fishing trip catch record has been submitted successfully
@@ -80,17 +79,18 @@ Feature: Download catch record PDF
         Then the PDF follows the agreed "Under 10m: Record of your catch" design and structure
         And all trip, vessel, catch, and submission fields match the Confluence field mapping table
         And the PDF output is consistent with the web version
-        # AC3: Verifying exact values and multiple catch rows inside the generated PDF requires PDF inspection.
 
+    # Multi-row catch validation is supported in PdfContentValidator, but multi-species/multi-gear Android UI
+    # entry locators (SelectedSpeciesPage with multiple expanded species) are not yet verified against app XML.
     @manual @skip
     Scenario: Generated PDF accurately displays trip data and multiple catch entries
         Given a fishing trip with multiple catch entries has been submitted
         When the catch record PDF is downloaded and opened
         Then the PDF reflects the information recorded against the selected fishing trip
         And all catch entries are displayed accurately and consistently
-        # AC5: Records can only be edited through the web service ("To edit trips ... use the web
-        # service"), so the amendment cannot be made from the Android app. Verify manually.
 
+    # AC5: Records can only be edited through the web service ("To edit trips ... use the web
+    # service"), so the amendment cannot be made from the Android app. Verify manually.
     @manual @skip
     Scenario: Amended catch record PDF identifies the record as amended
         Given a submitted catch record has been edited and re-submitted on the web service
@@ -98,16 +98,17 @@ Feature: Download catch record PDF
         And I download the catch record PDF
         Then the PDF clearly identifies the record as amended
         And amendment information is displayed in accordance with the Confluence mapping table
-        # AC6: Backend handling of missing or unavailable fields in PDF generation requires backend/PDF verification.
 
+    # AC6: Omitted optional catch weights are covered by "Download PDF for a submitted trip with omitted optional weights";
+    # backend-unavailable fields (e.g. missing RSS number or submission/receipt timestamps) require backend verification.
     @manual @skip
     Scenario: Missing or unavailable information does not cause PDF generation to fail
         Given a submitted catch record has missing or unavailable optional fields
         When the catch record PDF is generated and downloaded
         Then PDF generation succeeds without error
         And missing or unavailable fields are handled consistently in the PDF
-        # AC7: Role-based access permissions across different user roles require multiple role accounts or API tests.
 
+    # AC7: Role-based access permissions across different user roles require multiple role accounts or API tests.
     @manual @skip
     Scenario: PDF download complies with role-based access permissions
         Given a catch record has been submitted for a vessel

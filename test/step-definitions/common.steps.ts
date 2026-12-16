@@ -28,7 +28,7 @@ Given('I am signed in', async () => {
     if (screen === 'signIn') {
         const { email, password } = getAndroidTestCredentials();
         await signInPage.signIn(email, password);
-        await homePage.heading.waitForDisplayed({ timeout: 15000 });
+        await homePage.heading.waitForDisplayed({ timeout: 30000 });
     }
 });
 

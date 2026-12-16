@@ -3,8 +3,13 @@ import { logStep } from '../common/logger';
 // Uses the driver's built-in toggle, which does not need Appium's insecure adb_shell feature.
 export class NetworkHelper {
     static async goOffline() {
-        logStep('Going OFFLINE (Enabling airplane mode)');
-        await driver.execute('mobile: setConnectivity', { airplaneMode: true });
+        logStep('Going OFFLINE (Enabling airplane mode, disabling Wi-Fi and data)');
+        // Android remembers Wi-Fi turned on during airplane mode (goOnline does this) and keeps it on, so turn it off explicitly.
+        await driver.execute('mobile: setConnectivity', {
+            airplaneMode: true,
+            wifi: false,
+            data: false,
+        });
     }
 
     static async goOnline() {

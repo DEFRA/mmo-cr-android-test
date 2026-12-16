@@ -2,7 +2,7 @@ import { BaseSearchPage } from '../base/baseSearchPage';
 
 export class GearPage extends BaseSearchPage {
     get heading() {
-        return this.headingWithText('What gear did you use?');
+        return this.headingWithText('Enter the gear you want to add to your list');
     }
 
     searchResult(gearName: string) {

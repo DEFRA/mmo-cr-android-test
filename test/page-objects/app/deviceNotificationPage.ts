@@ -47,14 +47,28 @@ export class DeviceNotificationPage extends BasePage {
         await driver.openNotifications();
     }
 
+    // getCurrentPackage() reports the focused app (not the shade overlay), so detect the shade via its SystemUI panel.
+    private get notificationShadePanel() {
+        return $(
+            '//*[@resource-id="com.android.systemui:id/notification_stack_scroller"' +
+                ' or @resource-id="com.android.systemui:id/notifications_container"' +
+                ' or @resource-id="com.android.systemui:id/shade_header_root"]',
+        );
+    }
+
     async closeShade() {
         logStep('Closing Android notification shade');
-        if ((await driver.getCurrentPackage()) !== this.appId) {
+        for (let attempt = 0; attempt < 3; attempt++) {
+            if (!(await this.notificationShadePanel.isExisting())) {
+                return;
+            }
             await driver.back();
         }
-        if ((await driver.getCurrentPackage()) !== this.appId) {
-            await this.openApp();
-        }
+        await this.notificationShadePanel.waitForExist({
+            reverse: true,
+            timeout: 3000,
+            timeoutMsg: 'Android notification shade did not close',
+        });
     }
 
     async countVisibleSubmissionNotifications(): Promise<number> {

@@ -21,8 +21,8 @@ Afterwards, summarise the files created or changed and the check results.
 
 - **No iOS:** Android-only; never create iOS paths or files.
 - **Logging:** `logStep` / `logInfo` / `logWarn` / `logError` from `test/common/logger.ts`. Never add `allureReporter.step` wrappers (Allure reports each Cucumber step).
+- **Locator helpers (`test/helpers/locators.ts`)** — import and call directly (not via `this.`) instead of hand-writing XPath: `headingWithText()`, `headingContaining()`, `headingContainingAnyOf()`, `headingWithAnyText()`, `textViewWithText()`, `textViewStartingWith()`, `clickableWithText()`, `checkableWithText()`, `buttonWithText()`, `buttonWithContentDesc()`, `buttonWithContentDescContaining()`, `textContainingAnyOf()` / `textsContainingAnyOf()`, `xpathLiteral()`; for `a | b` unions use `anyOf()` with the XPath builders `textViewXPath()`, `buttonXPath()`, `containsAny()`, `invalidFieldXPath`.
 - **`BasePage` (`test/page-objects/base/basePage.ts`)** — do not re-declare:
-    - Selector helpers (use instead of hand-written XPath): `headingWithText()`, `clickableWithText()`, `checkableWithText()`, `buttonWithText()`, `textContainingAnyOf()`, `xpathLiteral()`.
     - Elements: `offlineBanner`, `offlineBannerLabel`, `saveAndContinueButton`, `downloadPdfButton`, `referenceText`.
     - Actions: `saveAndContinue()`, `setFieldValue(getter, value)`, `hideKeyboard()`, `scrollUntilDisplayed(el, options)`, `scrollToTop()`, `goBack(times)`, `moveToBackground(seconds)`, `openApp()`, `close()`, `clickDownloadPdf()`, `getRecordReference()`.
     - Specialised bases in the same folder: `BaseSearchPage`, `BasePortPage`, `BaseYesNoPage`, `BaseDatePage`.

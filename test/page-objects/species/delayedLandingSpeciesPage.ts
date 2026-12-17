@@ -1,11 +1,10 @@
 import { BasePage } from '../base/basePage';
 import { logStep } from '../../common/logger';
+import { checkableWithText, headingWithText } from '../../helpers/locators';
 
 export class DelayedLandingSpeciesPage extends BasePage {
     get heading() {
-        return this.headingWithText(
-            'Which species from this trip are you not landing straight away?',
-        );
+        return headingWithText('Which species from this trip are you not landing straight away?');
     }
 
     get firstSpeciesRow() {
@@ -13,7 +12,7 @@ export class DelayedLandingSpeciesPage extends BasePage {
     }
 
     speciesItemRow(speciesName: string) {
-        return this.checkableWithText(speciesName);
+        return checkableWithText(speciesName);
     }
 
     get weightField() {

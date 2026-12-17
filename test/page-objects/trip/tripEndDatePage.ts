@@ -1,9 +1,10 @@
 import { BaseDatePage } from '../base/baseDatePage';
 import departurePortPage from './departurePortPage';
+import { headingWithText } from '../../helpers/locators';
 
 export class TripEndDatePage extends BaseDatePage {
     get heading() {
-        return this.headingWithText('What date did your trip finish?');
+        return headingWithText('What date did your trip finish?');
     }
 
     override async enterDateAndContinue(day: string, month: string, year: string) {

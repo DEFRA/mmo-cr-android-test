@@ -1,67 +1,24 @@
 import { logError, logInfo, logStep, logWarn } from '../../common/logger';
+import { clickableWithText, textContainingAnyOf, textViewWithText } from '../../helpers/locators';
 
 export class BasePage {
     protected readonly appId = process.env.ANDROID_APP_ID ?? 'mmo.catchrecording.android';
     protected readonly appName = process.env.ANDROID_APP_NAME ?? 'Catch Records';
 
     get offlineBannerLabel() {
-        return $('//android.widget.TextView[@text="Offline"]');
+        return textViewWithText('Offline');
     }
 
     get offlineBanner() {
-        return $(
-            '//android.widget.TextView[contains(@text, "saved and sent when you\'re back online")]',
-        );
+        return textContainingAnyOf(["saved and sent when you're back online"]);
     }
 
     get saveAndContinueButton() {
-        return this.clickableWithText('Save and continue');
-    }
-
-    // Escapes values for XPath 1.0 string literals containing single or double quotes.
-    protected xpathLiteral(value: string): string {
-        if (!value.includes('"')) {
-            return `"${value}"`;
-        }
-        if (!value.includes("'")) {
-            return `'${value}'`;
-        }
-        const parts = value.split('"').map((part) => `"${part}"`);
-        return `concat(${parts.join(", '\"', ")})`;
-    }
-
-    protected headingWithText(text: string) {
-        return $(`//android.widget.TextView[@text=${this.xpathLiteral(text)} and @heading="true"]`);
-    }
-
-    protected clickableWithText(text: string) {
-        return $(
-            `//android.view.View[@clickable="true"][.//android.widget.TextView[@text=${this.xpathLiteral(text)}]]`,
-        );
-    }
-
-    protected checkableWithText(text: string) {
-        return $(
-            `//android.view.View[@checkable="true"][.//android.widget.TextView[@text=${this.xpathLiteral(text)}]]`,
-        );
-    }
-
-    protected buttonWithText(text: string) {
-        return $(`//android.widget.Button[@text=${this.xpathLiteral(text)}]`);
-    }
-
-    textContainingAnyOf(texts: string[]) {
-        if (texts.length === 0) {
-            throw new Error('textContainingAnyOf requires at least one text');
-        }
-        const conditions = texts
-            .map((text) => `contains(@text, ${this.xpathLiteral(text)})`)
-            .join(' or ');
-        return $(`//android.widget.TextView[${conditions}]`);
+        return clickableWithText('Save and continue');
     }
 
     async scrollToTextContainingAnyOf(texts: string[]) {
-        if (texts.length === 0 || (await this.textContainingAnyOf(texts).isDisplayed())) {
+        if (texts.length === 0 || (await textContainingAnyOf(texts).isDisplayed())) {
             return;
         }
         for (const text of texts) {
@@ -284,15 +241,15 @@ export class BasePage {
     }
 
     get downloadPdfButton() {
-        return this.clickableWithText('Download PDF');
+        return clickableWithText('Download PDF');
     }
 
     get pdfSavedMessage() {
-        return $('//android.widget.TextView[@text="PDF saved"]');
+        return textViewWithText('PDF saved');
     }
 
     get referenceText() {
-        return $('//android.widget.TextView[contains(@text, "Your catch record reference")]');
+        return textContainingAnyOf(['Your catch record reference']);
     }
 
     get systemSaveButton() {

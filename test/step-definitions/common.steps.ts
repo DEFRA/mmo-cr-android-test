@@ -5,6 +5,7 @@ import signInPage from '../page-objects/auth/signInPage';
 import { basePage } from '../page-objects/base/basePage';
 import { getAndroidTestCredentials } from '../helpers/testCredentials';
 import NetworkHelper from '../helpers/networkHelper';
+import { textContainingAnyOf } from '../helpers/locators';
 import { pageHeading, type PageName } from '../support/pages';
 import { logStep } from '../common/logger';
 
@@ -74,6 +75,6 @@ Then(
     async (first: string, second?: string) => {
         const texts = second ? [first, second] : [first];
         await basePage.scrollToTextContainingAnyOf(texts);
-        await expect(basePage.textContainingAnyOf(texts)).toBeDisplayed();
+        await expect(textContainingAnyOf(texts)).toBeDisplayed();
     },
 );

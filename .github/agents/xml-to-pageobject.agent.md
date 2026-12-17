@@ -22,23 +22,30 @@ The XML may be the whole request (pasted, attached, or passed as a subagent prom
 - Never re-declare what a base already provides (offline banner, `saveAndContinueButton`, `saveAndContinue()`, `hideKeyboard()`, `goBack()`, `scrollUntilDisplayed()`, PDF/reference helpers, etc.). Read `basePage.ts` first.
 - Every action method starts with `logStep('...')` (`import { logStep } from '../../common/logger'`).
 
-## Selectors — use `BasePage` helpers first
+## Selectors — use the locator helpers first
 
-The helpers escape quotes via `xpathLiteral()`; page objects must not hand-write these XPaths.
+Import them from `test/helpers/locators.ts` (`import { headingWithText, ... } from '../../helpers/locators'`) and call them directly, not via `this.`. They escape quotes via `xpathLiteral()`; page objects must not hand-write these XPaths.
 
-| Element                                                      | Write                             |
-| ------------------------------------------------------------ | --------------------------------- |
-| Heading (`heading="true"`)                                   | `this.headingWithText('...')`     |
-| Clickable `View` containing text (buttons, links, list rows) | `this.clickableWithText('...')`   |
-| Checkable `View` containing text (radio, checkbox)           | `this.checkableWithText('...')`   |
-| `android.widget.Button[@text]`                               | `this.buttonWithText('...')`      |
-| Text containing any of several strings                       | `this.textContainingAnyOf([...])` |
+| Element                                                              | Write                                                                     |
+| -------------------------------------------------------------------- | ------------------------------------------------------------------------- |
+| Heading (`heading="true"`)                                           | `headingWithText('...')`                                                  |
+| Heading with dynamic text (partial match)                            | `headingContaining('...')`                                                |
+| Heading containing any of several strings                            | `headingContainingAnyOf([...])`                                           |
+| Heading whose copy varies by state                                   | `headingWithAnyText([...])`                                               |
+| `android.widget.TextView[@text]` (exact, non-heading)                | `textViewWithText('...')`                                                 |
+| `TextView` whose text starts with a prefix                           | `textViewStartingWith('...')`                                             |
+| Clickable `View` containing text (buttons, links, list rows)         | `clickableWithText('...')`                                                |
+| Checkable `View` containing text (radio, checkbox)                   | `checkableWithText('...')`                                                |
+| `android.widget.Button[@text]`                                       | `buttonWithText('...')`                                                   |
+| `Button` by `content-desc` (exact / partial)                         | `buttonWithContentDesc('...')` / `buttonWithContentDescContaining('...')` |
+| Text containing any of several strings                               | `textContainingAnyOf([...])` (list: `textsContainingAnyOf`)               |
+| Union of alternatives (e.g. error summary `Button` or invalid field) | `anyOf(buttonXPath(containsAny([...])), invalidFieldXPath)`               |
 
 Only when no helper fits, in this order:
 
 1. Stable non-empty `content-desc`: `$('~<content-desc>')`.
 2. Meaningful `resource-id`: `$('//*[@resource-id="<pkg>:id/<name>"]')`.
-3. XPath: `//android.widget.EditText` (narrow by label/order only if several), `//android.widget.TextView[contains(@text, "...")]` for dynamic text (add a comment with an example value). Use `this.xpathLiteral(value)` when interpolating values.
+3. XPath: `//android.widget.EditText` (narrow by label/order only if several), `//android.widget.TextView[contains(@text, "...")]` for dynamic text (add a comment with an example value). Use `xpathLiteral(value)` when interpolating values.
 
 Jetpack Compose quirks:
 

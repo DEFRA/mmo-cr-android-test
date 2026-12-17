@@ -1,22 +1,21 @@
 import { BaseSearchPage } from '../base/baseSearchPage';
 import { logStep, logWarn } from '../../common/logger';
+import { headingContaining, textViewWithText, xpathLiteral } from '../../helpers/locators';
 
 export class SpeciesPage extends BaseSearchPage {
     protected override readonly waitForSuggestions = false;
 
     get heading() {
-        return $(
-            '//android.widget.TextView[contains(@text, "Which species did you catch") and @heading="true"]',
-        );
+        return headingContaining('Which species did you catch');
     }
 
     get noMatchingSpeciesMessage() {
-        return $('//android.widget.TextView[@text="No matching species found"]');
+        return textViewWithText('No matching species found');
     }
 
     searchResult(speciesName: string) {
         return $(
-            `//android.view.View[@clickable="true" or @checkable="true"][.//android.widget.TextView[@text=${this.xpathLiteral(speciesName)}]]`,
+            `//android.view.View[@clickable="true" or @checkable="true"][.//android.widget.TextView[@text=${xpathLiteral(speciesName)}]]`,
         );
     }
 

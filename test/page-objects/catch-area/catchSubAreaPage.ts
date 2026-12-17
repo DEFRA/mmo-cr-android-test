@@ -1,15 +1,19 @@
 import { BasePage } from '../base/basePage';
 import { logStep } from '../../common/logger';
+import {
+    checkableWithText,
+    headingContaining,
+    textViewStartingWith,
+    xpathLiteral,
+} from '../../helpers/locators';
 
 export class CatchSubAreaPage extends BasePage {
     get heading() {
-        return $(
-            '//android.widget.TextView[contains(@text, "Select the statistical sub area") and @heading="true"]',
-        );
+        return headingContaining('Select the statistical sub area');
     }
 
     subAreaOption(areaCode: string) {
-        return this.checkableWithText(areaCode);
+        return checkableWithText(areaCode);
     }
 
     get subAreaOptions() {
@@ -36,12 +40,12 @@ export class CatchSubAreaPage extends BasePage {
 
     suggestion(areaCode: string) {
         return $(
-            `//android.view.View[@clickable="true" and not(@checkable="true")][.//android.widget.TextView[@text=${this.xpathLiteral(areaCode)}]]`,
+            `//android.view.View[@clickable="true" and not(@checkable="true")][.//android.widget.TextView[@text=${xpathLiteral(areaCode)}]]`,
         );
     }
 
     get selectedAreaCentre() {
-        return $('//android.widget.TextView[starts-with(@text, "Centre of area")]');
+        return textViewStartingWith('Centre of area');
     }
 
     async selectOther() {

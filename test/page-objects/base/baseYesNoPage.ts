@@ -1,13 +1,14 @@
 import { BasePage } from './basePage';
 import { logStep } from '../../common/logger';
+import { checkableWithText } from '../../helpers/locators';
 
 export abstract class BaseYesNoPage extends BasePage {
     get yesOption() {
-        return this.checkableWithText('Yes');
+        return checkableWithText('Yes');
     }
 
     get noOption() {
-        return this.checkableWithText('No');
+        return checkableWithText('No');
     }
 
     async selectYes() {

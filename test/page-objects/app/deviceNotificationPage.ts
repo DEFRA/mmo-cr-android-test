@@ -1,5 +1,6 @@
 import { BasePage } from '../base/basePage';
 import { logStep } from '../../common/logger';
+import { anyOf, buttonXPath, textContainingAnyOf, textViewXPath, textsContainingAnyOf } from '../../helpers/locators';
 
 export type NotificationKind = 'single' | 'multiple';
 
@@ -20,26 +21,22 @@ const MULTIPLE_BODIES = [
 // unverified: notification selectors and final Submitted vs Received copy pending app implementation
 export class DeviceNotificationPage extends BasePage {
     private get clearAllButton() {
-        return $(
-            '//android.widget.Button[@text="Clear all" or @content-desc="Clear all notifications"]' +
-                ' | //android.widget.TextView[@text="Clear all"]',
+        return anyOf(
+            buttonXPath('@text="Clear all" or @content-desc="Clear all notifications"'),
+            textViewXPath('@text="Clear all"'),
         );
     }
 
     private get allSubmissionNotificationTitles() {
-        const titles = [...SINGLE_TITLES, ...MULTIPLE_TITLES];
-        const conditions = titles
-            .map((text) => `contains(@text, ${this.xpathLiteral(text)})`)
-            .join(' or ');
-        return $$(`//android.widget.TextView[${conditions}]`);
+        return textsContainingAnyOf([...SINGLE_TITLES, ...MULTIPLE_TITLES]);
     }
 
     titleFor(kind: NotificationKind) {
-        return this.textContainingAnyOf(kind === 'single' ? SINGLE_TITLES : MULTIPLE_TITLES);
+        return textContainingAnyOf(kind === 'single' ? SINGLE_TITLES : MULTIPLE_TITLES);
     }
 
     bodyFor(kind: NotificationKind) {
-        return this.textContainingAnyOf(kind === 'single' ? SINGLE_BODIES : MULTIPLE_BODIES);
+        return textContainingAnyOf(kind === 'single' ? SINGLE_BODIES : MULTIPLE_BODIES);
     }
 
     async openShade() {

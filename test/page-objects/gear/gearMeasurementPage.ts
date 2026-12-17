@@ -1,11 +1,10 @@
 import { BasePage } from '../base/basePage';
 import { logStep } from '../../common/logger';
+import { headingContaining } from '../../helpers/locators';
 
 export class GearMeasurementPage extends BasePage {
     get heading() {
-        return $(
-            '//android.widget.TextView[contains(@text, "Enter the measurements for") and @heading="true"]',
-        );
+        return headingContaining('Enter the measurements for');
     }
 
     get meshSizeField() {

@@ -1,5 +1,13 @@
 import { BasePage } from '../base/basePage';
 import { logStep } from '../../common/logger';
+import {
+    anyOf,
+    buttonXPath,
+    clickableWithText,
+    containsAny,
+    invalidFieldXPath,
+    textViewWithText,
+} from '../../helpers/locators';
 
 // Live-verified against emulator-5554 via Appium UI hierarchy (except inlineValidationError).
 export class EnterResetCodePage extends BasePage {
@@ -14,9 +22,7 @@ export class EnterResetCodePage extends BasePage {
     }
 
     get guidance() {
-        return $(
-            '//android.widget.TextView[@text="Enter the code we sent to your email address."]',
-        );
+        return textViewWithText('Enter the code we sent to your email address.');
     }
 
     get resetCodeField() {
@@ -24,18 +30,16 @@ export class EnterResetCodePage extends BasePage {
     }
 
     get continueButton() {
-        return this.clickableWithText('Continue');
+        return clickableWithText('Continue');
     }
 
     get sendNewCodeOption() {
-        return this.clickableWithText('Send a new code');
+        return clickableWithText('Send a new code');
     }
 
     // Unverified: error banner / inline error text not yet captured on invalid/expired code.
     get inlineValidationError() {
-        return $(
-            '//android.widget.Button[contains(@text, "code")] | //android.widget.EditText[@content-invalid="true"]',
-        );
+        return anyOf(buttonXPath(containsAny(['code'])), invalidFieldXPath);
     }
 
     async enterResetCode(code: string) {

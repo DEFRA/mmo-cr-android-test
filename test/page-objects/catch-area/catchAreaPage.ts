@@ -1,11 +1,10 @@
 import { BasePage } from '../base/basePage';
 import { logStep, logWarn } from '../../common/logger';
+import { clickableWithText, headingContaining, textViewWithText } from '../../helpers/locators';
 
 export class CatchAreaPage extends BasePage {
     get heading() {
-        return $(
-            '//android.widget.TextView[contains(@text, "Where was the majority of your catch caught") and @heading="true"]',
-        );
+        return headingContaining('Where was the majority of your catch caught');
     }
 
     get map() {
@@ -13,13 +12,11 @@ export class CatchAreaPage extends BasePage {
     }
 
     get otherButton() {
-        return this.clickableWithText('Other');
+        return clickableWithText('Other');
     }
 
     selectedAreaText(areaCode: string) {
-        return $(
-            `//android.widget.TextView[@text=${this.xpathLiteral(`Selected area: ${areaCode}`)}]`,
-        );
+        return textViewWithText(`Selected area: ${areaCode}`);
     }
 
     private async getMapDescription(): Promise<string> {

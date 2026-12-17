@@ -1,5 +1,14 @@
 import { BasePage } from '../base/basePage';
 import { logStep } from '../../common/logger';
+import {
+    anyOf,
+    buttonXPath,
+    clickableWithText,
+    containsAny,
+    invalidFieldXPath,
+    textContainingAnyOf,
+    textViewWithText,
+} from '../../helpers/locators';
 
 // Live-verified against emulator-5554 via Appium UI hierarchy.
 export class ResetPasswordPage extends BasePage {
@@ -10,7 +19,7 @@ export class ResetPasswordPage extends BasePage {
     }
 
     get guidance() {
-        return $('//android.widget.TextView[@text="Enter the email address you use to sign in."]');
+        return textViewWithText('Enter the email address you use to sign in.');
     }
 
     get emailField() {
@@ -18,20 +27,16 @@ export class ResetPasswordPage extends BasePage {
     }
 
     get sendResetCodeButton() {
-        return this.clickableWithText('Send reset code');
+        return clickableWithText('Send reset code');
     }
 
     get inlineValidationError() {
-        return $(
-            '//android.widget.Button[contains(@text, "email address")] | //android.widget.EditText[@content-invalid="true"]',
-        );
+        return anyOf(buttonXPath(containsAny(['email address'])), invalidFieldXPath);
     }
 
     // unverified: network/service error text not yet captured from live XML.
     get networkErrorMessage() {
-        return $(
-            '//android.widget.TextView[contains(@text, "network") or contains(@text, "connection") or contains(@text, "offline") or contains(@text, "try again") or contains(@text, "error")]',
-        );
+        return textContainingAnyOf(['network', 'connection', 'offline', 'try again', 'error']);
     }
 
     async enterEmail(email: string) {

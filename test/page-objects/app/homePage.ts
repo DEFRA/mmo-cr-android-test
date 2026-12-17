@@ -1,21 +1,22 @@
 import { BasePage } from '../base/basePage';
 import { logStep } from '../../common/logger';
+import { anyOf, buttonWithContentDescContaining, buttonXPath, checkableWithText, clickableWithText, containsAny, textViewWithText, textViewXPath, xpathLiteral } from '../../helpers/locators';
 
 export class HomePage extends BasePage {
     get heading() {
-        return $('//android.widget.TextView[@text="Your catch records"]');
+        return textViewWithText('Your catch records');
     }
 
     get createRecordButton() {
-        return this.clickableWithText('Create a new catch record');
+        return clickableWithText('Create a new catch record');
     }
 
     // Editable rows (e.g. Draft) are a button announced as "<date>, <vessel>, <status>, Trip ID <id>";
     // read-only rows (e.g. Submitted) render the status as a separate text view inside the row.
     recordWithStatus(status: string) {
-        return $(
-            `//android.widget.Button[contains(@content-desc, ${this.xpathLiteral(`, ${status}, `)})]` +
-                ` | //android.widget.HorizontalScrollView//android.widget.TextView[@text=${this.xpathLiteral(status)}]`,
+        return anyOf(
+            buttonXPath(containsAny([`, ${status}, `], '@content-desc')),
+            `//android.widget.HorizontalScrollView${textViewXPath(`@text=${xpathLiteral(status)}`)}`,
         );
     }
 
@@ -43,19 +44,19 @@ export class HomePage extends BasePage {
     }
 
     get homeTab() {
-        return this.clickableWithText('Home');
+        return clickableWithText('Home');
     }
 
     get completeDraftOption() {
-        return this.checkableWithText('Complete catch record');
+        return checkableWithText('Complete catch record');
     }
 
     get deleteDraftOption() {
-        return this.checkableWithText('Delete catch record');
+        return checkableWithText('Delete catch record');
     }
 
     get confirmDeleteDraftButton() {
-        return this.clickableWithText('Delete draft');
+        return clickableWithText('Delete draft');
     }
 
     async openDraftRecord(waitForDraft = true) {
@@ -82,9 +83,7 @@ export class HomePage extends BasePage {
     }
 
     recordWithTripId(tripId: string) {
-        return $(
-            `//android.widget.Button[contains(@content-desc, ${this.xpathLiteral(`, Trip ID ${tripId}`)})]`,
-        );
+        return buttonWithContentDescContaining(`, Trip ID ${tripId}`);
     }
 
     async goToHome() {

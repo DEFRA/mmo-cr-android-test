@@ -1,20 +1,24 @@
 import { BasePage } from '../base/basePage';
 import { logStep } from '../../common/logger';
+import {
+    buttonWithText,
+    checkableWithText,
+    headingContaining,
+    xpathLiteral,
+} from '../../helpers/locators';
 
 export class SelectedSpeciesPage extends BasePage {
     get heading() {
-        return $(
-            '//android.widget.TextView[contains(@text, "Which species did you catch") and @heading="true"]',
-        );
+        return headingContaining('Which species did you catch');
     }
 
     speciesItemRow(speciesName: string) {
-        return this.checkableWithText(speciesName);
+        return checkableWithText(speciesName);
     }
 
     private weightField(label: string) {
         return $(
-            `//android.widget.EditText[.//android.view.View[@content-desc=${this.xpathLiteral(label)}]]`,
+            `//android.widget.EditText[.//android.view.View[@content-desc=${xpathLiteral(label)}]]`,
         );
     }
 
@@ -31,19 +35,19 @@ export class SelectedSpeciesPage extends BasePage {
     }
 
     get addBelowMinWeightButton() {
-        return this.buttonWithText('Add weight below minimum size retained (kg)');
+        return buttonWithText('Add weight below minimum size retained (kg)');
     }
 
     get addDiscardedWeightButton() {
-        return this.buttonWithText('Add weight legally discarded (kg)');
+        return buttonWithText('Add weight legally discarded (kg)');
     }
 
     get removeSpeciesLink() {
-        return this.buttonWithText('Remove a species');
+        return buttonWithText('Remove a species');
     }
 
     get addSpeciesLink() {
-        return this.buttonWithText('Add a species');
+        return buttonWithText('Add a species');
     }
 
     async waitForLoaded() {

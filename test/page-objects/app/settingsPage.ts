@@ -1,18 +1,19 @@
 import { BasePage } from '../base/basePage';
 import { logStep } from '../../common/logger';
+import { buttonWithText, clickableWithText, textViewWithText } from '../../helpers/locators';
 
 // Live-verified against emulator-5554 via uiautomator dump.
 export class SettingsPage extends BasePage {
     get heading() {
-        return $('//android.widget.TextView[@text="Your settings"]');
+        return textViewWithText('Your settings');
     }
 
     get settingsTab() {
-        return this.clickableWithText('Settings');
+        return clickableWithText('Settings');
     }
 
     get signOutButton() {
-        return this.buttonWithText('Sign out');
+        return buttonWithText('Sign out');
     }
 
     async openSettings() {

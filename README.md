@@ -193,7 +193,10 @@ Set `BROWSERSTACK_USERNAME`, `BROWSERSTACK_KEY` and `BROWSERSTACK_APP_ID` (the `
 npm run test:android:browserstack
 npm run test:android:browserstack:feature -- test/features/signIn.feature
 CUCUMBER_TAGS='@signIn' npm run test:android:browserstack
+BROWSERSTACK_DEVICE='Samsung Galaxy S23' npm run test:android:browserstack
 ```
+
+By default it runs on five devices in parallel (`maxInstances: 5`). Set `BROWSERSTACK_DEVICE` to one of the device names in the config to run on a single device.
 
 It shares the settings in [config/wdio.base.conf.ts](config/wdio.base.conf.ts) with the local config, but uses a 1-minute step timeout (1.5 minutes locally).
 

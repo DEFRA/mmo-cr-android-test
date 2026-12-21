@@ -19,14 +19,28 @@ const commonCapabilities = {
         debug: true,
         idleTimeout: 100,
         seleniumLogs: true,
+        appiumVersion: '2.19.0',
+        networkLogs: true,
+        interactiveDebugging: true,
     },
 } satisfies WebdriverIO.Capabilities;
 
+// Valid BrowserStack capabilities that are not yet declared in @wdio/types.
+const untypedBstackOptions = {
+    appProfiling: true,
+    selfHeal: true,
+};
+
 const androidDevices = [
-    { deviceName: 'Samsung Galaxy S23 Ultra', platformVersion: '13.0' },
-    { deviceName: 'Google Pixel 7 Pro', platformVersion: '13.0' },
-    { deviceName: 'OnePlus 9', platformVersion: '11.0' },
-];
+    { deviceName: 'Samsung Galaxy S23', platformVersion: '13.0' },
+    { deviceName: 'Samsung Galaxy S26', platformVersion: '16.0' },
+    { deviceName: 'Google Pixel 11', platformVersion: '17.0' },
+    { deviceName: 'Google Pixel 10', platformVersion: '16.0' },
+    { deviceName: 'Samsung Galaxy S25', platformVersion: '17.0' },
+].filter(
+    ({ deviceName }) =>
+        !process.env.BROWSERSTACK_DEVICE || deviceName === process.env.BROWSERSTACK_DEVICE,
+);
 
 export const config: WebdriverIO.Config & {
     commonCapabilities: WebdriverIO.Capabilities;
@@ -36,12 +50,17 @@ export const config: WebdriverIO.Config & {
     user: process.env.BROWSERSTACK_USERNAME,
     key: process.env.BROWSERSTACK_KEY,
 
+    maxInstances: 5,
+
     commonCapabilities,
 
     capabilities: androidDevices.map((device) => ({
         platformName: 'Android',
+        'appium:autoGrantPermissions': true,
+        'appium:allowInvisibleElements': true,
         'bstack:options': {
             ...commonCapabilities['bstack:options'],
+            ...untypedBstackOptions,
             ...device,
         },
     })),

@@ -187,7 +187,7 @@ The results of the test run are made available in the portal.
 ## BrowserStack
 
 [config/wdio.android.browserstack.conf.ts](config/wdio.android.browserstack.conf.ts) runs the tests on real Android devices in BrowserStack App Automate.
-Set `BROWSERSTACK_USERNAME`, `BROWSERSTACK_KEY` and `BROWSERSTACK_APP_ID` (the `bs://...` URL returned when the APK is uploaded).
+Set `BROWSERSTACK_USERNAME` (or `BROWSERSTACK_USER`), `BROWSERSTACK_KEY` (or `BROWSERSTACK_ACCESS_KEY`) and `BROWSERSTACK_APP_ID` (the `bs://...` URL returned when the APK is uploaded). For CDP Portal runs, add the credentials as test suite secrets and `BROWSERSTACK_APP_ID` to `cdp-app-config`.
 
 ```bash
 npm run test:android:browserstack

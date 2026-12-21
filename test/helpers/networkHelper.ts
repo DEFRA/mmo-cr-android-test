@@ -1,6 +1,6 @@
 import { logStep } from '../common/logger';
 
-type BrowserStackNetworkProfile = 'no-network' | 'reset';
+type BrowserStackNetworkProfile = 'airplane-mode' | 'reset';
 
 // Locally uses the driver's built-in toggle, which does not need Appium's insecure adb_shell feature.
 // BrowserStack real devices do not allow it, so there the network is switched through the BrowserStack REST API:
@@ -37,8 +37,8 @@ export class NetworkHelper {
 
     static async goOffline() {
         if (NetworkHelper.isBrowserStack()) {
-            logStep('Going OFFLINE (BrowserStack no-network profile)');
-            await NetworkHelper.setBrowserStackNetwork('no-network');
+            logStep('Going OFFLINE (BrowserStack airplane-mode profile)');
+            await NetworkHelper.setBrowserStackNetwork('airplane-mode');
             return;
         }
         logStep('Going OFFLINE (Enabling airplane mode, disabling Wi-Fi and data)');

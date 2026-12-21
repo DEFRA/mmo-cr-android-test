@@ -11,6 +11,10 @@ const projectName = 'mmo-cr-android-test';
 const buildName = `${projectName}-${process.env.ENVIRONMENT ?? 'local'}`;
 const proxy = process.env.HTTP_PROXY ? new URL(process.env.HTTP_PROXY) : undefined;
 
+// Accept both naming conventions used for CDP Portal secrets.
+const browserstackUser = process.env.BROWSERSTACK_USERNAME ?? process.env.BROWSERSTACK_USER;
+const browserstackKey = process.env.BROWSERSTACK_KEY ?? process.env.BROWSERSTACK_ACCESS_KEY;
+
 const commonCapabilities = {
     'bstack:options': {
         buildName,
@@ -47,8 +51,8 @@ export const config: WebdriverIO.Config & {
 } = {
     ...baseConfig,
 
-    user: process.env.BROWSERSTACK_USERNAME,
-    key: process.env.BROWSERSTACK_KEY,
+    user: browserstackUser,
+    key: browserstackKey,
 
     maxInstances: 5,
 
@@ -84,8 +88,8 @@ export const config: WebdriverIO.Config & {
                 sessionNameFormat: (_config, _capabilities, suiteTitle) => suiteTitle,
                 testObservability: true,
                 testObservabilityOptions: {
-                    user: process.env.BROWSERSTACK_USERNAME,
-                    key: process.env.BROWSERSTACK_KEY,
+                    user: browserstackUser,
+                    key: browserstackKey,
                     projectName,
                     buildName,
                     buildTag: ['android'],

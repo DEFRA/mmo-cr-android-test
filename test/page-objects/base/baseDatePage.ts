@@ -39,6 +39,13 @@ export abstract class BaseDatePage extends BasePage {
         }
     }
 
+    override get saveAndContinueButton() {
+        // Target the last button in case the outgoing date screen is still in the view hierarchy.
+        return $(
+            '(//android.view.View[@clickable="true"][.//android.widget.TextView[@text="Save and continue"]])[last()]',
+        );
+    }
+
     // Each wheel is exposed as a SeekBar, so its value is set directly rather than swiped.
     // The app clamps values it does not allow (e.g. future dates, 31 Feb), which is caught below.
     private async setPickerValue(label: 'Day' | 'Month' | 'Year', value: string) {
@@ -47,7 +54,8 @@ export abstract class BaseDatePage extends BasePage {
             throw new Error(`Invalid ${label.toLowerCase()} value: ${value}`);
         }
 
-        const picker = $(`//android.widget.SeekBar[@content-desc="${label}"]`);
+        // Target the last wheel in case the outgoing date screen is still in the view hierarchy.
+        const picker = $(`(//android.widget.SeekBar[@content-desc="${label}"])[last()]`);
         await picker.waitForDisplayed();
         await picker.setValue(String(target));
 

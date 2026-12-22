@@ -4,6 +4,7 @@ import { headingContaining, textViewWithText, xpathLiteral } from '../../helpers
 
 export class SpeciesPage extends BaseSearchPage {
     protected override readonly waitForSuggestions = false;
+    protected override readonly scrollToResult = true;
 
     get heading() {
         return headingContaining('Which species did you catch');

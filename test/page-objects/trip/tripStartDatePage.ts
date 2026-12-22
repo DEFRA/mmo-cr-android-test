@@ -10,8 +10,6 @@ export class TripStartDatePage extends BaseDatePage {
     override async enterDateAndContinue(day: string, month: string, year: string) {
         await super.enterDateAndContinue(day, month, year);
         await tripEndDatePage.heading.waitForDisplayed();
-        // Both date screens share identical SeekBar content-descs during the transition animation.
-        await this.heading.waitForDisplayed({ reverse: true });
     }
 }
 

@@ -237,7 +237,7 @@ export class BasePage {
 
     async close() {
         logStep(`Terminating app ${this.appId}`);
-        await driver.terminateApp(this.appId);
+        await driver.execute('mobile: terminateApp', { appId: this.appId, timeout: 5000 });
     }
 
     get downloadPdfButton() {

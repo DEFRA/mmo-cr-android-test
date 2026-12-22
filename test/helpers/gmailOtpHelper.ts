@@ -177,6 +177,17 @@ async function fetchLatestResetCodeOnce(sinceMs?: number): Promise<string> {
     return fetchCodeFromGmailCli(sinceMs);
 }
 
+function isNonRetryableAuthError(err: unknown): boolean {
+    const message = err instanceof Error ? err.message : String(err);
+    const code = err instanceof Error && 'code' in err ? String(err.code) : '';
+    return (
+        code === 'ENOENT' ||
+        /failed to obtain credentials|no credentials found|gmail auth login|GCLI_ACCESS_TOKEN/i.test(
+            message,
+        )
+    );
+}
+
 export async function getLatestResetCode(
     sinceMs?: number,
     timeoutMs = DEFAULT_POLL_TIMEOUT_MS,
@@ -196,6 +207,10 @@ export async function getLatestResetCode(
             return await fetchLatestResetCodeOnce(sinceMs);
         } catch (err) {
             lastError = err;
+            if (isNonRetryableAuthError(err)) {
+                const reason = err instanceof Error ? err.message : String(err);
+                throw new Error(`Gmail authentication/CLI error: ${reason}`, { cause: err });
+            }
             const remainingMs = deadline - Date.now();
             if (remainingMs <= 0) {
                 break;

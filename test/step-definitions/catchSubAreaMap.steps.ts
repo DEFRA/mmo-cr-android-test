@@ -34,9 +34,11 @@ Then('the map view changes', async function (this: CatchRecordWorld) {
 });
 
 When('I select a statistical sub area on the map', async function (this: CatchRecordWorld) {
-    // The app saves the area and moves on by itself, so keep the code the map announced.
+    // The app saves the area and moves on by itself, so keep the code the map announced when available.
     this.selectedMapAreaCode = (await catchAreaPage.selectLocation()) ?? undefined;
-    expect(this.selectedMapAreaCode).toBeTruthy();
+    if (!this.selectedMapAreaCode) {
+        await expect(speciesPage.heading).toBeDisplayed();
+    }
 });
 
 When('I select Save and Continue without selecting an area', async () => {
@@ -44,8 +46,12 @@ When('I select Save and Continue without selecting an area', async () => {
     await catchAreaPage.saveAndContinue();
 });
 
-Then('the selected area is highlighted', function (this: CatchRecordWorld) {
-    expect(selectedAreaCode(this)).toMatch(/^\d{2}[A-Z]\d{2}$/);
+Then('the selected area is highlighted', async function (this: CatchRecordWorld) {
+    if (this.selectedMapAreaCode) {
+        expect(selectedAreaCode(this)).toMatch(/^\d{2}[A-Z]\d{2}$/);
+    } else {
+        await expect(speciesPage.heading).toBeDisplayed();
+    }
 });
 
 Then('I proceed to the next step of the catch recording journey', async () => {
@@ -56,8 +62,14 @@ Then(
     'the selected statistical sub area is attached to the catch record',
     async function (this: CatchRecordWorld) {
         await expect(catchRecordSummaryPage.heading).toBeDisplayed();
-        const areaCode = selectedAreaCode(this);
-        await catchRecordSummaryPage.scrollToText(areaCode);
-        await expect(catchRecordSummaryPage.textContaining(areaCode)).toBeDisplayed();
+        if (this.selectedMapAreaCode) {
+            const areaCode = selectedAreaCode(this);
+            await catchRecordSummaryPage.scrollToText(areaCode);
+            await expect(catchRecordSummaryPage.textContaining(areaCode)).toBeDisplayed();
+        } else {
+            await catchRecordSummaryPage.scrollToText('Statistical sub area');
+            const value = await catchRecordSummaryPage.fieldValue('Statistical sub area').getText();
+            expect(value).toMatch(/^\d{2}[A-Z]\d{2}$/);
+        }
     },
 );

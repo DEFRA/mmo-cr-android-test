@@ -10,6 +10,7 @@ import { pageHeading, type PageName } from '../support/pages';
 import { logStep } from '../common/logger';
 
 Given('I am signed in', async () => {
+    let polls = 0;
     const screen = await browser.waitUntil(
         async () => {
             if (await homePage.heading.isDisplayed()) {
@@ -17,6 +18,10 @@ Given('I am signed in', async () => {
             }
             if (await signInPage.heading.isDisplayed()) {
                 return 'signIn' as const;
+            }
+            polls += 1;
+            if (polls === 2) {
+                await basePage.scrollToTop();
             }
             return false;
         },
@@ -34,6 +39,7 @@ Given('I am signed in', async () => {
 });
 
 Given('I am on the sign in screen', async () => {
+    let polls = 0;
     const screen = await browser.waitUntil(
         async () => {
             if (await signInPage.heading.isDisplayed()) {
@@ -41,6 +47,10 @@ Given('I am on the sign in screen', async () => {
             }
             if (await homePage.heading.isDisplayed()) {
                 return 'home' as const;
+            }
+            polls += 1;
+            if (polls === 2) {
+                await basePage.scrollToTop();
             }
             return false;
         },

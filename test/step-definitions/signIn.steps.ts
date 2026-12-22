@@ -79,9 +79,13 @@ Then('the sign-in controls are displayed', async () => {
 });
 
 Then('the create account instructions are displayed', async () => {
+    await signInPage.scrollUntilDisplayed(signInPage.vesselOwnerLabel);
     await expect(signInPage.vesselOwnerLabel).toBeDisplayed();
+    await signInPage.scrollUntilDisplayed(signInPage.vesselOwnerInstructions);
     await expect(signInPage.vesselOwnerInstructions).toBeDisplayed();
+    await signInPage.scrollUntilDisplayed(signInPage.skipperOrAgentLabel);
     await expect(signInPage.skipperOrAgentLabel).toBeDisplayed();
+    await signInPage.scrollUntilDisplayed(signInPage.skipperOrAgentInstructions);
     await expect(signInPage.skipperOrAgentInstructions).toBeDisplayed();
 });
 

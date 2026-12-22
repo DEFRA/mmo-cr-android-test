@@ -123,13 +123,31 @@ export class CatchAreaPage extends BasePage {
         }
     }
 
-    private async scrollPastMapTo(target: ChainablePromiseElement) {
-        await this.scrollUntilDisplayed(target, { swipeX: await this.mapMarginX() });
+    private async ensureClearOfBottomBar(
+        target: ChainablePromiseElement,
+        marginX: number,
+        windowSize: { width: number; height: number },
+    ) {
+        await target.waitForDisplayed({ timeout: 5000 });
+        for (let attempt = 0; attempt < 2; attempt++) {
+            const element = await target;
+            if (!element.elementId) {
+                break;
+            }
+            const { y, height: elementHeight } = await driver.getElementRect(element.elementId);
+            if (y + elementHeight <= windowSize.height * 0.85) {
+                return;
+            }
+            await this.swipeScreen('down', marginX, windowSize);
+        }
     }
 
     async clickOther() {
         logStep('Clicking Other');
-        await this.scrollPastMapTo(this.otherButton);
+        const windowSize = await driver.getWindowSize();
+        const marginX = await this.mapMarginX(windowSize);
+        await this.scrollUntilDisplayed(this.otherButton, { swipeX: marginX, windowSize });
+        await this.ensureClearOfBottomBar(this.otherButton, marginX, windowSize);
         await this.tap(this.otherButton);
     }
 
@@ -140,11 +158,7 @@ export class CatchAreaPage extends BasePage {
             swipeX: marginX,
             windowSize,
         });
-        const button = await this.saveAndContinueButton;
-        const { y, height: buttonHeight } = await driver.getElementRect(button.elementId);
-        if (y + buttonHeight > windowSize.height * 0.85) {
-            await this.swipeScreen('down', marginX, windowSize);
-        }
+        await this.ensureClearOfBottomBar(this.saveAndContinueButton, marginX, windowSize);
         await super.saveAndContinue();
     }
 

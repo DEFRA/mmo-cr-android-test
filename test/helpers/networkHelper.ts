@@ -1,6 +1,6 @@
-import { logStep } from '../common/logger';
+import { logStep, logWarn } from '../common/logger';
 
-type BrowserStackNetworkProfile = 'airplane-mode' | 'reset';
+type BrowserStackNetworkProfile = 'airplane-mode' | 'no-network' | 'reset';
 
 // Locally uses the driver's built-in toggle, which does not need Appium's insecure adb_shell feature.
 // BrowserStack real devices do not allow it, so there the network is switched through the BrowserStack REST API:
@@ -29,8 +29,20 @@ export class NetworkHelper {
             },
         );
         if (!response.ok) {
+            const body = await response.text();
+            if (
+                networkProfile === 'airplane-mode' &&
+                response.status === 422 &&
+                body.includes('BROWSERSTACK_FEATURE_NOT_SUPPORTED')
+            ) {
+                logWarn(
+                    'BrowserStack airplane-mode profile unsupported on this device; falling back to no-network',
+                );
+                await NetworkHelper.setBrowserStackNetwork('no-network');
+                return;
+            }
             throw new Error(
-                `BrowserStack update_network (${networkProfile}) failed: ${response.status} ${await response.text()}`,
+                `BrowserStack update_network (${networkProfile}) failed: ${response.status} ${body}`,
             );
         }
     }

@@ -104,6 +104,9 @@ export class CatchSubAreaPage extends BasePage {
 
     async getAvailableSubAreas(): Promise<string[]> {
         logStep('Getting available sub area codes');
+        for (let attempt = 0; attempt < 2 && (await this.subAreaOptions.length) === 0; attempt++) {
+            await this.swipeScreen('down');
+        }
         const codes = await this.subAreaOptions.map((option) =>
             option.$('android.widget.TextView').getText(),
         );

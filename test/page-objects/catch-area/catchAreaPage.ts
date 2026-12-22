@@ -167,7 +167,11 @@ export class CatchAreaPage extends BasePage {
     async selectLocationAndContinue(): Promise<string | null> {
         logStep('Selecting a location and continuing');
         const areaCode = await this.selectLocation();
-        if (await this.map.isExisting()) {
+        // The selection can show on the map briefly before the app moves on by itself.
+        const movedOn =
+            areaCode === null ||
+            (await this.map.waitForExist({ reverse: true, timeout: 2000 }).catch(() => false));
+        if (!movedOn) {
             await this.saveAndContinue();
         }
         return areaCode;

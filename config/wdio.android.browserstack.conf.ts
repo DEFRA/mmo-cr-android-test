@@ -20,7 +20,7 @@ const commonCapabilities = {
         debug: true,
         idleTimeout: 100,
         seleniumLogs: true,
-        appiumVersion: '2.19.0',
+        appiumVersion: '3.9.0',
         networkLogs: true,
         interactiveDebugging: true,
     },

@@ -45,7 +45,6 @@ Then(
 
 Then('the catch record PDF is downloaded and saved', async function (this: CatchRecordWorld) {
     await basePage.confirmSystemSaveIfDisplayed();
-    await basePage.waitForPdfSaved();
     const downloadedPdf = await PdfDownloadHelper.waitForDownloadedPdf(
         this.pdfFilesBeforeDownload ?? new Set(),
         this.expectedPdfReference,

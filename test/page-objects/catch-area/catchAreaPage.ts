@@ -1,6 +1,6 @@
 import { BasePage } from '../base/basePage';
 import { logStep, logWarn } from '../../common/logger';
-import { clickableWithText, headingContaining, textViewWithText } from '../../helpers/locators';
+import { clickableWithText, headingContaining } from '../../helpers/locators';
 
 export class CatchAreaPage extends BasePage {
     get heading() {
@@ -15,10 +15,6 @@ export class CatchAreaPage extends BasePage {
         return clickableWithText('Other');
     }
 
-    selectedAreaText(areaCode: string) {
-        return textViewWithText(`Selected area: ${areaCode}`);
-    }
-
     private async getMapDescription(): Promise<string> {
         return (await this.map.getAttribute('content-desc')) ?? '';
     }
@@ -26,11 +22,6 @@ export class CatchAreaPage extends BasePage {
     private parseAreaCode(description: string): string | null {
         const match = description.match(/Selected area:\s*(\S+)/);
         return match?.[1] ?? null;
-    }
-
-    async getSelectedAreaCode(): Promise<string | null> {
-        logStep('Getting selected area code');
-        return this.parseAreaCode(await this.getMapDescription());
     }
 
     async isAreaSelected(): Promise<boolean> {
@@ -140,13 +131,6 @@ export class CatchAreaPage extends BasePage {
         logStep('Clicking Other');
         await this.scrollPastMapTo(this.otherButton);
         await this.tap(this.otherButton);
-    }
-
-    async isSelectedAreaTextDisplayed(areaCode: string): Promise<boolean> {
-        logStep(`Checking if "Selected area: ${areaCode}" is displayed`);
-        const text = this.selectedAreaText(areaCode);
-        await this.scrollPastMapTo(text);
-        return text.isDisplayed();
     }
 
     override async saveAndContinue() {

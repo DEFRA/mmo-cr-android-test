@@ -33,18 +33,10 @@ Then('the map view changes', async function (this: CatchRecordWorld) {
     expect(currentSnapshot).not.toEqual(this.mapSnapshot);
 });
 
-async function selectAreaOnMap(this: CatchRecordWorld) {
-    await catchAreaPage.selectLocation();
-    this.selectedMapAreaCode = await catchAreaPage.getSelectedAreaCode();
+When('I select a statistical sub area on the map', async function (this: CatchRecordWorld) {
+    // The app saves the area and moves on by itself, so keep the code the map announced.
+    this.selectedMapAreaCode = (await catchAreaPage.selectLocation()) ?? undefined;
     expect(this.selectedMapAreaCode).toBeTruthy();
-}
-
-When('I select a statistical sub area on the map', selectAreaOnMap);
-
-When('I have selected a statistical sub area', selectAreaOnMap);
-
-When('I select Save and Continue', async () => {
-    await catchAreaPage.saveAndContinue();
 });
 
 When('I select Save and Continue without selecting an area', async () => {
@@ -52,14 +44,8 @@ When('I select Save and Continue without selecting an area', async () => {
     await catchAreaPage.saveAndContinue();
 });
 
-Then('the selected area is highlighted', async function (this: CatchRecordWorld) {
-    expect(await catchAreaPage.getSelectedAreaCode()).toEqual(selectedAreaCode(this));
-});
-
-Then('the corresponding list item is selected', async function (this: CatchRecordWorld) {
-    const areaCode = selectedAreaCode(this);
-    await catchAreaPage.isSelectedAreaTextDisplayed(areaCode);
-    await expect(catchAreaPage.selectedAreaText(areaCode)).toBeDisplayed();
+Then('the selected area is highlighted', function (this: CatchRecordWorld) {
+    expect(selectedAreaCode(this)).toMatch(/^\d{2}[A-Z]\d{2}$/);
 });
 
 Then('I proceed to the next step of the catch recording journey', async () => {

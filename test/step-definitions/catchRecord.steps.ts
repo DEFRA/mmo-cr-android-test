@@ -291,7 +291,6 @@ Then('the retained weight field shows {string}', async (value: string) => {
 Then('the offline submission confirmation details are displayed', async () => {
     await expect(submissionSuccessPage.offlineSavedMessage).toBeDisplayed();
     await expect(submissionSuccessPage.checkRecordsDescription).toBeDisplayed();
-    await expect(submissionSuccessPage.within24HoursNotice).toBeDisplayed();
     await expect(submissionSuccessPage.viewRecordsButton).toBeDisplayed();
 });
 

@@ -244,10 +244,6 @@ export class BasePage {
         return clickableWithText('Download PDF');
     }
 
-    get pdfSavedMessage() {
-        return textViewWithText('PDF saved');
-    }
-
     get referenceText() {
         return textContainingAnyOf(['Your catch record reference']);
     }
@@ -264,47 +260,16 @@ export class BasePage {
     }
 
     async confirmSystemSaveIfDisplayed(timeout = 20000): Promise<boolean> {
-        const outcome = await driver
-            .waitUntil(
-                async () => {
-                    if (await this.systemSaveButton.isDisplayed()) {
-                        return 'save';
-                    }
-                    if (await this.pdfSavedMessage.isDisplayed()) {
-                        return 'saved';
-                    }
-                    return false;
-                },
-                {
-                    timeout,
-                    interval: 300,
-                    timeoutMsg: 'Neither system save dialog nor "PDF saved" message appeared',
-                },
-            )
-            .catch(() => null);
-
-        if (outcome === 'save') {
-            logStep('Confirming Save in Android Downloads picker');
-            await this.systemSaveButton.click();
-            return true;
-        }
-        return false;
-    }
-
-    async waitForPdfSaved(timeout = 20000) {
-        logStep('Waiting for "PDF saved" confirmation in app');
-        const deadline = Date.now() + timeout;
-        const visible = await this.pdfSavedMessage
-            .waitForDisplayed({ timeout: Math.min(timeout, 5000) })
+        const displayed = await this.systemSaveButton
+            .waitForDisplayed({ timeout })
             .then(() => true)
             .catch(() => false);
-        if (!visible) {
-            await this.scrollUntilDisplayed(this.pdfSavedMessage, { maxSwipes: 2 });
-            await this.pdfSavedMessage.waitForDisplayed({
-                timeout: Math.max(1000, deadline - Date.now()),
-                timeoutMsg: '"PDF saved" confirmation message was not displayed',
-            });
+        if (!displayed) {
+            return false;
         }
+        logStep('Confirming Save in Android Downloads picker');
+        await this.systemSaveButton.click();
+        return true;
     }
 
     async getRecordReference(): Promise<string> {

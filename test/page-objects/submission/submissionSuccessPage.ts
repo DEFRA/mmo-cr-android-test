@@ -22,10 +22,6 @@ export class SubmissionSuccessPage extends BasePage {
         );
     }
 
-    get within24HoursNotice() {
-        return textViewWithText('You must record your catch within 24 hours of landing.');
-    }
-
     get viewRecordsButton() {
         return clickableWithText('View your catch records');
     }

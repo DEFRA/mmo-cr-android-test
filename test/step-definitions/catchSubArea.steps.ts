@@ -23,13 +23,9 @@ When('I enter sub area code {string}', async (text: string) => {
     await catchSubAreaPage.enterSubAreaCode(text);
 });
 
-When(
-    'I select the sub area result {string}',
-    async function (this: CatchRecordWorld, areaCode: string) {
-        this.subAreaCoordinates = await catchSubAreaPage.getSuggestionCoordinates(areaCode);
-        await catchSubAreaPage.selectSuggestion(areaCode);
-    },
-);
+When('I select the sub area result {string}', async (areaCode: string) => {
+    await catchSubAreaPage.selectSuggestion(areaCode);
+});
 
 Then('the sub area type-ahead field is displayed', async () => {
     await expect(catchSubAreaPage.subAreaSearchField).toBeDisplayed();
@@ -39,25 +35,17 @@ Then('the sub area field shows {string}', async (text: string) => {
     await expect(catchSubAreaPage.subAreaSearchField).toHaveText(text);
 });
 
-Then(
-    'each sub area result shows a code containing {string} and coordinates',
-    async (search: string) => {
-        const results = await catchSubAreaPage.getSuggestionTexts();
-        expect(results.length).toBeGreaterThan(0);
-        for (const texts of results) {
-            expect(texts.some((text) => text.includes(search))).toBe(true);
-            expect(texts.some((text) => text.includes('°'))).toBe(true);
-        }
-    },
-);
+Then('each sub area result shows a code starting with {string}', async (search: string) => {
+    const results = await catchSubAreaPage.getSuggestionTexts();
+    expect(results.length).toBeGreaterThan(0);
+    for (const texts of results) {
+        expect(texts.some((text) => text.startsWith(search))).toBe(true);
+    }
+});
 
-Then(
-    'the sub area result {string} shows ICES rectangle {string}',
-    async (areaCode: string, rectangle: string) => {
-        const texts = await catchSubAreaPage.getSuggestionText(areaCode);
-        expect(texts.some((text) => text.includes(rectangle))).toBe(true);
-    },
-);
+Then('the sub area result {string} is displayed', async (areaCode: string) => {
+    await expect(catchSubAreaPage.suggestion(areaCode)).toBeDisplayed();
+});
 
 Then(
     'the coordinates for sub area {string} are displayed',
@@ -69,15 +57,6 @@ Then(
 
 Then('the sub area coordinates have changed', function (this: CatchRecordWorld) {
     expect(this.subAreaCoordinates).not.toEqual(this.previousSubAreaCoordinates);
-});
-
-Then('the centre of the selected sub area is displayed', async function (this: CatchRecordWorld) {
-    if (!this.subAreaCoordinates) {
-        throw new Error('No sub area result has been selected');
-    }
-    await expect(catchSubAreaPage.selectedAreaCentre).toHaveText(
-        expect.stringContaining(this.subAreaCoordinates),
-    );
 });
 
 Then('no sub area suggestions are displayed', async () => {

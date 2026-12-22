@@ -4,6 +4,9 @@ Feature: Android sign-in screen
     I want to sign in to the application using my email address and password
     So that I can securely access my account and use the application's features
 
+  Background:
+    Given I am on the sign in screen
+
   Scenario: Displays the sign-in controls
     Then I should be on the sign in page
     And the sign-in controls are displayed

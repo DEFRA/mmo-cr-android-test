@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import { join } from 'node:path';
 import {
     allureReporter,
     baseConfig,
@@ -42,6 +43,39 @@ const androidDevices = [
         !process.env.BROWSERSTACK_DEVICE || deviceName === process.env.BROWSERSTACK_DEVICE,
 );
 
+// Gives each device a share of the feature files (largest first, to the device with the fewest
+// scenarios so far) so the suite runs once in total instead of once per device.
+function splitFeaturesAcrossDevices(deviceCount: number): string[][] {
+    const featuresDir = join(process.cwd(), 'test', 'features');
+    const features = fs
+        .readdirSync(featuresDir, { recursive: true, encoding: 'utf8' })
+        .filter((file) => file.endsWith('.feature'))
+        .map((file) => {
+            const path = join(featuresDir, file);
+            const content = fs.readFileSync(path, 'utf8');
+            return { path, scenarios: content.match(/^\s*Scenario( Outline)?:/gm)?.length ?? 0 };
+        })
+        .sort((a, b) => b.scenarios - a.scenarios);
+
+    const groups = Array.from({ length: deviceCount }, () => ({
+        specs: [] as string[],
+        scenarios: 0,
+    }));
+    for (const feature of features) {
+        const group = groups.reduce((least, current) =>
+            current.scenarios < least.scenarios ? current : least,
+        );
+        group.specs.push(feature.path);
+        group.scenarios += feature.scenarios;
+    }
+    return groups.map((group) => group.specs);
+}
+
+const featureGroups =
+    process.env.BROWSERSTACK_SPLIT_SPECS === 'true'
+        ? splitFeaturesAcrossDevices(androidDevices.length)
+        : undefined;
+
 export const config: WebdriverIO.Config & {
     commonCapabilities: WebdriverIO.Capabilities;
 } = {
@@ -54,8 +88,9 @@ export const config: WebdriverIO.Config & {
 
     commonCapabilities,
 
-    capabilities: androidDevices.map((device) => ({
+    capabilities: androidDevices.map((device, index) => ({
         platformName: 'Android',
+        ...(featureGroups ? { 'wdio:specs': featureGroups[index] } : {}),
         'appium:autoGrantPermissions': true,
         'appium:allowInvisibleElements': true,
         'bstack:options': {

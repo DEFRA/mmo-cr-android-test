@@ -74,7 +74,7 @@ Feature: Record catch weights for selected species
     And I enter "0" in the "above minimum size retained" weight field
     And I enter "1" in the "legally discarded" weight field
     And I save and continue
-    Then a message containing "must be higher than" is displayed
+    Then a message containing "must be more than 0kg" is displayed
 
   Scenario Outline: Reject invalid values in each species weight field
     When I select the species "Atlantic salmon"

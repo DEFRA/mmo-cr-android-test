@@ -33,6 +33,29 @@ Given('I am signed in', async () => {
     }
 });
 
+Given('I am on the sign in screen', async () => {
+    const screen = await browser.waitUntil(
+        async () => {
+            if (await signInPage.heading.isDisplayed()) {
+                return 'signIn' as const;
+            }
+            if (await homePage.heading.isDisplayed()) {
+                return 'home' as const;
+            }
+            return false;
+        },
+        {
+            timeout: 15000,
+            timeoutMsg: 'Neither the home screen nor the sign-in screen was displayed.',
+        },
+    );
+
+    if (screen === 'home') {
+        await settingsPage.signOut();
+        await signInPage.heading.waitForDisplayed({ timeout: 30000 });
+    }
+});
+
 When('I sign out', async () => {
     await settingsPage.signOut();
 });

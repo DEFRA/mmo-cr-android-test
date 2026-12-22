@@ -102,6 +102,12 @@ export class SignInPage extends BasePage {
         await this.tap(this.signInButton);
     }
 
+    async tapOfflineNoticeSignIn() {
+        logStep('Tapping Sign in on the offline notice');
+        // The offline overlay removes the form's Sign in button from the hierarchy, so this matches the notice's button.
+        await this.tap(this.signInButton);
+    }
+
     async openCreateAccount() {
         logStep('Opening create account link');
         await this.tap(this.createAccountLink);

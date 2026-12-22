@@ -91,8 +91,9 @@ Feature: Android sign-in screen
   @offline
   Scenario: Handles losing connectivity while on the sign-in screen
     When the device goes offline
-    And I enter the test account email
-    And I enter the test account password
-    And I submit the sign-in form
-    Then I should be on the sign in page
-    And the offline notice is displayed
+    Then the offline notice is displayed
+    When I tap sign in on the offline notice
+    Then the offline notice is displayed
+    When I go back online
+    Then the offline notice is hidden
+    And the sign-in controls are displayed

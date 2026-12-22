@@ -51,6 +51,10 @@ When('I submit the sign-in form', async () => {
     await signInPage.submitSignInForm();
 });
 
+When('I tap sign in on the offline notice', async () => {
+    await signInPage.tapOfflineNoticeSignIn();
+});
+
 When('I scroll the create account instructions into view', async () => {
     await signInPage.scrollUntilDisplayed(signInPage.vesselOwnerInstructions);
 });
@@ -124,4 +128,12 @@ Then('a sign-in error containing {string} is displayed', async (text: string) =>
 Then('the offline notice is displayed', async () => {
     await expect(signInPage.offlineNoticeTitle).toBeDisplayed();
     await expect(signInPage.offlineNoticeMessage).toBeDisplayed();
+});
+
+Then('the offline notice is hidden', async () => {
+    await signInPage.offlineNoticeTitle.waitForDisplayed({
+        timeout: 30000,
+        reverse: true,
+        timeoutMsg: 'Offline notice was still displayed 30s after going back online',
+    });
 });

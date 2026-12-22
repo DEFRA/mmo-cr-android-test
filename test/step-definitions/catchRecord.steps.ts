@@ -156,13 +156,11 @@ When(
 
 When('I select a catch area from the map', async function (this: CatchRecordWorld) {
     await catchAreaPage.heading.waitForDisplayed();
-    await catchAreaPage.selectLocation();
-    const areaCode = await catchAreaPage.getSelectedAreaCode();
+    const areaCode = await catchAreaPage.selectLocationAndContinue();
     this.selectedMapAreaCode = areaCode;
     if (areaCode) {
         updateCurrentCatchEntry(this.expectedPdfData, { area: areaCode });
     }
-    await catchAreaPage.saveAndContinue();
 });
 
 Then('the catch area map is displayed', async () => {

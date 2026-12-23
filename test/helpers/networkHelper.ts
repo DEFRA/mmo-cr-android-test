@@ -11,10 +11,11 @@ export class NetworkHelper {
     }
 
     private static async setBrowserStackNetwork(networkProfile: BrowserStackNetworkProfile) {
-        const { BROWSERSTACK_USERNAME: user, BROWSERSTACK_KEY: key } = process.env;
+        // Credentials resolved by the BrowserStack config (accepts both CDP secret naming conventions).
+        const { user, key } = driver.options;
         if (!user || !key) {
             throw new Error(
-                'BROWSERSTACK_USERNAME and BROWSERSTACK_KEY must be set to change the network',
+                'BrowserStack credentials (BROWSERSTACK_USERNAME/BROWSERSTACK_USER and BROWSERSTACK_KEY/BROWSERSTACK_ACCESS_KEY) must be set to change the network',
             );
         }
         const response = await fetch(

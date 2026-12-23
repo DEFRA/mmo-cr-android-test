@@ -14,11 +14,7 @@ import tripStartDatePage from '../page-objects/trip/tripStartDatePage';
 import tripTodayPage from '../page-objects/trip/tripTodayPage';
 import { logInfo } from '../common/logger';
 import { formatDate, formatDisplayDate } from '../common/dateHelper';
-import {
-    createExpectedPdfData,
-    formatPdfDate,
-    updateCurrentCatchEntry,
-} from '../helpers/pdfContentValidator';
+import { createExpectedPdfData, updateCurrentCatchEntry } from '../helpers/pdfContentValidator';
 import type { CatchRecordWorld } from '../support/world';
 
 function dateFromPhrase(phrase: string) {
@@ -61,12 +57,13 @@ Given('I have reached the catch area screen', async function (this: CatchRecordW
 When('I select vessel {string}', async function (this: CatchRecordWorld, vessel: string) {
     await androidFlowNavigator.selectVessel(vessel);
     this.expectedPdfData = {
+        departurePort: '',
+        returnPort: '',
+        departureDate: '',
+        returnDate: '',
+        catchEntries: [],
+        ...this.expectedPdfData,
         vessel,
-        departurePort: this.expectedPdfData?.departurePort ?? '',
-        returnPort: this.expectedPdfData?.returnPort ?? '',
-        departureDate: this.expectedPdfData?.departureDate ?? '',
-        returnDate: this.expectedPdfData?.returnDate ?? '',
-        catchEntries: this.expectedPdfData?.catchEntries ?? [],
     };
 });
 
@@ -86,20 +83,20 @@ When(
             await tripEndDatePage.heading.waitForDisplayed();
         }
         const page = bound === 'start' ? tripStartDatePage : tripEndDatePage;
-        if (tryOnly && when.includes('from today')) {
-            const accepted = await page.tryEnterDate(day, month, year);
-            this.dateRejectedByPicker = !accepted;
-            if (accepted) {
-                await page.saveAndContinue();
-            }
+        if (!tryOnly) {
+            await page.enterDateAndContinue(day, month, year);
             return;
         }
-        if (tryOnly) {
-            await page.enterDate(day, month, year);
-            await page.saveAndContinue();
+        if (when.includes('from today')) {
+            const accepted = await page.tryEnterDate(day, month, year);
+            this.dateRejectedByPicker = !accepted;
+            if (!accepted) {
+                return;
+            }
         } else {
-            await page.enterDateAndContinue(day, month, year);
+            await page.enterDate(day, month, year);
         }
+        await page.saveAndContinue();
     },
 );
 
@@ -117,7 +114,7 @@ Then(
 When('I select a trip for today', async function (this: CatchRecordWorld) {
     await androidFlowNavigator.selectTripDates(true);
     if (this.expectedPdfData) {
-        const today = formatPdfDate();
+        const today = formatDisplayDate();
         this.expectedPdfData.departureDate = today;
         this.expectedPdfData.returnDate = today;
     }
@@ -181,13 +178,9 @@ When(
     'I select species with the following weights:',
     async function (this: CatchRecordWorld, table: DataTable) {
         const rows = table.hashes();
-        if (rows.length !== 1) {
+        const [row] = rows;
+        if (rows.length !== 1 || !row) {
             throw new Error(`Expected one species weights row, received ${rows.length}`);
-        }
-
-        const row = rows[0];
-        if (!row) {
-            throw new Error('Species weights table must include one data row');
         }
 
         const { species, retained, 'below minimum': belowMin, discarded } = row;

@@ -71,11 +71,7 @@ export class BasePage {
     }
 
     protected async tap(element: ChainablePromiseElement, scroll = false) {
-        if (scroll) {
-            if (!(await this.scrollUntilDisplayed(element))) {
-                await element.waitForDisplayed();
-            }
-        } else {
+        if (!scroll || !(await this.scrollUntilDisplayed(element))) {
             await element.waitForDisplayed();
         }
         await element.click();

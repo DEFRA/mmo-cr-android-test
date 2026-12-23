@@ -108,21 +108,13 @@ export class PdfDownloadHelper {
         timeout = 20000,
     ): Promise<DownloadedPdf> {
         logStep(`Verifying PDF file downloaded to ${ANDROID_DOWNLOADS_DIR}`);
-        let downloadedPdf: DownloadedPdf | undefined;
-
         const matchesCandidate = (name: string) =>
             !previousFiles.has(name) && (!expectedReference || name.includes(expectedReference));
 
-        await driver.waitUntil(
+        const downloadedPdf = await driver.waitUntil(
             async () => {
                 const base64Zip = await driver.pullFolder(ANDROID_DOWNLOADS_DIR);
-                const pdfs = extractPdfsFromZip(base64Zip, matchesCandidate);
-                const newValidPdf = pdfs.find(isValidPdf);
-                if (newValidPdf) {
-                    downloadedPdf = newValidPdf;
-                    return true;
-                }
-                return false;
+                return extractPdfsFromZip(base64Zip, matchesCandidate).find(isValidPdf);
             },
             {
                 timeout,
@@ -130,10 +122,6 @@ export class PdfDownloadHelper {
                 timeoutMsg: `No valid new PDF file${expectedReference ? ` for ${expectedReference}` : ''} found in ${ANDROID_DOWNLOADS_DIR}`,
             },
         );
-
-        if (!downloadedPdf) {
-            throw new Error(`No valid PDF found in ${ANDROID_DOWNLOADS_DIR}`);
-        }
 
         logInfo(
             `Verified downloaded PDF: ${downloadedPdf.name} (${downloadedPdf.content.length} bytes)`,

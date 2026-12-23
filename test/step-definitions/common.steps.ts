@@ -9,15 +9,17 @@ import { textContainingAnyOf } from '../helpers/locators';
 import { pageHeading, type PageName } from '../support/pages';
 import { logStep } from '../common/logger';
 
-Given('I am signed in', async () => {
+// Waits for whichever of the sign-in or home screens appears first, checking `first` before the other.
+async function waitForAuthScreen(first: 'home' | 'signIn'): Promise<'home' | 'signIn'> {
+    const headings = { home: () => homePage.heading, signIn: () => signInPage.heading };
+    const order = first === 'home' ? (['home', 'signIn'] as const) : (['signIn', 'home'] as const);
     let polls = 0;
-    const screen = await browser.waitUntil(
+    return browser.waitUntil(
         async () => {
-            if (await homePage.heading.isDisplayed()) {
-                return 'home' as const;
-            }
-            if (await signInPage.heading.isDisplayed()) {
-                return 'signIn' as const;
+            for (const screen of order) {
+                if (await headings[screen]().isDisplayed()) {
+                    return screen;
+                }
             }
             polls += 1;
             if (polls === 2) {
@@ -30,8 +32,10 @@ Given('I am signed in', async () => {
             timeoutMsg: 'Neither the home screen nor the sign-in screen was displayed.',
         },
     );
+}
 
-    if (screen === 'signIn') {
+Given('I am signed in', async () => {
+    if ((await waitForAuthScreen('home')) === 'signIn') {
         const { email, password } = getAndroidTestCredentials();
         await signInPage.signIn(email, password);
         await homePage.heading.waitForDisplayed({ timeout: 30000 });
@@ -39,28 +43,7 @@ Given('I am signed in', async () => {
 });
 
 Given('I am on the sign in screen', async () => {
-    let polls = 0;
-    const screen = await browser.waitUntil(
-        async () => {
-            if (await signInPage.heading.isDisplayed()) {
-                return 'signIn' as const;
-            }
-            if (await homePage.heading.isDisplayed()) {
-                return 'home' as const;
-            }
-            polls += 1;
-            if (polls === 2) {
-                await basePage.scrollToTop();
-            }
-            return false;
-        },
-        {
-            timeout: 15000,
-            timeoutMsg: 'Neither the home screen nor the sign-in screen was displayed.',
-        },
-    );
-
-    if (screen === 'home') {
+    if ((await waitForAuthScreen('signIn')) === 'home') {
         await settingsPage.signOut();
         await signInPage.heading.waitForDisplayed({ timeout: 30000 });
     }

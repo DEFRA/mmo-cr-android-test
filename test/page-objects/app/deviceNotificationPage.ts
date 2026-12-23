@@ -68,15 +68,12 @@ export class DeviceNotificationPage extends BasePage {
         });
     }
 
+    private async visibleSubmissionNotificationTitles() {
+        return this.allSubmissionNotificationTitles.filter((element) => element.isDisplayed());
+    }
+
     async countVisibleSubmissionNotifications(): Promise<number> {
-        const elements = await this.allSubmissionNotificationTitles;
-        let visibleCount = 0;
-        for (const element of elements) {
-            if (await element.isDisplayed()) {
-                visibleCount += 1;
-            }
-        }
-        return visibleCount;
+        return (await this.visibleSubmissionNotificationTitles()).length;
     }
 
     async waitForSubmissionNotification(kind: NotificationKind, timeout = 30000) {
@@ -136,18 +133,11 @@ export class DeviceNotificationPage extends BasePage {
                 return;
             }
             for (let attempt = 0; attempt < 5; attempt++) {
-                const elements = await this.allSubmissionNotificationTitles;
-                let dismissed = false;
-                for (const element of elements) {
-                    if (await element.isDisplayed()) {
-                        await this.dismissBySwipe(element);
-                        dismissed = true;
-                        break;
-                    }
-                }
-                if (!dismissed) {
+                const [visible] = await this.visibleSubmissionNotificationTitles();
+                if (!visible) {
                     break;
                 }
+                await this.dismissBySwipe(visible);
             }
         } finally {
             await this.closeShade();

@@ -11,6 +11,10 @@ const execFileAsync = promisify(execFile);
 
 const VERIFICATION_SENDER = 'account-security-noreply@accountprotection.microsoft.com';
 
+function errorMessage(err: unknown): string {
+    return err instanceof Error ? err.message : String(err);
+}
+
 function extractVerificationCode(body: string): string | null {
     const labeled = body.match(/Account verification code:\s*([0-9]{6,10})/i);
     if (labeled?.[1]) {
@@ -168,8 +172,7 @@ async function fetchLatestResetCodeOnce(sinceMs?: number): Promise<string> {
         try {
             return await runImapSession(gmailUser, gmailAppPassword, sinceMs);
         } catch (err) {
-            const reason = err instanceof Error ? err.message : String(err);
-            logInfo(`IMAP fetch failed (${reason}); falling back to gmail CLI`);
+            logInfo(`IMAP fetch failed (${errorMessage(err)}); falling back to gmail CLI`);
         }
     }
 
@@ -178,7 +181,7 @@ async function fetchLatestResetCodeOnce(sinceMs?: number): Promise<string> {
 }
 
 function isNonRetryableAuthError(err: unknown): boolean {
-    const message = err instanceof Error ? err.message : String(err);
+    const message = errorMessage(err);
     const code = err instanceof Error && 'code' in err ? String(err.code) : '';
     return (
         code === 'ENOENT' ||
@@ -208,24 +211,23 @@ export async function getLatestResetCode(
         } catch (err) {
             lastError = err;
             if (isNonRetryableAuthError(err)) {
-                const reason = err instanceof Error ? err.message : String(err);
-                throw new Error(`Gmail authentication/CLI error: ${reason}`, { cause: err });
+                throw new Error(`Gmail authentication/CLI error: ${errorMessage(err)}`, {
+                    cause: err,
+                });
             }
             const remainingMs = deadline - Date.now();
             if (remainingMs <= 0) {
                 break;
             }
             const waitMs = Math.min(intervalMs, remainingMs);
-            const reason = err instanceof Error ? err.message : String(err);
             logInfo(
-                `Reset code not ready yet (${reason}); retrying in ${Math.ceil(waitMs / 1000)}s`,
+                `Reset code not ready yet (${errorMessage(err)}); retrying in ${Math.ceil(waitMs / 1000)}s`,
             );
             await sleep(waitMs);
         }
     } while (Date.now() < deadline);
 
-    const reason = lastError instanceof Error ? lastError.message : String(lastError);
     throw new Error(
-        `Timed out after ${timeoutMs / 1000}s waiting for reset code from Gmail: ${reason}`,
+        `Timed out after ${timeoutMs / 1000}s waiting for reset code from Gmail: ${errorMessage(lastError)}`,
     );
 }

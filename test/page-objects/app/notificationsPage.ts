@@ -2,6 +2,11 @@ import { BasePage } from '../base/basePage';
 import { logStep } from '../../common/logger';
 import { clickableWithText, headingWithText, textContainingAnyOf, textViewWithText, xpathLiteral } from '../../helpers/locators';
 
+// Notification cards are non-clickable, screen-reader-focusable Views; Back, CYM and the
+// bottom bar tabs are clickable, so they are excluded.
+const NOTIFICATION_CARD_XPATH =
+    '//android.view.View[@screen-reader-focusable="true" and @clickable="false"]';
+
 // In-app Notifications tab (not the Android system shade; see deviceNotificationPage).
 export class NotificationsPage extends BasePage {
     get heading() {
@@ -19,19 +24,13 @@ export class NotificationsPage extends BasePage {
         return clickableWithText('Notifications');
     }
 
-    // Notification cards are non-clickable, screen-reader-focusable Views; Back, CYM and the
-    // bottom bar tabs are clickable, so they are excluded.
     get notificationCards() {
-        return $$(
-            '//android.view.View[@screen-reader-focusable="true" and @clickable="false"][.//android.widget.TextView]',
-        );
+        return $$(`${NOTIFICATION_CARD_XPATH}[.//android.widget.TextView]`);
     }
 
     // Card containing a TextView with the given text, e.g. "Connection restored".
     notificationWithText(text: string) {
-        return $(
-            `//android.view.View[@screen-reader-focusable="true" and @clickable="false"][.//android.widget.TextView[@text=${xpathLiteral(text)}]]`,
-        );
+        return $(`${NOTIFICATION_CARD_XPATH}[.//android.widget.TextView[@text=${xpathLiteral(text)}]]`);
     }
 
     get recordSubmittedNotification() {

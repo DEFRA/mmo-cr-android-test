@@ -1,6 +1,15 @@
 import { BasePage } from '../base/basePage';
 import { logStep } from '../../common/logger';
-import { anyOf, buttonWithContentDescContaining, buttonXPath, checkableWithText, clickableWithText, containsAny, textViewWithText, textViewXPath, xpathLiteral } from '../../helpers/locators';
+import {
+    anyOf,
+    buttonWithContentDescContaining,
+    buttonXPath,
+    checkableWithText,
+    clickableWithText,
+    containsAny,
+    textViewWithText,
+    textViewWithTextXPath,
+} from '../../helpers/locators';
 
 export class HomePage extends BasePage {
     get heading() {
@@ -16,7 +25,7 @@ export class HomePage extends BasePage {
     recordWithStatus(status: string) {
         return anyOf(
             buttonXPath(containsAny([`, ${status}, `], '@content-desc')),
-            `//android.widget.HorizontalScrollView${textViewXPath(`@text=${xpathLiteral(status)}`)}`,
+            `//android.widget.HorizontalScrollView${textViewWithTextXPath(status)}`,
         );
     }
 

@@ -1,5 +1,6 @@
 import { BasePage } from './basePage';
 import { logStep } from '../../common/logger';
+import { clickableXPath, xpathLiteral } from '../../helpers/locators';
 
 export abstract class BaseDatePage extends BasePage {
     async enterDay(day: string) {
@@ -41,9 +42,7 @@ export abstract class BaseDatePage extends BasePage {
 
     override get saveAndContinueButton() {
         // Target the last button in case the outgoing date screen is still in the view hierarchy.
-        return $(
-            '(//android.view.View[@clickable="true"][.//android.widget.TextView[@text="Save and continue"]])[last()]',
-        );
+        return $(`(${clickableXPath('Save and continue')})[last()]`);
     }
 
     // Each wheel is exposed as a SeekBar, so its value is set directly rather than swiped.
@@ -55,7 +54,9 @@ export abstract class BaseDatePage extends BasePage {
         }
 
         // Target the last wheel in case the outgoing date screen is still in the view hierarchy.
-        const picker = $(`(//android.widget.SeekBar[@content-desc="${label}"])[last()]`);
+        const picker = $(
+            `(//android.widget.SeekBar[@content-desc=${xpathLiteral(label)}])[last()]`,
+        );
         await picker.waitForDisplayed();
         await picker.setValue(String(target));
 

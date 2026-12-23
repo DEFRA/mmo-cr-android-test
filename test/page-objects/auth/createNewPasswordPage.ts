@@ -5,9 +5,12 @@ import {
     buttonXPath,
     clickableWithText,
     containsAny,
+    editTextWithLabel,
     headingWithText,
     invalidFieldXPath,
+    textOrDescContaining,
     textViewXPath,
+    viewWithTextXPath,
     xpathLiteral,
 } from '../../helpers/locators';
 
@@ -18,15 +21,7 @@ export class CreateNewPasswordPage extends BasePage {
     }
 
     get passwordGuidance() {
-        return $(
-            '//*[contains(@text, "at least 8 characters") or contains(@content-desc, "at least 8 characters")]',
-        );
-    }
-
-    private passwordField(label: string) {
-        return $(
-            `//android.widget.EditText[.//android.view.View[starts-with(@content-desc, ${xpathLiteral(label)})]]`,
-        );
+        return textOrDescContaining('at least 8 characters');
     }
 
     private toggleButton(
@@ -34,16 +29,16 @@ export class CreateNewPasswordPage extends BasePage {
         action: 'Show' | 'Hide',
     ) {
         return $(
-            `//android.view.View[@clickable="true"][.//android.view.View[@content-desc=${xpathLiteral(`${action} ${target}`)}] and .//android.widget.TextView[@text=${xpathLiteral(action)}]]`,
+            `${viewWithTextXPath('@clickable="true"', action)}[.//android.view.View[@content-desc=${xpathLiteral(`${action} ${target}`)}]]`,
         );
     }
 
     get newPasswordField() {
-        return this.passwordField('New password');
+        return editTextWithLabel('New password', 'prefix');
     }
 
     get confirmNewPasswordField() {
-        return this.passwordField('Confirm new password');
+        return editTextWithLabel('Confirm new password', 'prefix');
     }
 
     newPasswordToggle(action: 'Show' | 'Hide') {

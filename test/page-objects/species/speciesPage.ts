@@ -1,6 +1,6 @@
 import { BaseSearchPage } from '../base/baseSearchPage';
 import { logStep, logWarn } from '../../common/logger';
-import { headingContaining, textViewWithText, xpathLiteral } from '../../helpers/locators';
+import { headingContaining, selectableWithText, textViewWithText } from '../../helpers/locators';
 
 export class SpeciesPage extends BaseSearchPage {
     protected override readonly waitForSuggestions = false;
@@ -15,9 +15,7 @@ export class SpeciesPage extends BaseSearchPage {
     }
 
     searchResult(speciesName: string) {
-        return $(
-            `//android.view.View[@clickable="true" or @checkable="true"][.//android.widget.TextView[@text=${xpathLiteral(speciesName)}]]`,
-        );
+        return selectableWithText(speciesName);
     }
 
     async searchSelectAndContinueWithFallback(

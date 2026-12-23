@@ -1,5 +1,5 @@
 import { BaseSearchPage } from '../base/baseSearchPage';
-import { headingWithText, xpathLiteral } from '../../helpers/locators';
+import { headingWithText, selectableWithText } from '../../helpers/locators';
 
 export class GearPage extends BaseSearchPage {
     get heading() {
@@ -7,9 +7,7 @@ export class GearPage extends BaseSearchPage {
     }
 
     searchResult(gearName: string) {
-        return $(
-            `//android.view.View[@clickable="true" or @checkable="true"][.//android.widget.TextView[contains(@text, ${xpathLiteral(gearName)})]]`,
-        );
+        return selectableWithText(gearName, 'partial');
     }
 }
 

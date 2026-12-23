@@ -5,6 +5,8 @@ import {
     buttonXPath,
     clickableWithText,
     containsAny,
+    editTextWithLabel,
+    headingWithText,
     invalidFieldXPath,
     textViewWithText,
 } from '../../helpers/locators';
@@ -12,9 +14,7 @@ import {
 // Live-verified against emulator-5554 via Appium UI hierarchy (except inlineValidationError).
 export class EnterResetCodePage extends BasePage {
     get heading() {
-        return $(
-            '//android.widget.TextView[normalize-space(@text)="Enter your reset code" and @heading="true"]',
-        );
+        return headingWithText('Enter your reset code', 'normalized');
     }
 
     get checkEmailConfirmation() {
@@ -26,7 +26,7 @@ export class EnterResetCodePage extends BasePage {
     }
 
     get resetCodeField() {
-        return $('//android.widget.EditText[.//android.view.View[@content-desc="Reset code"]]');
+        return editTextWithLabel('Reset code');
     }
 
     get continueButton() {

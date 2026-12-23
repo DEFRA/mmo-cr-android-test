@@ -1,5 +1,10 @@
 import { logError, logInfo, logStep, logWarn } from '../../common/logger';
-import { clickableWithText, textContainingAnyOf, textViewWithText } from '../../helpers/locators';
+import {
+    buttonXPath,
+    clickableWithText,
+    textContainingAnyOf,
+    textViewWithText,
+} from '../../helpers/locators';
 
 export class BasePage {
     protected readonly appId = process.env.ANDROID_APP_ID ?? 'mmo.catchrecording.android';
@@ -245,9 +250,7 @@ export class BasePage {
     }
 
     get systemSaveButton() {
-        return $(
-            '//android.widget.Button[@text="SAVE" or @text="Save" or @resource-id="android:id/button1"]',
-        );
+        return $(buttonXPath('@text="SAVE" or @text="Save" or @resource-id="android:id/button1"'));
     }
 
     async clickDownloadPdf() {

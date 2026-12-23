@@ -5,6 +5,8 @@ import {
     buttonXPath,
     clickableWithText,
     containsAny,
+    editText,
+    headingWithText,
     invalidFieldXPath,
     textContainingAnyOf,
     textViewWithText,
@@ -13,9 +15,7 @@ import {
 // Live-verified against emulator-5554 via Appium UI hierarchy.
 export class ResetPasswordPage extends BasePage {
     get heading() {
-        return $(
-            '//android.widget.TextView[normalize-space(@text)="Reset your password" and @heading="true"]',
-        );
+        return headingWithText('Reset your password', 'normalized');
     }
 
     get guidance() {
@@ -23,7 +23,7 @@ export class ResetPasswordPage extends BasePage {
     }
 
     get emailField() {
-        return $('//android.widget.EditText');
+        return editText();
     }
 
     get sendResetCodeButton() {

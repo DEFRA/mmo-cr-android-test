@@ -5,8 +5,9 @@ import {
     clickableWithText,
     headingWithText,
     textContainingAnyOf,
+    TEXT_VIEW,
     textViewWithText,
-    xpathLiteral,
+    textViewWithTextXPath,
 } from '../../helpers/locators';
 
 export class CatchRecordSummaryPage extends BasePage {
@@ -19,9 +20,7 @@ export class CatchRecordSummaryPage extends BasePage {
     }
 
     fieldValue(label: string) {
-        return $(
-            `//android.widget.TextView[@text=${xpathLiteral(label)}]/following-sibling::android.widget.TextView[1]`,
-        );
+        return $(`${textViewWithTextXPath(label)}/following-sibling::${TEXT_VIEW}[1]`);
     }
 
     changeLink(rowLabel: string) {

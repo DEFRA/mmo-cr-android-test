@@ -1,6 +1,6 @@
 import { BasePage } from '../base/basePage';
 import { logStep } from '../../common/logger';
-import { checkableWithText, headingWithText } from '../../helpers/locators';
+import { checkableWithText, editText, headingWithText } from '../../helpers/locators';
 
 export class SelectedGearsPage extends BasePage {
     get heading() {
@@ -12,7 +12,7 @@ export class SelectedGearsPage extends BasePage {
     }
 
     get shotsField() {
-        return $('//android.widget.EditText');
+        return editText();
     }
 
     async selectGearCheckbox(gearName: string) {

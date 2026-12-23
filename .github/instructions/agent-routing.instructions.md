@@ -43,23 +43,28 @@ Single source of truth for both custom agents (`.github/agents/*.agent.md`), whi
 
 Import and call directly (`import { headingWithText } from '../../helpers/locators'`, not `this.`). They escape quotes with `xpathLiteral()`; never hand-write an XPath a helper covers, and never use raw `$('...')` in step definitions.
 
-| Element                                                 | Write                                                                     |
-| ------------------------------------------------------- | ------------------------------------------------------------------------- |
-| Heading (`heading="true"`) — exact / partial            | `headingWithText('...')` / `headingContaining('...')`                     |
-| Heading — any of several (copy varies by state)         | `headingWithAnyText([...])` (exact) / `headingContainingAnyOf([...])`     |
-| `TextView` — exact / prefix                             | `textViewWithText('...')` / `textViewStartingWith('...')`                 |
-| `TextView` containing any of several strings            | `textContainingAnyOf([...])` (list: `textsContainingAnyOf`)               |
-| Clickable `View` containing text (buttons, links, rows) | `clickableWithText('...')`                                                |
-| Checkable `View` containing text (radio, checkbox)      | `checkableWithText('...')`                                                |
-| `Button` by `@text`                                     | `buttonWithText('...')`                                                   |
-| `Button` by `content-desc` — exact / partial            | `buttonWithContentDesc('...')` / `buttonWithContentDescContaining('...')` |
-| Union, e.g. error-summary `Button` or invalid field     | `anyOf(buttonXPath(containsAny([...])), invalidFieldXPath)`               |
+| Element                                                 | Write                                                                                       |
+| ------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| Heading (`heading="true"`) — exact / partial            | `headingWithText('...')` (whitespace-tolerant: `'normalized'`) / `headingContaining('...')` |
+| Heading — any of several (copy varies by state)         | `headingWithAnyText([...])` (exact) / `headingContainingAnyOf([...])`                       |
+| `TextView` — exact / prefix                             | `textViewWithText('...')` / `textViewStartingWith('...')`                                   |
+| `TextView` containing any of several strings            | `textContainingAnyOf([...])` (list: `textsContainingAnyOf`)                                 |
+| Clickable `View` containing text (buttons, links, rows) | `clickableWithText('...')`                                                                  |
+| Checkable `View` containing text (radio, checkbox)      | `checkableWithText('...')` (prefix: `checkableWithText('...', 'prefix')`)                   |
+| Clickable-or-checkable row (search results)             | `selectableWithText('...')` (substring: `'partial'`)                                        |
+| `EditText` labelled by a child `content-desc`           | `editTextWithLabel('...'[, 'prefix'])` / `editTextWithLabelContainingAnyOf([...])`          |
+| Unlabelled `EditText` — first / filtered / nth / all    | `editText()` / `editText('@password="true"')` / `nthEditText(n)` / `editTexts()`            |
+| Any element whose text or `content-desc` contains text  | `textOrDescContaining('...')`                                                               |
+| `Button` by `@text`                                     | `buttonWithText('...')`                                                                     |
+| `Button` by `content-desc` — exact / partial            | `buttonWithContentDesc('...')` / `buttonWithContentDescContaining('...')`                   |
+| Composite XPath (sibling, nested card, custom state)    | `textViewWithTextXPath('...')`, `viewWithTextXPath(state, '...')`, `TEXT_VIEW`              |
+| Union, e.g. error-summary `Button` or invalid field     | `anyOf(buttonXPath(containsAny([...])), invalidFieldXPath)`                                 |
 
 If a pattern recurs and no helper fits, add one to `locators.ts`. Otherwise, in order:
 
 1. Stable non-empty `content-desc`: `$('~<content-desc>')`.
 2. Meaningful `resource-id`: `$('//*[@resource-id="<pkg>:id/<name>"]')`.
-3. XPath built with `textViewXPath()` / `buttonXPath()` / `xpathLiteral(value)`, or `//android.widget.EditText` (narrow by label/order only if several); comment dynamic text with an example value. Avoid `/hierarchy/...`, `@bounds`, `@index`, `@drawing-order`; if unavoidable, add `// unverified: brittle selector — confirm a stable id`.
+3. XPath built with `textViewXPath()` / `buttonXPath()` / `editTextXPath()` / `xpathLiteral(value)`; comment dynamic text with an example value. Avoid `/hierarchy/...`, `@bounds`, `@index`, `@drawing-order`; if unavoidable, add `// unverified: brittle selector — confirm a stable id`.
 
 ### Live MCP grounding (`appium-mcp` / `wdio-mcp`)
 

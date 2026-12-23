@@ -1,6 +1,13 @@
 import { BasePage } from '../base/basePage';
 import { logStep } from '../../common/logger';
-import { headingContaining } from '../../helpers/locators';
+import {
+    editText,
+    editTexts,
+    editTextWithLabel,
+    editTextWithLabelContainingAnyOf,
+    headingContaining,
+    nthEditText,
+} from '../../helpers/locators';
 
 export class GearMeasurementPage extends BasePage {
     get heading() {
@@ -8,21 +15,19 @@ export class GearMeasurementPage extends BasePage {
     }
 
     get meshSizeField() {
-        return $('//android.widget.EditText[.//android.view.View[@content-desc="Mesh size (mm)"]]');
+        return editTextWithLabel('Mesh size (mm)');
     }
 
     get shotsField() {
-        return $(
-            '//android.widget.EditText[.//android.view.View[contains(@content-desc, "shot on the trip") or contains(@content-desc, "shot on trip")]]',
-        );
+        return editTextWithLabelContainingAnyOf(['shot on the trip', 'shot on trip']);
     }
 
     get allFields() {
-        return $$('//android.widget.EditText');
+        return editTexts();
     }
 
     get firstField() {
-        return $('//android.widget.EditText');
+        return editText();
     }
 
     async enterMeshSize(size: string | number) {
@@ -40,7 +45,7 @@ export class GearMeasurementPage extends BasePage {
     private async fillDisplayedEmptyFields(fallbackValue: string) {
         const count = await this.allFields.length;
         for (let i = 0; i < count; i++) {
-            const getField = () => $(`(//android.widget.EditText)[${i + 1}]`);
+            const getField = () => nthEditText(i + 1);
             const field = getField();
             if ((await field.isDisplayed()) && (await field.getText()) === '') {
                 await this.setFieldValue(getField, fallbackValue);

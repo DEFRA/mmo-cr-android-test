@@ -3,8 +3,8 @@ import { logStep } from '../../common/logger';
 import {
     buttonWithText,
     checkableWithText,
+    editTextWithLabel,
     headingContaining,
-    xpathLiteral,
 } from '../../helpers/locators';
 
 export class SelectedSpeciesPage extends BasePage {
@@ -16,22 +16,16 @@ export class SelectedSpeciesPage extends BasePage {
         return checkableWithText(speciesName);
     }
 
-    private weightField(label: string) {
-        return $(
-            `//android.widget.EditText[.//android.view.View[@content-desc=${xpathLiteral(label)}]]`,
-        );
-    }
-
     get retainedWeightField() {
-        return this.weightField('Weight above minimum size retained (kg)');
+        return editTextWithLabel('Weight above minimum size retained (kg)');
     }
 
     get belowMinWeightField() {
-        return this.weightField('Weight below minimum size retained (kg)');
+        return editTextWithLabel('Weight below minimum size retained (kg)');
     }
 
     get discardedWeightField() {
-        return this.weightField('Weight legally discarded (kg)');
+        return editTextWithLabel('Weight legally discarded (kg)');
     }
 
     get addBelowMinWeightButton() {

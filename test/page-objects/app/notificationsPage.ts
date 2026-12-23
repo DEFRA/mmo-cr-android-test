@@ -1,6 +1,13 @@
 import { BasePage } from '../base/basePage';
 import { logStep } from '../../common/logger';
-import { clickableWithText, headingWithText, textContainingAnyOf, textViewWithText, xpathLiteral } from '../../helpers/locators';
+import {
+    clickableWithText,
+    headingWithText,
+    textContainingAnyOf,
+    TEXT_VIEW,
+    textViewWithText,
+    textViewWithTextXPath,
+} from '../../helpers/locators';
 
 // Notification cards are non-clickable, screen-reader-focusable Views; Back, CYM and the
 // bottom bar tabs are clickable, so they are excluded.
@@ -25,12 +32,12 @@ export class NotificationsPage extends BasePage {
     }
 
     get notificationCards() {
-        return $$(`${NOTIFICATION_CARD_XPATH}[.//android.widget.TextView]`);
+        return $$(`${NOTIFICATION_CARD_XPATH}[.//${TEXT_VIEW}]`);
     }
 
     // Card containing a TextView with the given text, e.g. "Connection restored".
     notificationWithText(text: string) {
-        return $(`${NOTIFICATION_CARD_XPATH}[.//android.widget.TextView[@text=${xpathLiteral(text)}]]`);
+        return $(`${NOTIFICATION_CARD_XPATH}[.${textViewWithTextXPath(text)}]`);
     }
 
     get recordSubmittedNotification() {

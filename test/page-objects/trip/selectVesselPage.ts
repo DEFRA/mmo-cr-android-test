@@ -1,7 +1,7 @@
 import { BasePage } from '../base/basePage';
 import { logStep } from '../../common/logger';
 import tripTodayPage from './tripTodayPage';
-import { headingWithText, xpathLiteral } from '../../helpers/locators';
+import { checkableWithText, headingWithText } from '../../helpers/locators';
 
 export class SelectVesselPage extends BasePage {
     get heading() {
@@ -9,9 +9,7 @@ export class SelectVesselPage extends BasePage {
     }
 
     vesselOption(vesselName: string) {
-        return $(
-            `//android.view.View[@checkable="true"][.//android.widget.TextView[starts-with(@text, ${xpathLiteral(vesselName)})]]`,
-        );
+        return checkableWithText(vesselName, 'prefix');
     }
 
     async selectVessel(vesselName: string) {

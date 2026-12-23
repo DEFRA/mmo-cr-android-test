@@ -14,8 +14,8 @@ The XML may be the whole request (pasted, attached, or passed as a subagent prom
 
 ## Jetpack Compose quirks
 
-- `EditText` `content-desc` can include inline guidance (`"New password. Your password must be at least 8 characters"`): match with `starts-with(@content-desc, ...)` / `contains(...)`, not equality.
-- Guidance text may exist only in `@content-desc`, not `TextView[@text]`.
+- `EditText` `content-desc` can include inline guidance (`"New password. Your password must be at least 8 characters"`): match with `editTextWithLabel('...', 'prefix')` / `editTextWithLabelContainingAnyOf([...])`, not exact equality.
+- Guidance text may exist only in `@content-desc`, not `TextView[@text]`: use `textOrDescContaining('...')`.
 - `Show`/`Hide` password toggles are sibling clickable `View`s outside the `EditText`.
 - Inputs that recompose on focus/clear: set via `this.setFieldValue(() => this.field, value)`.
 - Off-screen elements: `this.scrollUntilDisplayed(el)`.

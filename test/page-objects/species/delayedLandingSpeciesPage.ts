@@ -1,6 +1,6 @@
 import { BasePage } from '../base/basePage';
 import { logStep } from '../../common/logger';
-import { checkableWithText, headingWithText } from '../../helpers/locators';
+import { checkableWithText, editText, headingWithText } from '../../helpers/locators';
 
 export class DelayedLandingSpeciesPage extends BasePage {
     get heading() {
@@ -16,7 +16,7 @@ export class DelayedLandingSpeciesPage extends BasePage {
     }
 
     get weightField() {
-        return $('//android.widget.EditText');
+        return editText();
     }
 
     async selectSpecies(speciesName?: string) {

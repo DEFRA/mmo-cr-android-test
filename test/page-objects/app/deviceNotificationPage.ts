@@ -1,6 +1,12 @@
 import { BasePage } from '../base/basePage';
 import { logStep } from '../../common/logger';
-import { anyOf, buttonXPath, textContainingAnyOf, textViewXPath, textsContainingAnyOf } from '../../helpers/locators';
+import {
+    anyOf,
+    buttonXPath,
+    textContainingAnyOf,
+    textViewXPath,
+    textsContainingAnyOf,
+} from '../../helpers/locators';
 
 export type NotificationKind = 'single' | 'multiple';
 

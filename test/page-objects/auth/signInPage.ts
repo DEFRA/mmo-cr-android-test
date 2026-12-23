@@ -3,10 +3,11 @@ import { logStep } from '../../common/logger';
 import {
     buttonWithText,
     clickableWithText,
+    editText,
     headingWithText,
     textContainingAnyOf,
+    textOrDescContaining,
     textViewWithText,
-    xpathLiteral,
 } from '../../helpers/locators';
 
 // Live-verified against emulator-5554 via Appium UI hierarchy.
@@ -20,19 +21,19 @@ export class SignInPage extends BasePage {
     }
 
     get emailLabel() {
-        return $('//android.view.View[@content-desc="Email address"]');
+        return $('~Email address');
     }
 
     get passwordLabel() {
-        return $('//android.view.View[@content-desc="Password"]');
+        return $('~Password');
     }
 
     get emailField() {
-        return $('//android.widget.EditText[@password="false"]');
+        return editText('@password="false"');
     }
 
     get passwordField() {
-        return $('//android.widget.EditText[@password="true"]');
+        return editText('@password="true"');
     }
 
     get signInButton() {
@@ -76,8 +77,7 @@ export class SignInPage extends BasePage {
     }
 
     errorContaining(text: string) {
-        const literal = xpathLiteral(text);
-        return $(`//*[contains(@text, ${literal}) or contains(@content-desc, ${literal})]`);
+        return textOrDescContaining(text);
     }
 
     async enterEmail(email: string) {

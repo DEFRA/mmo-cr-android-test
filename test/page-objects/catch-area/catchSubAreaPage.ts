@@ -1,6 +1,13 @@
 import { BasePage } from '../base/basePage';
 import { logStep } from '../../common/logger';
-import { checkableWithText, headingContaining, xpathLiteral } from '../../helpers/locators';
+import {
+    checkableWithText,
+    editText,
+    editTextXPath,
+    headingContaining,
+    TEXT_VIEW,
+    viewWithTextXPath,
+} from '../../helpers/locators';
 
 export class CatchSubAreaPage extends BasePage {
     get heading() {
@@ -24,20 +31,16 @@ export class CatchSubAreaPage extends BasePage {
     }
 
     get subAreaSearchField() {
-        return $('//android.widget.EditText');
+        return editText();
     }
 
     // Type-ahead results render inside the EditText as clickable rows holding the sub area code.
     get suggestions() {
-        return $$(
-            '//android.widget.EditText//android.view.View[@clickable="true"][./android.widget.TextView]',
-        );
+        return $$(`${editTextXPath()}//android.view.View[@clickable="true"][./${TEXT_VIEW}]`);
     }
 
     suggestion(areaCode: string) {
-        return $(
-            `//android.view.View[@clickable="true" and not(@checkable="true")][.//android.widget.TextView[@text=${xpathLiteral(areaCode)}]]`,
-        );
+        return $(viewWithTextXPath('@clickable="true" and not(@checkable="true")', areaCode));
     }
 
     async selectOther() {
@@ -64,7 +67,7 @@ export class CatchSubAreaPage extends BasePage {
     }
 
     private async textsOf(element: WebdriverIO.Element): Promise<string[]> {
-        return element.$$('android.widget.TextView').map((textView) => textView.getText());
+        return element.$$(TEXT_VIEW).map((textView) => textView.getText());
     }
 
     private async revealSuggestion(areaCode: string) {
@@ -107,9 +110,7 @@ export class CatchSubAreaPage extends BasePage {
         for (let attempt = 0; attempt < 2 && (await this.subAreaOptions.length) === 0; attempt++) {
             await this.swipeScreen('down');
         }
-        const codes = await this.subAreaOptions.map((option) =>
-            option.$('android.widget.TextView').getText(),
-        );
+        const codes = await this.subAreaOptions.map((option) => option.$(TEXT_VIEW).getText());
         return codes.filter((text) => text !== 'Other');
     }
 

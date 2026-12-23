@@ -107,14 +107,14 @@ CUCUMBER_TAGS='@catchRecord and not @offline' npm run test:android
 
 ### Environment variables
 
-| Variable                                                          | Purpose                                |
-| ----------------------------------------------------------------- | -------------------------------------- |
-| `ANDROID_TEST_EMAIL`, `ANDROID_TEST_PASSWORD`                     | Account used by `Given I am signed in` |
-| `ANDROID_DEVICE_NAME`, `ANDROID_PLATFORM_VERSION`, `ANDROID_UDID` | Optional device selection              |
-| `ANDROID_APP_ID`                                                  | Uninstalls this app before the run     |
-| `APPIUM_PORT`                                                     | Appium port (default `4723`)           |
-| `APPIUM_NO_RESET`, `APPIUM_FULL_RESET`                            | Appium reset behaviour                 |
-| `CUCUMBER_TAGS`                                                   | Tag expression to filter scenarios     |
+| Variable                                                          | Purpose                                                                             |
+| ----------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| `ANDROID_TEST_EMAIL`, `ANDROID_TEST_PASSWORD`                     | Account used by `Given I am signed in`                                              |
+| `ANDROID_DEVICE_NAME`, `ANDROID_PLATFORM_VERSION`, `ANDROID_UDID` | Optional device selection                                                           |
+| `ANDROID_APP_ID`                                                  | Uninstalls this app before the run; overrides the package detected from the session |
+| `APPIUM_PORT`                                                     | Appium port (default `4723`)                                                        |
+| `APPIUM_NO_RESET`, `APPIUM_FULL_RESET`                            | Appium reset behaviour                                                              |
+| `CUCUMBER_TAGS`                                                   | Tag expression to filter scenarios                                                  |
 
 ### Writing tests
 

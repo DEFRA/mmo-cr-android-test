@@ -8,3 +8,5 @@ allure-report
 logs
 app/**/*.apk
 app/**/*.aab
+.env
+.env.*

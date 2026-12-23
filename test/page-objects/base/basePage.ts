@@ -6,8 +6,33 @@ import {
     textViewWithText,
 } from '../../helpers/locators';
 
+const defaultAppId = 'mmo.catchrecording.android';
+let resolvedAppId: string | undefined;
+
+// Each environment build has its own package (e.g. mmo.catchrecording.dev.android), so resolve
+// it from the session instead of assuming the production package. Cached per worker.
+async function resolveAppId(): Promise<string> {
+    if (resolvedAppId) {
+        return resolvedAppId;
+    }
+    const capabilities = driver.capabilities as Record<string, unknown>;
+    const sessionPackage = capabilities['appium:appPackage'] ?? capabilities.appPackage;
+    if (process.env.ANDROID_APP_ID) {
+        resolvedAppId = process.env.ANDROID_APP_ID;
+    } else if (typeof sessionPackage === 'string' && sessionPackage) {
+        resolvedAppId = sessionPackage;
+    } else {
+        // The app under test is in the foreground when the session starts.
+        const currentPackage = await driver.getCurrentPackage().catch(() => undefined);
+        resolvedAppId = currentPackage?.startsWith('mmo.catchrecording')
+            ? currentPackage
+            : defaultAppId;
+    }
+    logInfo(`BasePage: Using app package ${resolvedAppId}`);
+    return resolvedAppId;
+}
+
 export class BasePage {
-    protected readonly appId = process.env.ANDROID_APP_ID ?? 'mmo.catchrecording.android';
     protected readonly appName = process.env.ANDROID_APP_NAME ?? 'Catch Records';
 
     get offlineBannerLabel() {
@@ -209,13 +234,14 @@ export class BasePage {
     }
 
     async openApp(maxAttempts = 3) {
+        const appId = await resolveAppId();
         let lastError: unknown;
 
         logStep(`Opening app ${this.appName}`);
         for (let attempt = 1; attempt <= maxAttempts; attempt++) {
             try {
-                await driver.activateApp(this.appId);
-                await driver.waitUntil(async () => (await driver.queryAppState(this.appId)) === 4, {
+                await driver.activateApp(appId);
+                await driver.waitUntil(async () => (await driver.queryAppState(appId)) === 4, {
                     timeout: 20000,
                     timeoutMsg: 'App did not reach the foreground.',
                 });
@@ -232,13 +258,14 @@ export class BasePage {
             }
         }
 
-        logError(`BasePage: Failed to activate app ${this.appId} after ${maxAttempts} attempts`);
+        logError(`BasePage: Failed to activate app ${appId} after ${maxAttempts} attempts`);
         throw lastError;
     }
 
     async close() {
-        logStep(`Terminating app ${this.appId}`);
-        await driver.execute('mobile: terminateApp', { appId: this.appId, timeout: 5000 });
+        const appId = await resolveAppId();
+        logStep(`Terminating app ${appId}`);
+        await driver.execute('mobile: terminateApp', { appId, timeout: 5000 });
     }
 
     get downloadPdfButton() {

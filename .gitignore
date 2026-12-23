@@ -13,4 +13,5 @@ allure-report/
 allure-results/
 FAILED
 logs/
+log/
 /app/

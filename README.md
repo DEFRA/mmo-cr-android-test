@@ -107,14 +107,14 @@ CUCUMBER_TAGS='@catchRecord and not @offline' npm run test:android
 
 ### Environment variables
 
-| Variable                                                          | Purpose                                |
-| ----------------------------------------------------------------- | -------------------------------------- |
-| `ANDROID_TEST_EMAIL`, `ANDROID_TEST_PASSWORD`                     | Account used by `Given I am signed in` |
-| `ANDROID_DEVICE_NAME`, `ANDROID_PLATFORM_VERSION`, `ANDROID_UDID` | Optional device selection              |
-| `ANDROID_APP_ID`                                                  | Uninstalls this app before the run     |
-| `APPIUM_PORT`                                                     | Appium port (default `4723`)           |
-| `APPIUM_NO_RESET`, `APPIUM_FULL_RESET`                            | Appium reset behaviour                 |
-| `CUCUMBER_TAGS`                                                   | Tag expression to filter scenarios     |
+| Variable                                                          | Purpose                                                                             |
+| ----------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| `ANDROID_TEST_EMAIL`, `ANDROID_TEST_PASSWORD`                     | Account used by `Given I am signed in`                                              |
+| `ANDROID_DEVICE_NAME`, `ANDROID_PLATFORM_VERSION`, `ANDROID_UDID` | Optional device selection                                                           |
+| `ANDROID_APP_ID`                                                  | Uninstalls this app before the run; overrides the package detected from the session |
+| `APPIUM_PORT`                                                     | Appium port (default `4723`)                                                        |
+| `APPIUM_NO_RESET`, `APPIUM_FULL_RESET`                            | Appium reset behaviour                                                              |
+| `CUCUMBER_TAGS`                                                   | Tag expression to filter scenarios                                                  |
 
 ### Writing tests
 
@@ -187,7 +187,7 @@ The results of the test run are made available in the portal.
 ## BrowserStack
 
 [config/wdio.android.browserstack.conf.ts](config/wdio.android.browserstack.conf.ts) runs the tests on real Android devices in BrowserStack App Automate.
-Set `BROWSERSTACK_USERNAME`, `BROWSERSTACK_KEY` and `BROWSERSTACK_APP_ID` (the `bs://...` URL returned when the APK is uploaded).
+Set `BROWSERSTACK_USERNAME` (or `BROWSERSTACK_USER`), `BROWSERSTACK_KEY` (or `BROWSERSTACK_ACCESS_KEY`) and `BROWSERSTACK_APP_ID` (the `bs://...` URL returned when the APK is uploaded, or its custom ID, e.g. `mmo-cr-android-dev`). A custom ID only resolves for the account that uploaded the app; for a different account use the shareable form `<uploader-username>/<custom-id>`. For CDP Portal runs, add the credentials as test suite secrets and `BROWSERSTACK_APP_ID` to `cdp-app-config`.
 
 ```bash
 npm run test:android:browserstack
@@ -204,7 +204,7 @@ It shares the settings in [config/wdio.base.conf.ts](config/wdio.base.conf.ts) w
 
 `@offline` scenarios switch the device network through the BrowserStack [network simulation API](https://www.browserstack.com/docs/app-automate/appium/test-real-user-conditions/simulate-network-conditions) (`airplane-mode`, then `reset`) instead of `mobile: setConnectivity`; this needs an App Automate paid plan.
 
-`npm test` runs the same config through the CDP proxy and is used by the CDP Portal. If any scenario fails, a `FAILED` file is written so `entrypoint.sh` exits with a non-zero code.
+`npm test` runs the same config through the CDP proxy, split across the devices (`BROWSERSTACK_SPLIT_SPECS=true`), and is used by the CDP Portal. If any scenario fails, a `FAILED` file is written so `entrypoint.sh` exits with a non-zero code.
 
 ## Licence
 

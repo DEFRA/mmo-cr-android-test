@@ -9,6 +9,7 @@ RUN apt-get update -qq \
     curl \
     unzip \
     openjdk-17-jre-headless \
+    procps \
     && rm -rf /var/lib/apt/lists/*
 
 RUN curl -fsSL "https://awscli.amazonaws.com/awscli-exe-linux-x86_64.zip" -o "awscliv2.zip" \

@@ -1,10 +1,11 @@
 import { BaseYesNoPage } from '../base/baseYesNoPage';
 import departurePortPage from './departurePortPage';
 import tripStartDatePage from './tripStartDatePage';
+import { headingWithText } from '../../helpers/locators';
 
 export class TripTodayPage extends BaseYesNoPage {
     get heading() {
-        return this.headingWithText('Did your trip start and finish today?');
+        return headingWithText('Did your trip start and finish today?');
     }
 
     override async selectYes() {

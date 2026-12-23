@@ -1,5 +1,6 @@
 import { BasePage } from './basePage';
 import { logStep } from '../../common/logger';
+import { editText } from '../../helpers/locators';
 
 export abstract class BaseSearchPage extends BasePage {
     protected readonly waitForSuggestions: boolean = true;
@@ -8,7 +9,7 @@ export abstract class BaseSearchPage extends BasePage {
     abstract searchResult(name: string): ChainablePromiseElement;
 
     get searchField() {
-        return $('//android.widget.EditText');
+        return editText();
     }
 
     get firstSuggestion() {

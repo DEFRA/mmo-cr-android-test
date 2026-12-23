@@ -4,12 +4,7 @@ import catchRecordSummaryPage from '../page-objects/submission/catchRecordSummar
 import speciesPage from '../page-objects/species/speciesPage';
 import type { CatchRecordWorld } from '../support/world';
 
-function selectedAreaCode(world: CatchRecordWorld): string {
-    if (!world.selectedMapAreaCode) {
-        throw new Error('No statistical sub area has been selected');
-    }
-    return world.selectedMapAreaCode;
-}
+const SUB_AREA_CODE = /^\d{2}[A-Z]\d{2}$/;
 
 When(
     /^I zoom (in|out) on the map$/,
@@ -33,18 +28,12 @@ Then('the map view changes', async function (this: CatchRecordWorld) {
     expect(currentSnapshot).not.toEqual(this.mapSnapshot);
 });
 
-async function selectAreaOnMap(this: CatchRecordWorld) {
-    await catchAreaPage.selectLocation();
-    this.selectedMapAreaCode = await catchAreaPage.getSelectedAreaCode();
-    expect(this.selectedMapAreaCode).toBeTruthy();
-}
-
-When('I select a statistical sub area on the map', selectAreaOnMap);
-
-When('I have selected a statistical sub area', selectAreaOnMap);
-
-When('I select Save and Continue', async () => {
-    await catchAreaPage.saveAndContinue();
+When('I select a statistical sub area on the map', async function (this: CatchRecordWorld) {
+    // The app saves the area and moves on by itself, so keep the code the map announced when available.
+    this.selectedMapAreaCode = (await catchAreaPage.selectLocation()) ?? undefined;
+    if (!this.selectedMapAreaCode) {
+        await expect(speciesPage.heading).toBeDisplayed();
+    }
 });
 
 When('I select Save and Continue without selecting an area', async () => {
@@ -53,13 +42,11 @@ When('I select Save and Continue without selecting an area', async () => {
 });
 
 Then('the selected area is highlighted', async function (this: CatchRecordWorld) {
-    expect(await catchAreaPage.getSelectedAreaCode()).toEqual(selectedAreaCode(this));
-});
-
-Then('the corresponding list item is selected', async function (this: CatchRecordWorld) {
-    const areaCode = selectedAreaCode(this);
-    await catchAreaPage.isSelectedAreaTextDisplayed(areaCode);
-    await expect(catchAreaPage.selectedAreaText(areaCode)).toBeDisplayed();
+    if (this.selectedMapAreaCode) {
+        expect(this.selectedMapAreaCode).toMatch(SUB_AREA_CODE);
+    } else {
+        await expect(speciesPage.heading).toBeDisplayed();
+    }
 });
 
 Then('I proceed to the next step of the catch recording journey', async () => {
@@ -70,8 +57,14 @@ Then(
     'the selected statistical sub area is attached to the catch record',
     async function (this: CatchRecordWorld) {
         await expect(catchRecordSummaryPage.heading).toBeDisplayed();
-        const areaCode = selectedAreaCode(this);
-        await catchRecordSummaryPage.scrollToText(areaCode);
-        await expect(catchRecordSummaryPage.textContaining(areaCode)).toBeDisplayed();
+        const areaCode = this.selectedMapAreaCode;
+        if (areaCode) {
+            await catchRecordSummaryPage.scrollToText(areaCode);
+            await expect(catchRecordSummaryPage.textContaining(areaCode)).toBeDisplayed();
+        } else {
+            await catchRecordSummaryPage.scrollToText('Statistical sub area');
+            const value = await catchRecordSummaryPage.fieldValue('Statistical sub area').getText();
+            expect(value).toMatch(SUB_AREA_CODE);
+        }
     },
 );

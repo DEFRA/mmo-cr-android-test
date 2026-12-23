@@ -9,7 +9,7 @@ import { completedCatchRecordData } from '../data/catchRecordSync.data';
 
 interface MandatoryQuestion {
     page: BasePage;
-    reach: () => Promise<void>;
+    reach: () => Promise<unknown>;
 }
 
 const mandatoryQuestions: Record<string, MandatoryQuestion> = {

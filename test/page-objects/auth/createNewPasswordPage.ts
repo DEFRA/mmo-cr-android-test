@@ -1,22 +1,27 @@
 import { BasePage } from '../base/basePage';
 import { logStep } from '../../common/logger';
+import {
+    anyOf,
+    buttonXPath,
+    clickableWithText,
+    containsAny,
+    editTextWithLabel,
+    headingWithText,
+    invalidFieldXPath,
+    textOrDescContaining,
+    textViewXPath,
+    viewWithTextXPath,
+    xpathLiteral,
+} from '../../helpers/locators';
 
 // Live-verified against emulator-5554 via Appium UI hierarchy (except inlineValidationError).
 export class CreateNewPasswordPage extends BasePage {
     get heading() {
-        return this.headingWithText('Create a new password');
+        return headingWithText('Create a new password');
     }
 
     get passwordGuidance() {
-        return $(
-            '//*[contains(@text, "at least 8 characters") or contains(@content-desc, "at least 8 characters")]',
-        );
-    }
-
-    private passwordField(label: string) {
-        return $(
-            `//android.widget.EditText[.//android.view.View[starts-with(@content-desc, ${this.xpathLiteral(label)})]]`,
-        );
+        return textOrDescContaining('at least 8 characters');
     }
 
     private toggleButton(
@@ -24,16 +29,16 @@ export class CreateNewPasswordPage extends BasePage {
         action: 'Show' | 'Hide',
     ) {
         return $(
-            `//android.view.View[@clickable="true"][.//android.view.View[@content-desc=${this.xpathLiteral(`${action} ${target}`)}] and .//android.widget.TextView[@text=${this.xpathLiteral(action)}]]`,
+            `${viewWithTextXPath('@clickable="true"', action)}[.//android.view.View[@content-desc=${xpathLiteral(`${action} ${target}`)}]]`,
         );
     }
 
     get newPasswordField() {
-        return this.passwordField('New password');
+        return editTextWithLabel('New password', 'prefix');
     }
 
     get confirmNewPasswordField() {
-        return this.passwordField('Confirm new password');
+        return editTextWithLabel('Confirm new password', 'prefix');
     }
 
     newPasswordToggle(action: 'Show' | 'Hide') {
@@ -45,13 +50,17 @@ export class CreateNewPasswordPage extends BasePage {
     }
 
     get saveNewPasswordButton() {
-        return this.clickableWithText('Save new password');
+        return clickableWithText('Save new password');
     }
 
     // unverified: exact inline error text/element not yet captured from live XML.
     get inlineValidationError() {
-        return $(
-            '//android.widget.EditText[@content-invalid="true"] | //android.widget.Button[contains(@text, "password") or contains(@text, "match")] | //android.widget.TextView[not(@heading="true") and not(contains(@text, "at least 8 characters")) and (contains(@text, "password") or contains(@text, "match") or contains(@text, "8 characters"))]',
+        return anyOf(
+            invalidFieldXPath,
+            buttonXPath(containsAny(['password', 'match'])),
+            textViewXPath(
+                `not(@heading="true") and not(contains(@text, "at least 8 characters")) and (${containsAny(['password', 'match', '8 characters'])})`,
+            ),
         );
     }
 

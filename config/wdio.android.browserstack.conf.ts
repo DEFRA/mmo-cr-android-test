@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import { join } from 'node:path';
 import {
     allureReporter,
     baseConfig,
@@ -23,7 +24,7 @@ const commonCapabilities = {
         debug: true,
         idleTimeout: 100,
         seleniumLogs: true,
-        appiumVersion: '2.19.0',
+        appiumVersion: '3.9.0',
         networkLogs: true,
         interactiveDebugging: true,
     },
@@ -46,6 +47,54 @@ const androidDevices = [
         !process.env.BROWSERSTACK_DEVICE || deviceName === process.env.BROWSERSTACK_DEVICE,
 );
 
+// BrowserStack does not support the `airplane-mode` network profile on these devices.
+const offlineUnsupportedDevices = new Set(['Samsung Galaxy S26', 'Google Pixel 11']);
+
+// Gives each device a share of the feature files (largest first, to the device with the fewest
+// scenarios so far) so the suite runs once in total instead of once per device.
+// Features using @offline are only scheduled on devices that support airplane-mode.
+function splitFeaturesAcrossDevices(devices: { deviceName: string }[]): string[][] {
+    const featuresDir = join(process.cwd(), 'test', 'features');
+    const features = fs
+        .readdirSync(featuresDir, { recursive: true, encoding: 'utf8' })
+        .filter((file) => file.endsWith('.feature'))
+        .map((file) => {
+            const path = join(featuresDir, file);
+            const content = fs.readFileSync(path, 'utf8');
+            return {
+                path,
+                scenarios: content.match(/^\s*Scenario( Outline)?:/gm)?.length ?? 0,
+                usesOffline: content.includes('@offline'),
+            };
+        })
+        .sort((a, b) => Number(b.usesOffline) - Number(a.usesOffline) || b.scenarios - a.scenarios);
+
+    const groups = devices.map(({ deviceName }) => ({
+        specs: [] as string[],
+        scenarios: 0,
+        supportsOffline: !offlineUnsupportedDevices.has(deviceName),
+    }));
+    const offlineSupportedCount = groups.filter((g) => g.supportsOffline).length;
+
+    for (const feature of features) {
+        const eligible =
+            feature.usesOffline && offlineSupportedCount > 0
+                ? groups.filter((g) => g.supportsOffline)
+                : groups;
+        const group = eligible.reduce((least, current) =>
+            current.scenarios < least.scenarios ? current : least,
+        );
+        group.specs.push(feature.path);
+        group.scenarios += feature.scenarios;
+    }
+    return groups.map((group) => group.specs);
+}
+
+const featureGroups =
+    process.env.BROWSERSTACK_SPLIT_SPECS === 'true'
+        ? splitFeaturesAcrossDevices(androidDevices)
+        : undefined;
+
 export const config: WebdriverIO.Config & {
     commonCapabilities: WebdriverIO.Capabilities;
 } = {
@@ -58,8 +107,9 @@ export const config: WebdriverIO.Config & {
 
     commonCapabilities,
 
-    capabilities: androidDevices.map((device) => ({
+    capabilities: androidDevices.map((device, index) => ({
         platformName: 'Android',
+        ...(featureGroups ? { 'wdio:specs': featureGroups[index] } : {}),
         'appium:autoGrantPermissions': true,
         'appium:allowInvisibleElements': true,
         'bstack:options': {

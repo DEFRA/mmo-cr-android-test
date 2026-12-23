@@ -1,12 +1,20 @@
 import { BasePage } from '../base/basePage';
 import { logStep } from '../../common/logger';
+import {
+    anyOf,
+    buttonXPath,
+    clickableWithText,
+    containsAny,
+    editTextWithLabel,
+    headingWithText,
+    invalidFieldXPath,
+    textViewWithText,
+} from '../../helpers/locators';
 
 // Live-verified against emulator-5554 via Appium UI hierarchy (except inlineValidationError).
 export class EnterResetCodePage extends BasePage {
     get heading() {
-        return $(
-            '//android.widget.TextView[normalize-space(@text)="Enter your reset code" and @heading="true"]',
-        );
+        return headingWithText('Enter your reset code', 'normalized');
     }
 
     get checkEmailConfirmation() {
@@ -14,28 +22,24 @@ export class EnterResetCodePage extends BasePage {
     }
 
     get guidance() {
-        return $(
-            '//android.widget.TextView[@text="Enter the code we sent to your email address."]',
-        );
+        return textViewWithText('Enter the code we sent to your email address.');
     }
 
     get resetCodeField() {
-        return $('//android.widget.EditText[.//android.view.View[@content-desc="Reset code"]]');
+        return editTextWithLabel('Reset code');
     }
 
     get continueButton() {
-        return this.clickableWithText('Continue');
+        return clickableWithText('Continue');
     }
 
     get sendNewCodeOption() {
-        return this.clickableWithText('Send a new code');
+        return clickableWithText('Send a new code');
     }
 
     // Unverified: error banner / inline error text not yet captured on invalid/expired code.
     get inlineValidationError() {
-        return $(
-            '//android.widget.Button[contains(@text, "code")] | //android.widget.EditText[@content-invalid="true"]',
-        );
+        return anyOf(buttonXPath(containsAny(['code'])), invalidFieldXPath);
     }
 
     async enterResetCode(code: string) {

@@ -45,7 +45,6 @@ Then(
 
 Then('the catch record PDF is downloaded and saved', async function (this: CatchRecordWorld) {
     await basePage.confirmSystemSaveIfDisplayed();
-    await basePage.waitForPdfSaved();
     const downloadedPdf = await PdfDownloadHelper.waitForDownloadedPdf(
         this.pdfFilesBeforeDownload ?? new Set(),
         this.expectedPdfReference,
@@ -81,12 +80,8 @@ Then(
     'the Download PDF option is unavailable or an offline connectivity message is displayed',
     async () => {
         // unverified — AC8 was truncated after "If the device is o"; verify exact offline UX once XML/spec is confirmed.
-        const isButtonDisplayed = await submittedCatchRecordPage.downloadPdfButton.isDisplayed();
-        const isButtonEnabled = isButtonDisplayed
-            ? await submittedCatchRecordPage.downloadPdfButton.isEnabled()
-            : false;
-
-        if (!isButtonDisplayed || !isButtonEnabled) {
+        const button = submittedCatchRecordPage.downloadPdfButton;
+        if (!(await button.isDisplayed()) || !(await button.isEnabled())) {
             return;
         }
 

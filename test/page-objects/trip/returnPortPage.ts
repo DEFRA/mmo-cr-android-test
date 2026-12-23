@@ -1,10 +1,12 @@
 import { BasePortPage } from '../base/basePortPage';
+import { headingWithAnyText } from '../../helpers/locators';
 
 export class ReturnPortPage extends BasePortPage {
     get heading() {
-        return $(
-            '//android.widget.TextView[@heading="true" and (@text="Enter the port or closest port you returned to" or @text="Select the port you returned to")]',
-        );
+        return headingWithAnyText([
+            'Enter the port or closest port you returned to',
+            'Select the port you returned to',
+        ]);
     }
 }
 

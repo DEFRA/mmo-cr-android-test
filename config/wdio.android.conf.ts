@@ -49,12 +49,7 @@ export const config: WebdriverIO.Config = {
 
     onPrepare: async () => {
         cleanReports();
-        logInfo(
-            'Android onPrepare: Using apk ' +
-                apkFile +
-                ', Device: ' +
-                (androidDeviceName ?? 'auto'),
-        );
+        logInfo(`Android onPrepare: Using apk ${apkFile}, Device: ${androidDeviceName ?? 'auto'}`);
         if (androidAppId) {
             await uninstallAndroidApp(androidAppId, androidUdid);
         }

@@ -27,10 +27,20 @@ When('I clear the retained weight', async () => {
     await selectedSpeciesPage.retainedWeightField.clearValue();
 });
 
-const weightSetters: Record<string, (weight: string) => Promise<void>> = {
-    'above minimum size retained': (w) => selectedSpeciesPage.enterRetainedWeight(w),
-    'below minimum size retained': (w) => selectedSpeciesPage.enterBelowMinWeight(w),
-    'legally discarded': (w) => selectedSpeciesPage.enterDiscardedWeight(w),
+// pdfField: the expected-PDF catch entry field this weight populates, if any.
+const weightInputs: Record<
+    string,
+    { enter: (weight: string) => Promise<void>; pdfField?: 'weightAboveMin' | 'weightBelowMin' }
+> = {
+    'above minimum size retained': {
+        enter: (w) => selectedSpeciesPage.enterRetainedWeight(w),
+        pdfField: 'weightAboveMin',
+    },
+    'below minimum size retained': {
+        enter: (w) => selectedSpeciesPage.enterBelowMinWeight(w),
+        pdfField: 'weightBelowMin',
+    },
+    'legally discarded': { enter: (w) => selectedSpeciesPage.enterDiscardedWeight(w) },
 };
 
 const weightFieldGetters = {
@@ -42,15 +52,13 @@ const weightFieldGetters = {
 When(
     'I enter {string} in the {string} weight field',
     async function (this: CatchRecordWorld, weight: string, field: string) {
-        const setWeight = weightSetters[field];
-        if (!setWeight) {
+        const input = weightInputs[field];
+        if (!input) {
             throw new Error(`Unsupported species weight field: ${field}`);
         }
-        await setWeight(weight);
-        if (field === 'above minimum size retained') {
-            updateCurrentCatchEntry(this.expectedPdfData, { weightAboveMin: weight });
-        } else if (field === 'below minimum size retained') {
-            updateCurrentCatchEntry(this.expectedPdfData, { weightBelowMin: weight });
+        await input.enter(weight);
+        if (input.pdfField) {
+            updateCurrentCatchEntry(this.expectedPdfData, { [input.pdfField]: weight });
         }
     },
 );

@@ -1,18 +1,15 @@
 import { BasePage } from '../base/basePage';
+import { headingContainingAnyOf, textContainingAnyOf } from '../../helpers/locators';
 
 export class SubmittedCatchRecordPage extends BasePage {
     // unverified — submitted catch record detail screen XML not yet provided
     get heading() {
-        return $(
-            '//android.widget.TextView[(contains(@text, "Catch record") or contains(@text, "Submitted")) and @heading="true"]',
-        );
+        return headingContainingAnyOf(['Catch record', 'Submitted']);
     }
 
     // unverified — exact offline error/notice wording on submitted catch record screen not yet verified
     get offlineDownloadNotice() {
-        return $(
-            '//android.widget.TextView[contains(@text, "internet connection") or contains(@text, "offline") or contains(@text, "online")]',
-        );
+        return textContainingAnyOf(['internet connection', 'offline', 'online']);
     }
 }
 

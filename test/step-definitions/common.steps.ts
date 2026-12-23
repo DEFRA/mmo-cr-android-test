@@ -5,17 +5,25 @@ import signInPage from '../page-objects/auth/signInPage';
 import { basePage } from '../page-objects/base/basePage';
 import { getAndroidTestCredentials } from '../helpers/testCredentials';
 import NetworkHelper from '../helpers/networkHelper';
+import { textContainingAnyOf } from '../helpers/locators';
 import { pageHeading, type PageName } from '../support/pages';
 import { logStep } from '../common/logger';
 
-Given('I am signed in', async () => {
-    const screen = await browser.waitUntil(
+// Waits for whichever of the sign-in or home screens appears first, checking `first` before the other.
+async function waitForAuthScreen(first: 'home' | 'signIn'): Promise<'home' | 'signIn'> {
+    const headings = { home: () => homePage.heading, signIn: () => signInPage.heading };
+    const order = first === 'home' ? (['home', 'signIn'] as const) : (['signIn', 'home'] as const);
+    let polls = 0;
+    return browser.waitUntil(
         async () => {
-            if (await homePage.heading.isDisplayed()) {
-                return 'home' as const;
+            for (const screen of order) {
+                if (await headings[screen]().isDisplayed()) {
+                    return screen;
+                }
             }
-            if (await signInPage.heading.isDisplayed()) {
-                return 'signIn' as const;
+            polls += 1;
+            if (polls === 2) {
+                await basePage.scrollToTop();
             }
             return false;
         },
@@ -24,11 +32,20 @@ Given('I am signed in', async () => {
             timeoutMsg: 'Neither the home screen nor the sign-in screen was displayed.',
         },
     );
+}
 
-    if (screen === 'signIn') {
+Given('I am signed in', async () => {
+    if ((await waitForAuthScreen('home')) === 'signIn') {
         const { email, password } = getAndroidTestCredentials();
         await signInPage.signIn(email, password);
-        await homePage.heading.waitForDisplayed({ timeout: 15000 });
+        await homePage.heading.waitForDisplayed({ timeout: 30000 });
+    }
+});
+
+Given('I am on the sign in screen', async () => {
+    if ((await waitForAuthScreen('signIn')) === 'home') {
+        await settingsPage.signOut();
+        await signInPage.heading.waitForDisplayed({ timeout: 30000 });
     }
 });
 
@@ -74,6 +91,6 @@ Then(
     async (first: string, second?: string) => {
         const texts = second ? [first, second] : [first];
         await basePage.scrollToTextContainingAnyOf(texts);
-        await expect(basePage.textContainingAnyOf(texts)).toBeDisplayed();
+        await expect(textContainingAnyOf(texts)).toBeDisplayed();
     },
 );

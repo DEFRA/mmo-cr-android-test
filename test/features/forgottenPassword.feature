@@ -4,6 +4,9 @@ Feature: Forgotten password reset flow
         I want to request a password reset code and create a new password
         So that access to the account can be regained securely
 
+    Background:
+        Given I am on the sign in screen
+
     Scenario: Displays the Reset your password screen from Sign in
         When I open the forgotten password link
         Then I should be on the reset your password page

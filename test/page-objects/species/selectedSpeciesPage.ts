@@ -1,49 +1,47 @@
 import { BasePage } from '../base/basePage';
 import { logStep } from '../../common/logger';
+import {
+    buttonWithText,
+    checkableWithText,
+    editTextWithLabel,
+    headingContaining,
+} from '../../helpers/locators';
 
 export class SelectedSpeciesPage extends BasePage {
     get heading() {
-        return $(
-            '//android.widget.TextView[contains(@text, "Which species did you catch") and @heading="true"]',
-        );
+        return headingContaining('Which species did you catch');
     }
 
     speciesItemRow(speciesName: string) {
-        return this.checkableWithText(speciesName);
-    }
-
-    private weightField(label: string) {
-        return $(
-            `//android.widget.EditText[.//android.view.View[@content-desc=${this.xpathLiteral(label)}]]`,
-        );
+        return checkableWithText(speciesName);
     }
 
     get retainedWeightField() {
-        return this.weightField('Weight above minimum size retained (kg)');
+        return editTextWithLabel('Weight above minimum size retained (kg)');
     }
 
     get belowMinWeightField() {
-        return this.weightField('Weight below minimum size retained (kg)');
+        return editTextWithLabel('Weight below minimum size retained (kg)');
     }
 
     get discardedWeightField() {
-        return this.weightField('Weight legally discarded (kg)');
+        return editTextWithLabel('Weight legally discarded (kg)');
     }
 
     get addBelowMinWeightButton() {
-        return this.buttonWithText('Add weight below minimum size retained (kg)');
+        return buttonWithText('Add weight below minimum size retained (kg)');
     }
 
     get addDiscardedWeightButton() {
-        return this.buttonWithText('Add weight legally discarded (kg)');
+        return buttonWithText('Add weight legally discarded (kg)');
     }
 
     get removeSpeciesLink() {
-        return this.buttonWithText('Remove a species');
+        return buttonWithText('Remove a species');
     }
 
     get addSpeciesLink() {
-        return this.buttonWithText('Add a species');
+        return buttonWithText('Add a species');
     }
 
     async waitForLoaded() {
@@ -52,7 +50,22 @@ export class SelectedSpeciesPage extends BasePage {
 
     async selectSpeciesCheckbox(speciesName: string) {
         logStep(`Selecting species checkbox ${speciesName}`);
-        await this.tap(this.speciesItemRow(speciesName));
+        const row = this.speciesItemRow(speciesName);
+        await this.tap(row, true);
+        const isChecked = await browser
+            .waitUntil(
+                async () =>
+                    (await row.getAttribute('checked')) === 'true' ||
+                    (await this.retainedWeightField.isDisplayed()),
+                {
+                    timeout: 1500,
+                    interval: 200,
+                },
+            )
+            .catch(() => false);
+        if (!isChecked && (await row.getAttribute('checked')) === 'false') {
+            await this.tap(row, true);
+        }
     }
 
     private async fill(getField: () => ChainablePromiseElement, weight: string | number) {

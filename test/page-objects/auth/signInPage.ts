@@ -1,5 +1,14 @@
 import { BasePage } from '../base/basePage';
 import { logStep } from '../../common/logger';
+import {
+    buttonWithText,
+    clickableWithText,
+    editText,
+    headingWithText,
+    textContainingAnyOf,
+    textOrDescContaining,
+    textViewWithText,
+} from '../../helpers/locators';
 
 // Live-verified against emulator-5554 via Appium UI hierarchy.
 export class SignInPage extends BasePage {
@@ -8,70 +17,67 @@ export class SignInPage extends BasePage {
     }
 
     get heading() {
-        return this.headingWithText('Sign in');
+        return headingWithText('Sign in');
     }
 
     get emailLabel() {
-        return $('//android.view.View[@content-desc="Email address"]');
+        return $('~Email address');
     }
 
     get passwordLabel() {
-        return $('//android.view.View[@content-desc="Password"]');
+        return $('~Password');
     }
 
     get emailField() {
-        return $('//android.widget.EditText[@password="false"]');
+        return editText('@password="false"');
     }
 
     get passwordField() {
-        return $('//android.widget.EditText[@password="true"]');
+        return editText('@password="true"');
     }
 
     get signInButton() {
-        return this.clickableWithText('Sign in');
+        return clickableWithText('Sign in');
     }
 
     get forgottenPasswordLink() {
-        return this.buttonWithText('Forgotten your password?');
+        return buttonWithText('Forgotten your password?');
     }
 
     get helpHeading() {
-        return $('//android.widget.TextView[@text="Having trouble signing in?"]');
+        return textViewWithText('Having trouble signing in?');
     }
 
     get createAccountLink() {
-        return this.clickableWithText('Create an account');
+        return clickableWithText('Create an account');
     }
 
     get vesselOwnerLabel() {
-        return $('//android.widget.TextView[@text="Vessel owner:"]');
+        return textViewWithText('Vessel owner:');
     }
 
     get vesselOwnerInstructions() {
-        return $(
-            '//android.widget.TextView[contains(@text, "You will receive an email invitation to register")]',
-        );
+        return textContainingAnyOf(['You will receive an email invitation to register']);
     }
 
     get skipperOrAgentLabel() {
-        return $('//android.widget.TextView[@text="Skipper or agent:"]');
+        return textViewWithText('Skipper or agent:');
     }
 
     get skipperOrAgentInstructions() {
-        return $('//android.widget.TextView[contains(@text, "Ask your vessel owner to add you")]');
+        return textContainingAnyOf(['Ask your vessel owner to add you']);
     }
 
     get offlineNoticeTitle() {
-        return $('//android.widget.TextView[@text="You are offline"]');
+        return textViewWithText('You are offline');
     }
 
     get offlineNoticeMessage() {
-        return $('//android.widget.TextView[@text="Connect to the internet and try again."]');
+        return textViewWithText('Connect to the internet and try again.');
     }
 
     errorContaining(text: string) {
-        const literal = this.xpathLiteral(text);
-        return $(`//*[contains(@text, ${literal}) or contains(@content-desc, ${literal})]`);
+        return textOrDescContaining(text);
     }
 
     async enterEmail(email: string) {
@@ -93,6 +99,12 @@ export class SignInPage extends BasePage {
 
     async submitSignInForm() {
         logStep('Submitting sign-in form');
+        await this.tap(this.signInButton);
+    }
+
+    async tapOfflineNoticeSignIn() {
+        logStep('Tapping Sign in on the offline notice');
+        // The offline overlay removes the form's Sign in button from the hierarchy, so this matches the notice's button.
         await this.tap(this.signInButton);
     }
 

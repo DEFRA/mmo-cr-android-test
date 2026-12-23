@@ -1,67 +1,29 @@
 import { logError, logInfo, logStep, logWarn } from '../../common/logger';
+import {
+    buttonXPath,
+    clickableWithText,
+    textContainingAnyOf,
+    textViewWithText,
+} from '../../helpers/locators';
 
 export class BasePage {
     protected readonly appId = process.env.ANDROID_APP_ID ?? 'mmo.catchrecording.android';
     protected readonly appName = process.env.ANDROID_APP_NAME ?? 'Catch Records';
 
     get offlineBannerLabel() {
-        return $('//android.widget.TextView[@text="Offline"]');
+        return textViewWithText('Offline');
     }
 
     get offlineBanner() {
-        return $(
-            '//android.widget.TextView[contains(@text, "saved and sent when you\'re back online")]',
-        );
+        return textContainingAnyOf(["saved and sent when you're back online"]);
     }
 
     get saveAndContinueButton() {
-        return this.clickableWithText('Save and continue');
-    }
-
-    // Escapes values for XPath 1.0 string literals containing single or double quotes.
-    protected xpathLiteral(value: string): string {
-        if (!value.includes('"')) {
-            return `"${value}"`;
-        }
-        if (!value.includes("'")) {
-            return `'${value}'`;
-        }
-        const parts = value.split('"').map((part) => `"${part}"`);
-        return `concat(${parts.join(", '\"', ")})`;
-    }
-
-    protected headingWithText(text: string) {
-        return $(`//android.widget.TextView[@text=${this.xpathLiteral(text)} and @heading="true"]`);
-    }
-
-    protected clickableWithText(text: string) {
-        return $(
-            `//android.view.View[@clickable="true"][.//android.widget.TextView[@text=${this.xpathLiteral(text)}]]`,
-        );
-    }
-
-    protected checkableWithText(text: string) {
-        return $(
-            `//android.view.View[@checkable="true"][.//android.widget.TextView[@text=${this.xpathLiteral(text)}]]`,
-        );
-    }
-
-    protected buttonWithText(text: string) {
-        return $(`//android.widget.Button[@text=${this.xpathLiteral(text)}]`);
-    }
-
-    textContainingAnyOf(texts: string[]) {
-        if (texts.length === 0) {
-            throw new Error('textContainingAnyOf requires at least one text');
-        }
-        const conditions = texts
-            .map((text) => `contains(@text, ${this.xpathLiteral(text)})`)
-            .join(' or ');
-        return $(`//android.widget.TextView[${conditions}]`);
+        return clickableWithText('Save and continue');
     }
 
     async scrollToTextContainingAnyOf(texts: string[]) {
-        if (texts.length === 0 || (await this.textContainingAnyOf(texts).isDisplayed())) {
+        if (texts.length === 0 || (await textContainingAnyOf(texts).isDisplayed())) {
             return;
         }
         for (const text of texts) {
@@ -114,11 +76,7 @@ export class BasePage {
     }
 
     protected async tap(element: ChainablePromiseElement, scroll = false) {
-        if (scroll) {
-            if (!(await this.scrollUntilDisplayed(element))) {
-                await element.waitForDisplayed();
-            }
-        } else {
+        if (!scroll || !(await this.scrollUntilDisplayed(element))) {
             await element.waitForDisplayed();
         }
         await element.click();
@@ -280,25 +238,19 @@ export class BasePage {
 
     async close() {
         logStep(`Terminating app ${this.appId}`);
-        await driver.terminateApp(this.appId);
+        await driver.execute('mobile: terminateApp', { appId: this.appId, timeout: 5000 });
     }
 
     get downloadPdfButton() {
-        return this.clickableWithText('Download PDF');
-    }
-
-    get pdfSavedMessage() {
-        return $('//android.widget.TextView[@text="PDF saved"]');
+        return clickableWithText('Download PDF');
     }
 
     get referenceText() {
-        return $('//android.widget.TextView[contains(@text, "Your catch record reference")]');
+        return textContainingAnyOf(['Your catch record reference']);
     }
 
     get systemSaveButton() {
-        return $(
-            '//android.widget.Button[@text="SAVE" or @text="Save" or @resource-id="android:id/button1"]',
-        );
+        return $(buttonXPath('@text="SAVE" or @text="Save" or @resource-id="android:id/button1"'));
     }
 
     async clickDownloadPdf() {
@@ -307,47 +259,16 @@ export class BasePage {
     }
 
     async confirmSystemSaveIfDisplayed(timeout = 20000): Promise<boolean> {
-        const outcome = await driver
-            .waitUntil(
-                async () => {
-                    if (await this.systemSaveButton.isDisplayed()) {
-                        return 'save';
-                    }
-                    if (await this.pdfSavedMessage.isDisplayed()) {
-                        return 'saved';
-                    }
-                    return false;
-                },
-                {
-                    timeout,
-                    interval: 300,
-                    timeoutMsg: 'Neither system save dialog nor "PDF saved" message appeared',
-                },
-            )
-            .catch(() => null);
-
-        if (outcome === 'save') {
-            logStep('Confirming Save in Android Downloads picker');
-            await this.systemSaveButton.click();
-            return true;
-        }
-        return false;
-    }
-
-    async waitForPdfSaved(timeout = 20000) {
-        logStep('Waiting for "PDF saved" confirmation in app');
-        const deadline = Date.now() + timeout;
-        const visible = await this.pdfSavedMessage
-            .waitForDisplayed({ timeout: Math.min(timeout, 5000) })
+        const displayed = await this.systemSaveButton
+            .waitForDisplayed({ timeout })
             .then(() => true)
             .catch(() => false);
-        if (!visible) {
-            await this.scrollUntilDisplayed(this.pdfSavedMessage, { maxSwipes: 2 });
-            await this.pdfSavedMessage.waitForDisplayed({
-                timeout: Math.max(1000, deadline - Date.now()),
-                timeoutMsg: '"PDF saved" confirmation message was not displayed',
-            });
+        if (!displayed) {
+            return false;
         }
+        logStep('Confirming Save in Android Downloads picker');
+        await this.systemSaveButton.click();
+        return true;
     }
 
     async getRecordReference(): Promise<string> {

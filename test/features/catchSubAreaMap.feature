@@ -12,12 +12,11 @@ Feature: Select statistical sub area using the map
     Given the catch area map is displayed
     When I select a statistical sub area on the map
     Then the selected area is highlighted
-    And the corresponding list item is selected
+    And I proceed to the next step of the catch recording journey
 
   Scenario: Save selected area
     Given the catch area map is displayed
-    And I have selected a statistical sub area
-    When I select Save and Continue
+    When I select a statistical sub area on the map
     Then I proceed to the next step of the catch recording journey
     When I select species with the following weights:
       | species         | retained | below minimum | discarded |
@@ -25,6 +24,8 @@ Feature: Select statistical sub area using the map
     And I select no delayed landing
     Then the selected statistical sub area is attached to the catch record
 
+  # The map screen no longer has a Save and continue button; selecting an area saves it and moves on.
+  @skip
   Scenario: No area selected
     Given the catch area map is displayed
     When I select Save and Continue without selecting an area
@@ -32,9 +33,10 @@ Feature: Select statistical sub area using the map
 
   Scenario: Zoom in and out of the map
     Given the catch area map is displayed
-    When I zoom in on the map
-    Then the map view changes
+    # The map opens fully zoomed in, so zoom out before zooming back in.
     When I zoom out on the map
+    Then the map view changes
+    When I zoom in on the map
     Then the map view changes
 
   Scenario: Drag the map in each direction

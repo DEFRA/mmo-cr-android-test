@@ -198,7 +198,11 @@ BROWSERSTACK_DEVICE='Samsung Galaxy S23' npm run test:android:browserstack
 
 By default it runs on five devices in parallel (`maxInstances: 5`). Set `BROWSERSTACK_DEVICE` to one of the device names in the config to run on a single device.
 
+By default every device runs every feature. To run the regression suite once, split across the devices, run `npm run test:android:browserstack:split` (sets `BROWSERSTACK_SPLIT_SPECS=true`). Each device gets a share of the feature files, balanced by scenario count. Passing `--spec` overrides the split.
+
 It shares the settings in [config/wdio.base.conf.ts](config/wdio.base.conf.ts) with the local config, but uses a 1-minute step timeout (1.5 minutes locally).
+
+`@offline` scenarios switch the device network through the BrowserStack [network simulation API](https://www.browserstack.com/docs/app-automate/appium/test-real-user-conditions/simulate-network-conditions) (`airplane-mode`, then `reset`) instead of `mobile: setConnectivity`; this needs an App Automate paid plan.
 
 `npm test` runs the same config through the CDP proxy and is used by the CDP Portal. If any scenario fails, a `FAILED` file is written so `entrypoint.sh` exits with a non-zero code.
 

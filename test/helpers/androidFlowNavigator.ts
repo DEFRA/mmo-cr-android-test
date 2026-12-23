@@ -166,30 +166,25 @@ export class AndroidFlowNavigator {
         await speciesPage.heading.waitForDisplayed();
     }
 
-    private async selectConfiguredSpecies(data: CatchRecordData): Promise<string> {
-        return this.selectSpecies(
-            data.species.name,
-            data.species.retainedWeight,
-            data.species.belowMinimumWeight,
-            data.species.discardedWeight,
-            data.species.fallbackNames,
-        );
-    }
-
-    private async reachDelayedLandingWithSpecies(data: CatchRecordData): Promise<string> {
+    // Returns the species actually selected, which may be a fallback name when offline.
+    async reachDelayedLanding(data: CatchRecordData): Promise<string> {
         await this.reachSpecies(data);
-        const selectedSpecies = await this.selectConfiguredSpecies(data);
+        const { name, retainedWeight, belowMinimumWeight, discardedWeight, fallbackNames } =
+            data.species;
+        const selectedSpecies = await this.selectSpecies(
+            name,
+            retainedWeight,
+            belowMinimumWeight,
+            discardedWeight,
+            fallbackNames,
+        );
         await delayedLandingPage.heading.waitForDisplayed();
         return selectedSpecies;
     }
 
-    async reachDelayedLanding(data: CatchRecordData): Promise<void> {
-        await this.reachDelayedLandingWithSpecies(data);
-    }
-
     async reachCatchRecordSummary(data: CatchRecordData) {
         logStep('Completing journey to catch record summary screen');
-        const selectedSpecies = await this.reachDelayedLandingWithSpecies(data);
+        const selectedSpecies = await this.reachDelayedLanding(data);
         await this.selectDelayedLanding(data.delayedLanding, selectedSpecies);
         await catchRecordSummaryPage.heading.waitForDisplayed();
     }

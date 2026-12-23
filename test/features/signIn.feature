@@ -4,6 +4,9 @@ Feature: Android sign-in screen
     I want to sign in to the application using my email address and password
     So that I can securely access my account and use the application's features
 
+  Background:
+    Given I am on the sign in screen
+
   Scenario: Displays the sign-in controls
     Then I should be on the sign in page
     And the sign-in controls are displayed
@@ -91,8 +94,9 @@ Feature: Android sign-in screen
   @offline
   Scenario: Handles losing connectivity while on the sign-in screen
     When the device goes offline
-    And I enter the test account email
-    And I enter the test account password
-    And I submit the sign-in form
-    Then I should be on the sign in page
-    And the offline notice is displayed
+    Then the offline notice is displayed
+    When I tap sign in on the offline notice
+    Then the offline notice is displayed
+    When I go back online
+    Then the offline notice is hidden
+    And the sign-in controls are displayed

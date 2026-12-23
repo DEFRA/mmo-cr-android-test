@@ -10,6 +10,7 @@ import gearMeasurementPage from '../page-objects/gear/gearMeasurementPage';
 import gearPage from '../page-objects/gear/gearPage';
 import homePage from '../page-objects/app/homePage';
 import lateSubmissionWarningPage from '../page-objects/submission/lateSubmissionWarningPage';
+import notificationsPage from '../page-objects/app/notificationsPage';
 import passwordResetSuccessPage from '../page-objects/auth/passwordResetSuccessPage';
 import resetPasswordPage from '../page-objects/auth/resetPasswordPage';
 import returnPortPage from '../page-objects/trip/returnPortPage';
@@ -36,6 +37,7 @@ const pages = {
     'password reset confirmation': () => passwordResetSuccessPage.heading,
     home: () => homePage.heading,
     settings: () => settingsPage.heading,
+    notifications: () => notificationsPage.heading,
     'select vessel': () => selectVesselPage.heading,
     'trip today': () => tripTodayPage.heading,
     'trip start date': () => tripStartDatePage.heading,

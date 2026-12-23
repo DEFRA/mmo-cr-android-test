@@ -1,17 +1,18 @@
 import { BasePage } from '../base/basePage';
 import { logStep } from '../../common/logger';
+import { checkableWithText, editText, headingWithText } from '../../helpers/locators';
 
 export class SelectedGearsPage extends BasePage {
     get heading() {
-        return this.headingWithText('What gear did you use?');
+        return headingWithText('What gear did you use?');
     }
 
     gearItemRow(gearName: string) {
-        return this.checkableWithText(gearName);
+        return checkableWithText(gearName);
     }
 
     get shotsField() {
-        return $('//android.widget.EditText');
+        return editText();
     }
 
     async selectGearCheckbox(gearName: string) {

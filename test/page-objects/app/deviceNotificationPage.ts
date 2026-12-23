@@ -1,5 +1,12 @@
 import { BasePage } from '../base/basePage';
 import { logStep } from '../../common/logger';
+import {
+    anyOf,
+    buttonXPath,
+    textContainingAnyOf,
+    textViewXPath,
+    textsContainingAnyOf,
+} from '../../helpers/locators';
 
 export type NotificationKind = 'single' | 'multiple';
 
@@ -20,26 +27,22 @@ const MULTIPLE_BODIES = [
 // unverified: notification selectors and final Submitted vs Received copy pending app implementation
 export class DeviceNotificationPage extends BasePage {
     private get clearAllButton() {
-        return $(
-            '//android.widget.Button[@text="Clear all" or @content-desc="Clear all notifications"]' +
-                ' | //android.widget.TextView[@text="Clear all"]',
+        return anyOf(
+            buttonXPath('@text="Clear all" or @content-desc="Clear all notifications"'),
+            textViewXPath('@text="Clear all"'),
         );
     }
 
     private get allSubmissionNotificationTitles() {
-        const titles = [...SINGLE_TITLES, ...MULTIPLE_TITLES];
-        const conditions = titles
-            .map((text) => `contains(@text, ${this.xpathLiteral(text)})`)
-            .join(' or ');
-        return $$(`//android.widget.TextView[${conditions}]`);
+        return textsContainingAnyOf([...SINGLE_TITLES, ...MULTIPLE_TITLES]);
     }
 
     titleFor(kind: NotificationKind) {
-        return this.textContainingAnyOf(kind === 'single' ? SINGLE_TITLES : MULTIPLE_TITLES);
+        return textContainingAnyOf(kind === 'single' ? SINGLE_TITLES : MULTIPLE_TITLES);
     }
 
     bodyFor(kind: NotificationKind) {
-        return this.textContainingAnyOf(kind === 'single' ? SINGLE_BODIES : MULTIPLE_BODIES);
+        return textContainingAnyOf(kind === 'single' ? SINGLE_BODIES : MULTIPLE_BODIES);
     }
 
     async openShade() {
@@ -47,25 +50,36 @@ export class DeviceNotificationPage extends BasePage {
         await driver.openNotifications();
     }
 
+    // getCurrentPackage() reports the focused app (not the shade overlay), so detect the shade via its SystemUI panel.
+    private get notificationShadePanel() {
+        return $(
+            '//*[@resource-id="com.android.systemui:id/notification_stack_scroller"' +
+                ' or @resource-id="com.android.systemui:id/notifications_container"' +
+                ' or @resource-id="com.android.systemui:id/shade_header_root"]',
+        );
+    }
+
     async closeShade() {
         logStep('Closing Android notification shade');
-        if ((await driver.getCurrentPackage()) !== this.appId) {
+        for (let attempt = 0; attempt < 3; attempt++) {
+            if (!(await this.notificationShadePanel.isExisting())) {
+                return;
+            }
             await driver.back();
         }
-        if ((await driver.getCurrentPackage()) !== this.appId) {
-            await this.openApp();
-        }
+        await this.notificationShadePanel.waitForExist({
+            reverse: true,
+            timeout: 3000,
+            timeoutMsg: 'Android notification shade did not close',
+        });
+    }
+
+    private async visibleSubmissionNotificationTitles() {
+        return this.allSubmissionNotificationTitles.filter((element) => element.isDisplayed());
     }
 
     async countVisibleSubmissionNotifications(): Promise<number> {
-        const elements = await this.allSubmissionNotificationTitles;
-        let visibleCount = 0;
-        for (const element of elements) {
-            if (await element.isDisplayed()) {
-                visibleCount += 1;
-            }
-        }
-        return visibleCount;
+        return (await this.visibleSubmissionNotificationTitles()).length;
     }
 
     async waitForSubmissionNotification(kind: NotificationKind, timeout = 30000) {
@@ -125,18 +139,11 @@ export class DeviceNotificationPage extends BasePage {
                 return;
             }
             for (let attempt = 0; attempt < 5; attempt++) {
-                const elements = await this.allSubmissionNotificationTitles;
-                let dismissed = false;
-                for (const element of elements) {
-                    if (await element.isDisplayed()) {
-                        await this.dismissBySwipe(element);
-                        dismissed = true;
-                        break;
-                    }
-                }
-                if (!dismissed) {
+                const [visible] = await this.visibleSubmissionNotificationTitles();
+                if (!visible) {
                     break;
                 }
+                await this.dismissBySwipe(visible);
             }
         } finally {
             await this.closeShade();

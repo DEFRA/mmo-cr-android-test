@@ -1,45 +1,48 @@
 import { BasePage } from '../base/basePage';
 import { logStep } from '../../common/logger';
+import {
+    buttonWithContentDesc,
+    clickableWithText,
+    headingWithText,
+    textContainingAnyOf,
+    TEXT_VIEW,
+    textViewWithText,
+    textViewWithTextXPath,
+} from '../../helpers/locators';
 
 export class CatchRecordSummaryPage extends BasePage {
     get heading() {
-        return this.headingWithText('Check your catch record');
+        return headingWithText('Check your catch record');
     }
 
     sectionHeading(title: string) {
-        return this.headingWithText(title);
+        return headingWithText(title);
     }
 
     fieldValue(label: string) {
-        return $(
-            `//android.widget.TextView[@text=${this.xpathLiteral(label)}]/following-sibling::android.widget.TextView[1]`,
-        );
+        return $(`${textViewWithTextXPath(label)}/following-sibling::${TEXT_VIEW}[1]`);
     }
 
     changeLink(rowLabel: string) {
-        return $(
-            `//android.widget.Button[@content-desc=${this.xpathLiteral(`Change ${rowLabel}`)}]`,
-        );
+        return buttonWithContentDesc(`Change ${rowLabel}`);
     }
 
     get declarationIntro() {
-        return $(
-            '//android.widget.TextView[@text="By submitting this record, you agree that the information you\'ve given is complete and correct."]',
+        return textViewWithText(
+            "By submitting this record, you agree that the information you've given is complete and correct.",
         );
     }
 
     get declarationConfirming() {
-        return $(
-            '//android.widget.TextView[@text="By submitting your catch record, you\'re confirming"]',
-        );
+        return textViewWithText("By submitting your catch record, you're confirming");
     }
 
     get acceptAndSubmitButton() {
-        return this.clickableWithText('Accept and submit trip details');
+        return clickableWithText('Accept and submit trip details');
     }
 
     textContaining(text: string) {
-        return this.textContainingAnyOf([text]);
+        return textContainingAnyOf([text]);
     }
 
     private async reveal(element: ChainablePromiseElement, maxSwipes = 10) {

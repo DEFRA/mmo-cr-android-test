@@ -1,5 +1,6 @@
 import { BaseSearchPage } from './baseSearchPage';
 import { logStep } from '../../common/logger';
+import { clickableWithText } from '../../helpers/locators';
 
 export abstract class BasePortPage extends BaseSearchPage {
     protected override readonly scrollToResult = true;
@@ -7,11 +8,11 @@ export abstract class BasePortPage extends BaseSearchPage {
     abstract get heading(): ChainablePromiseElement;
 
     get addPortButton() {
-        return this.clickableWithText('Add port');
+        return clickableWithText('Add port');
     }
 
     searchResult(portName: string) {
-        return this.clickableWithText(portName);
+        return clickableWithText(portName);
     }
 
     async clickAddPort() {

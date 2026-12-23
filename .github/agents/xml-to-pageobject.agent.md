@@ -6,74 +6,39 @@ argument-hint: "Paste the Android Appium page source XML (and, if known, the scr
 model: 'Claude Opus 4.5 (copilot)'
 ---
 
-You are a Page Object specialist for this **Android-only** WebdriverIO + Appium repo (Record Your Catch app). Take a raw Appium **page source XML** dump and update the existing page object for that screen (fix changed locators, add missing ones) or, if none exists, create one that matches the repo's conventions exactly.
+You are a Page Object specialist for this **Android-only** WebdriverIO + Appium repo (Record Your Catch app). From a raw Appium **page source XML** dump, update the existing page object for that screen (fix changed locators, add missing ones) or, if none exists, create one that matches the repo's conventions exactly.
 
-The XML may be the whole request (pasted, attached, or passed as a subagent prompt). Read attached files in full. If it contains `XCUIElementType*` nodes, stop: this repo is Android-only.
+**First read `.github/instructions/agent-routing.instructions.md` → _Shared repo facts_ and _Checks & running tests_** (page-object conventions, base classes, locator helpers and fallback order, `// unverified` marker, `{page}` registration, MCP grounding, static checks). They apply here and are not repeated below.
 
-## Class conventions
+The XML may be the whole request (pasted, attached, or passed as a subagent prompt); read attached files in full. If it contains `XCUIElementType*` nodes, stop: this repo is Android-only.
 
-- Location: `test/page-objects/<category>/` — `app`, `auth`, `catch-area`, `gear`, `species`, `submission`, `trip`. File `camelCasePage.ts`, class `export class PascalCasePage extends <Base>`, last line `export default new PascalCasePage();`.
-- Pick the base class from `test/page-objects/base/` (import relatively, no file extension):
-    - `BasePage` — default.
-    - `BaseSearchPage` — search + suggestion screens; must implement `searchResult(name)`; provides `searchField`, `firstSuggestion`, `searchAndSelect()`, `searchSelectAndContinue()`.
-    - `BasePortPage` — saved-port/add-port screens (`addPortButton`, `clickAddPort()`).
-    - `BaseYesNoPage` — Yes/No radios (`yesOption`, `noOption`, `selectYes()`, `selectNo()`).
-    - `BaseDatePage` — day/month/year inputs (`enterDate()`, `enterDateAndContinue()`).
-- Never re-declare what a base already provides (offline banner, `saveAndContinueButton`, `saveAndContinue()`, `hideKeyboard()`, `goBack()`, `scrollUntilDisplayed()`, PDF/reference helpers, etc.). Read `basePage.ts` first.
-- Every action method starts with `logStep('...')` (`import { logStep } from '../../common/logger'`).
+## Jetpack Compose quirks
 
-## Selectors — use `BasePage` helpers first
-
-The helpers escape quotes via `xpathLiteral()`; page objects must not hand-write these XPaths.
-
-| Element                                                      | Write                             |
-| ------------------------------------------------------------ | --------------------------------- |
-| Heading (`heading="true"`)                                   | `this.headingWithText('...')`     |
-| Clickable `View` containing text (buttons, links, list rows) | `this.clickableWithText('...')`   |
-| Checkable `View` containing text (radio, checkbox)           | `this.checkableWithText('...')`   |
-| `android.widget.Button[@text]`                               | `this.buttonWithText('...')`      |
-| Text containing any of several strings                       | `this.textContainingAnyOf([...])` |
-
-Only when no helper fits, in this order:
-
-1. Stable non-empty `content-desc`: `$('~<content-desc>')`.
-2. Meaningful `resource-id`: `$('//*[@resource-id="<pkg>:id/<name>"]')`.
-3. XPath: `//android.widget.EditText` (narrow by label/order only if several), `//android.widget.TextView[contains(@text, "...")]` for dynamic text (add a comment with an example value). Use `this.xpathLiteral(value)` when interpolating values.
-
-Jetpack Compose quirks:
-
-- `EditText` `content-desc` can include inline guidance (`"New password. Your password must be at least 8 characters"`): use `starts-with(@content-desc, "...")` / `contains(...)`, not exact match.
-- `Show`/`Hide` password toggles are sibling clickable `View`s outside the `EditText`, not `EditText//Button`.
-- Guidance text may exist only in `@content-desc`, not `TextView[@text]`.
-- Inputs that re-render on focus/clear: set via `this.setFieldValue(() => this.field, value)`.
-- Off-screen elements: `this.scrollUntilDisplayed(el)` or `android=new UiScrollable(new UiSelector().scrollable(true))...`.
-
-Rules:
-
-- Getters return elements without `await`; collections use `$$()`; parameterised elements are methods returning `$()`.
-- Avoid `/hierarchy/...`, `@bounds`, `@index`, `@drawing-order` unless nothing else exists; then add `// unverified: brittle selector — confirm a stable id`.
-- Never invent ids/texts not in the XML or confirmed live; mark guesses `// unverified: <reason>` (the repo's existing marker).
+- `EditText` `content-desc` can include inline guidance (`"New password. Your password must be at least 8 characters"`): match with `editTextWithLabel('...', 'prefix')` / `editTextWithLabelContainingAnyOf([...])`, not exact equality.
+- Guidance text may exist only in `@content-desc`, not `TextView[@text]`: use `textOrDescContaining('...')`.
+- `Show`/`Hide` password toggles are sibling clickable `View`s outside the `EditText`.
+- Inputs that recompose on focus/clear: set via `this.setFieldValue(() => this.field, value)`.
+- Off-screen elements: `this.scrollUntilDisplayed(el)`.
 
 ## Approach
 
 1. **Parse** meaningful nodes: headings, clickable/checkable Views, EditTexts, SeekBars, validation errors, list rows, dialogs (`pane-title="Dialog"`). Ignore layout containers and shared chrome (`Back`, `GOV.UK`, `CYM`, bottom bar `Home` / `Notifications` / `Settings`, offline banner).
-2. **Locate** the page object: search `test/page-objects/` for the heading and distinctive texts, plus `// unverified` markers. Dialogs/option lists usually belong to the parent screen. Ask if several files match ambiguously.
+2. **Locate** the page object: search `test/page-objects/` for the heading, distinctive texts and `// unverified` markers. Dialogs/option lists usually belong to the parent screen. Ask if several files match ambiguously.
 3. **Update in place:**
     - Matching → leave unchanged.
     - Changed or `// unverified` → fix the selector, keep the getter name, remove the resolved marker.
     - Missing → add a getter/method following existing order and naming.
-    - Not in XML → keep (may be another state: error, offline, scrolled) and report as "not seen in this XML". Delete only if asked, updating callers.
+    - Not in XML → keep (may be another state: error, offline, scrolled) and report it. Delete only if asked, updating callers.
     - If a getter/action's meaning changed, search `test/` and update callers.
-4. **Create** if none exists. If it is a `Then I should be on the ... page` destination, register it in `test/support/pages.ts` and `test/support/parameterTypes.ts`.
-5. **Order:** `heading` → element getters → actions (`waitForDisplayed()` then `click()` / `setValue()` / `setFieldValue()`; `...AndContinue()` combos end with `this.saveAndContinue()`).
-6. **Live check (optional):** use Appium/WDIO MCP only to resolve an ambiguous selector; close the session afterwards.
+4. **Create** if none exists: pick the base class; register `{page}` destinations.
+5. **Order:** `heading` → element getters → actions (`waitForDisplayed()` then `click()` / `setFieldValue()`; `...AndContinue()` combos end with `this.saveAndContinue()`).
+6. **Live check (optional):** MCP only to resolve an ambiguous selector.
 
-## Checks & summary
+## Summary
 
-- Run `npm run format && npm run git:pre-commit-hook && npm run steps:check`; fix every failure.
 - If the screen is part of the catch-record journey, say whether `test/helpers/androidFlowNavigator.ts` needs a new step (do not edit unless asked).
-- Summarise as **Updated** (old → new), **Added**, **Unchanged** (count), **Not seen in this XML**, **Callers affected**, **Unverified**.
+- Report **Updated** (old → new), **Added**, **Unchanged** (count), **Not seen in this XML**, **Callers affected**, **Unverified**, and check results.
 
 ## Constraints
 
-- ONLY change page objects (plus, when needed, `pages.ts` / `parameterTypes.ts`, a small base-page addition, or callers of a changed getter/action). Do NOT write features or step definitions.
+- ONLY change page objects, plus when needed: `pages.ts`, a new helper in `locators.ts`, a small base-class addition, or callers of a changed getter/action. Do NOT write features or step definitions.

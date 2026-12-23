@@ -284,15 +284,11 @@ export class PdfContentValidator {
     }
 }
 
-export function formatPdfDate(date: Date = new Date()): string {
-    return formatDisplayDate(date);
-}
-
 export function createExpectedPdfData(
     data: CatchRecordData,
     options: { catchArea?: string; includeSpecies?: boolean } = {},
 ): ExpectedCatchRecordPdfData {
-    const today = formatPdfDate();
+    const today = formatDisplayDate();
     return {
         vessel: data.vessel,
         departurePort: data.ports.departure,

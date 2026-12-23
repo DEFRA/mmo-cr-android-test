@@ -1,11 +1,10 @@
 import { BasePage } from '../base/basePage';
 import { logStep, logWarn } from '../../common/logger';
+import { clickableWithText, headingContaining } from '../../helpers/locators';
 
 export class CatchAreaPage extends BasePage {
     get heading() {
-        return $(
-            '//android.widget.TextView[contains(@text, "Where was the majority of your catch caught") and @heading="true"]',
-        );
+        return headingContaining('Where was the majority of your catch caught');
     }
 
     get map() {
@@ -13,13 +12,7 @@ export class CatchAreaPage extends BasePage {
     }
 
     get otherButton() {
-        return this.clickableWithText('Other');
-    }
-
-    selectedAreaText(areaCode: string) {
-        return $(
-            `//android.widget.TextView[@text=${this.xpathLiteral(`Selected area: ${areaCode}`)}]`,
-        );
+        return clickableWithText('Other');
     }
 
     private async getMapDescription(): Promise<string> {
@@ -29,11 +22,6 @@ export class CatchAreaPage extends BasePage {
     private parseAreaCode(description: string): string | null {
         const match = description.match(/Selected area:\s*(\S+)/);
         return match?.[1] ?? null;
-    }
-
-    async getSelectedAreaCode(): Promise<string | null> {
-        logStep('Getting selected area code');
-        return this.parseAreaCode(await this.getMapDescription());
     }
 
     async isAreaSelected(): Promise<boolean> {
@@ -68,7 +56,11 @@ export class CatchAreaPage extends BasePage {
         return previous;
     }
 
-    async selectLocation() {
+    /**
+     * Taps the map until an area is selected. Returns the selected area code, or null when the app
+     * saved the selection and moved to the next step before the code could be read.
+     */
+    async selectLocation(): Promise<string | null> {
         logStep('Selecting a location on the map');
         await this.map.waitForDisplayed();
 
@@ -87,22 +79,33 @@ export class CatchAreaPage extends BasePage {
 
             await this.tapAt(x, y, 'catch-area-map-tap');
 
-            let selectedCode: string | null = null;
-            const selected = await browser
+            const result = await browser
                 .waitUntil(
-                    async () => {
-                        selectedCode = this.parseAreaCode(await this.getMapDescription());
-                        return selectedCode !== null;
+                    async (): Promise<{ code: string | null } | false> => {
+                        // The app saves the area and moves to the next step as soon as an area is tapped.
+                        if (!(await this.map.isExisting())) {
+                            return { code: null };
+                        }
+                        try {
+                            const code = this.parseAreaCode(await this.getMapDescription());
+                            return code === null ? false : { code };
+                        } catch {
+                            return false;
+                        }
                     },
                     {
                         timeout: 1500,
                         interval: 200,
                     },
                 )
-                .catch(() => false);
-            if (selected) {
-                logStep(`Selected area: ${selectedCode}`);
-                return;
+                .catch(() => false as const);
+            if (result) {
+                logStep(
+                    result.code
+                        ? `Selected area: ${result.code}`
+                        : 'Area selected; the app moved to the next step',
+                );
+                return result.code;
             }
             logWarn(`CatchAreaPage: retry selectLocation (attempt ${attempt + 1})`);
         }
@@ -120,21 +123,32 @@ export class CatchAreaPage extends BasePage {
         }
     }
 
-    private async scrollPastMapTo(target: ChainablePromiseElement) {
-        await this.scrollUntilDisplayed(target, { swipeX: await this.mapMarginX() });
+    private async ensureClearOfBottomBar(
+        target: ChainablePromiseElement,
+        marginX: number,
+        windowSize: { width: number; height: number },
+    ) {
+        await target.waitForDisplayed({ timeout: 5000 });
+        for (let attempt = 0; attempt < 2; attempt++) {
+            const element = await target;
+            if (!element.elementId) {
+                break;
+            }
+            const { y, height: elementHeight } = await driver.getElementRect(element.elementId);
+            if (y + elementHeight <= windowSize.height * 0.85) {
+                return;
+            }
+            await this.swipeScreen('down', marginX, windowSize);
+        }
     }
 
     async clickOther() {
         logStep('Clicking Other');
-        await this.scrollPastMapTo(this.otherButton);
+        const windowSize = await driver.getWindowSize();
+        const marginX = await this.mapMarginX(windowSize);
+        await this.scrollUntilDisplayed(this.otherButton, { swipeX: marginX, windowSize });
+        await this.ensureClearOfBottomBar(this.otherButton, marginX, windowSize);
         await this.tap(this.otherButton);
-    }
-
-    async isSelectedAreaTextDisplayed(areaCode: string): Promise<boolean> {
-        logStep(`Checking if "Selected area: ${areaCode}" is displayed`);
-        const text = this.selectedAreaText(areaCode);
-        await this.scrollPastMapTo(text);
-        return text.isDisplayed();
     }
 
     override async saveAndContinue() {
@@ -144,18 +158,21 @@ export class CatchAreaPage extends BasePage {
             swipeX: marginX,
             windowSize,
         });
-        const button = await this.saveAndContinueButton;
-        const { y, height: buttonHeight } = await driver.getElementRect(button.elementId);
-        if (y + buttonHeight > windowSize.height * 0.85) {
-            await this.swipeScreen('down', marginX, windowSize);
-        }
+        await this.ensureClearOfBottomBar(this.saveAndContinueButton, marginX, windowSize);
         await super.saveAndContinue();
     }
 
-    async selectLocationAndContinue() {
+    async selectLocationAndContinue(): Promise<string | null> {
         logStep('Selecting a location and continuing');
-        await this.selectLocation();
-        await this.saveAndContinue();
+        const areaCode = await this.selectLocation();
+        // The selection can show on the map briefly before the app moves on by itself.
+        const movedOn =
+            areaCode === null ||
+            (await this.map.waitForExist({ reverse: true, timeout: 2000 }).catch(() => false));
+        if (!movedOn) {
+            await this.saveAndContinue();
+        }
+        return areaCode;
     }
 
     async getMapSnapshot(): Promise<string> {

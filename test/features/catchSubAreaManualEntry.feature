@@ -20,10 +20,12 @@ Feature: Manually enter statistical sub area
 
   Scenario: Display matching results
     Given I select the "Other" sub area
-    When I enter sub area code "12"
-    Then each sub area result shows a code containing "12" and coordinates
-    And the sub area result "27E12" shows ICES rectangle "27E1"
+    When I enter sub area code "27E"
+    Then each sub area result shows a code starting with "27E"
+    And the sub area result "27E01" is displayed
 
+  # The app no longer shows coordinates for sub area results or the selected sub area.
+  @skip
   Scenario: Auto-populate coordinates
     Given I select the "Other" sub area
     When I enter sub area code "31F15"
@@ -37,7 +39,6 @@ Feature: Manually enter statistical sub area
     And I enter sub area code "31F"
     When I select the sub area result "31F15"
     Then the sub area field shows "31F15"
-    And the centre of the selected sub area is displayed
     When I save and continue
     And I select species with the following weights:
       | species         | retained | below minimum | discarded |

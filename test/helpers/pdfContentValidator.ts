@@ -128,6 +128,14 @@ function assertLabelHasValue(sectionText: string, label: string, nextLabels: str
 }
 
 function validateCatchEntry(catchSection: string, entry: ExpectedPdfCatchEntry): void {
+    // Empty expectations would match any PDF, so fail if the scenario never recorded them.
+    const required = ['gearName', 'meshSize', 'shots', 'speciesName', 'weightAboveMin'] as const;
+    const missing = required.filter((field) => String(entry[field]).trim() === '');
+    if (missing.length > 0) {
+        throw new Error(
+            `Expected PDF catch entry is missing ${missing.join(', ')}; record them earlier in the scenario`,
+        );
+    }
     if (entry.area) {
         assertContains(catchSection, entry.area, 'Catch Details');
     }

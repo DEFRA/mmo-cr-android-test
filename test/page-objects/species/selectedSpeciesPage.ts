@@ -2,14 +2,29 @@ import { BasePage } from '../base/basePage';
 import { logStep } from '../../common/logger';
 import {
     buttonWithText,
+    buttonXPath,
     checkableWithText,
     editTextWithLabel,
-    headingContaining,
+    textViewXPath,
+    xpathLiteral,
 } from '../../helpers/locators';
+
+const SPECIES_HEADING = `contains(@text, ${xpathLiteral('Which species did you catch')}) and @heading="true"`;
+
+// The species search screen shares this heading, so the "Add a species" link (displayed on load,
+// see waitForLoaded) tells the two screens apart.
+export const ADD_SPECIES_LINK_XPATH = buttonXPath(`@text=${xpathLiteral('Add a species')}`);
+
+export function speciesHeadingXPath(onSelectedSpeciesScreen: boolean) {
+    const linkCondition = onSelectedSpeciesScreen
+        ? ADD_SPECIES_LINK_XPATH
+        : `not(${ADD_SPECIES_LINK_XPATH})`;
+    return textViewXPath(`${SPECIES_HEADING} and ${linkCondition}`);
+}
 
 export class SelectedSpeciesPage extends BasePage {
     get heading() {
-        return headingContaining('Which species did you catch');
+        return $(speciesHeadingXPath(true));
     }
 
     speciesItemRow(speciesName: string) {
@@ -41,7 +56,7 @@ export class SelectedSpeciesPage extends BasePage {
     }
 
     get addSpeciesLink() {
-        return buttonWithText('Add a species');
+        return $(ADD_SPECIES_LINK_XPATH);
     }
 
     async waitForLoaded() {

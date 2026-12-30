@@ -1,13 +1,14 @@
 import { BaseSearchPage } from '../base/baseSearchPage';
+import { speciesHeadingXPath } from './selectedSpeciesPage';
 import { logStep, logWarn } from '../../common/logger';
-import { headingContaining, selectableWithText, textViewWithText } from '../../helpers/locators';
+import { selectableWithText, textViewWithText } from '../../helpers/locators';
 
 export class SpeciesPage extends BaseSearchPage {
     protected override readonly waitForSuggestions = false;
     protected override readonly scrollToResult = true;
 
     get heading() {
-        return headingContaining('Which species did you catch');
+        return $(speciesHeadingXPath(false));
     }
 
     get noMatchingSpeciesMessage() {

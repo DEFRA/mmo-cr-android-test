@@ -29,7 +29,7 @@ async function runGmailCli(args: string[]): Promise<string> {
         const { stdout } = await execFileAsync('gmail', args, { timeout: 15000 });
         return stdout;
     } catch (err) {
-        const isNotFound = err instanceof Error && 'code' in err && err.code === 'ENOENT';
+        const isNotFound = errorCode(err) === 'ENOENT';
         const fallbackBin = join(homedir(), '.gemini', 'antigravity', 'bin', 'gmail');
         if (isNotFound && existsSync(fallbackBin)) {
             const { stdout } = await execFileAsync(fallbackBin, args, { timeout: 15000 });
@@ -167,26 +167,38 @@ const DEFAULT_POLL_INTERVAL_MS = 15 * 1000;
 async function fetchLatestResetCodeOnce(sinceMs?: number): Promise<string> {
     const gmailUser = process.env.GMAIL_USER?.trim();
     const gmailAppPassword = process.env.GMAIL_APP_PASSWORD?.trim();
+    let imapError: Error | undefined;
     if (gmailUser && gmailAppPassword) {
         logStep('Fetching latest reset code from Gmail via IMAP');
         try {
             return await runImapSession(gmailUser, gmailAppPassword, sinceMs);
         } catch (err) {
+            imapError = err instanceof Error ? err : new Error(String(err));
             logInfo(`IMAP fetch failed (${errorMessage(err)}); falling back to gmail CLI`);
         }
     }
 
     logStep('Fetching latest reset code from Gmail via gmail CLI');
-    return fetchCodeFromGmailCli(sinceMs);
+    try {
+        return await fetchCodeFromGmailCli(sinceMs);
+    } catch (err) {
+        // Without the CLI installed, report the IMAP failure so polling can decide whether to retry it.
+        if (imapError && errorCode(err) === 'ENOENT') {
+            throw imapError;
+        }
+        throw err;
+    }
+}
+
+function errorCode(err: unknown): string {
+    return err instanceof Error && 'code' in err ? String(err.code) : '';
 }
 
 function isNonRetryableAuthError(err: unknown): boolean {
-    const message = errorMessage(err);
-    const code = err instanceof Error && 'code' in err ? String(err.code) : '';
     return (
-        code === 'ENOENT' ||
-        /failed to obtain credentials|no credentials found|gmail auth login|GCLI_ACCESS_TOKEN/i.test(
-            message,
+        errorCode(err) === 'ENOENT' ||
+        /failed to obtain credentials|no credentials found|gmail auth login|GCLI_ACCESS_TOKEN|AUTHENTICATIONFAILED/i.test(
+            errorMessage(err),
         )
     );
 }

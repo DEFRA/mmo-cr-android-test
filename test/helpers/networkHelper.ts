@@ -11,10 +11,12 @@ export class NetworkHelper {
     }
 
     private static async setBrowserStackNetwork(networkProfile: BrowserStackNetworkProfile) {
-        const { BROWSERSTACK_USERNAME: user, BROWSERSTACK_KEY: key } = process.env;
+        // Same naming conventions as config/wdio.android.browserstack.conf.ts.
+        const user = process.env.BROWSERSTACK_USERNAME ?? process.env.BROWSERSTACK_USER;
+        const key = process.env.BROWSERSTACK_KEY ?? process.env.BROWSERSTACK_ACCESS_KEY;
         if (!user || !key) {
             throw new Error(
-                'BROWSERSTACK_USERNAME and BROWSERSTACK_KEY must be set to change the network',
+                'BROWSERSTACK_USERNAME (or BROWSERSTACK_USER) and BROWSERSTACK_KEY (or BROWSERSTACK_ACCESS_KEY) must be set to change the network',
             );
         }
         const response = await fetch(

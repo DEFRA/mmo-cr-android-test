@@ -40,7 +40,10 @@ Install application dependencies:
 
 ```bash
 npm install
+npm run setup:husky
 ```
+
+`.npmrc` sets `ignore-scripts=true`, so `npm install` does not run the `postinstall` hook setup; run `npm run setup:husky` once per clone to enable the pre-commit and pre-push hooks.
 
 You can put environment variables in `.env`, or set `ENV_FILE` to load a different file.
 

@@ -60,7 +60,11 @@ Then('the sub area coordinates have changed', function (this: CatchRecordWorld) 
 });
 
 Then('no sub area suggestions are displayed', async () => {
-    expect(await catchSubAreaPage.suggestions.length).toBe(0);
+    // Give type-ahead results a moment to render before concluding there are none.
+    const appeared = await browser
+        .waitUntil(async () => (await catchSubAreaPage.suggestions.length) > 0, { timeout: 3000 })
+        .catch(() => false);
+    expect(appeared).toBe(false);
 });
 
 Then('the summary shows sub area {string}', async (areaCode: string) => {

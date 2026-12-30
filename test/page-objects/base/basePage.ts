@@ -79,6 +79,7 @@ export class BasePage {
     ) {
         const matchesValue = (text: string) =>
             masked ? text.length === value.length : text === value;
+        const shownValue = masked ? '<masked>' : value;
 
         for (let attempt = 1; attempt <= attempts; attempt++) {
             try {
@@ -94,15 +95,51 @@ export class BasePage {
                 if (settled) {
                     return;
                 }
-                logWarn(`Field text is not "${value}" (attempt ${attempt}), retrying`);
+                logWarn(`Field text is not "${shownValue}" (attempt ${attempt}), retrying`);
             } catch (error) {
                 if (attempt === attempts) {
                     throw error;
                 }
-                logWarn(`Setting field value "${value}" failed (attempt ${attempt}), retrying`);
+                logWarn(
+                    `Setting field value "${shownValue}" failed (attempt ${attempt}), retrying`,
+                );
             }
         }
-        throw new Error(`Field text is not "${value}" after ${attempts} attempts`);
+        throw new Error(`Field text is not "${shownValue}" after ${attempts} attempts`);
+    }
+
+    // For negative checks, give an element a short window to appear before treating it as absent.
+    async isDisplayedWithin(element: ChainablePromiseElement, timeout = 3000): Promise<boolean> {
+        return element.waitForDisplayed({ timeout }).then(
+            () => true,
+            () => false,
+        );
+    }
+
+    // Compose lists only keep on-screen rows in the hierarchy, so scroll the whole screen before
+    // concluding an element is absent. Stops early once scrolling no longer changes the screen.
+    async expectAbsentWhileScrolling(
+        element: ChainablePromiseElement,
+        description: string,
+        maxSwipes = 10,
+    ) {
+        logStep(`Verifying ${description} is not displayed anywhere on the screen`);
+        await this.scrollToTop();
+        let previousSource = await driver.getPageSource();
+        for (let swipe = 0; ; swipe++) {
+            if (await element.isExisting()) {
+                throw new Error(`Expected ${description} not to be displayed, but it was found`);
+            }
+            if (swipe >= maxSwipes) {
+                return;
+            }
+            await this.swipeScreen('down');
+            const source = await driver.getPageSource();
+            if (source === previousSource) {
+                return;
+            }
+            previousSource = source;
+        }
     }
 
     protected async tap(element: ChainablePromiseElement, scroll = false) {

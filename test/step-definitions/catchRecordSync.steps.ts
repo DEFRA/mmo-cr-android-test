@@ -31,7 +31,10 @@ Then('the deleted draft catch record is not displayed', async function (this: Ca
     if (!this.deletedDraftTripId) {
         throw new Error('No draft catch record has been deleted in this scenario');
     }
-    await expect(homePage.recordWithTripId(this.deletedDraftTripId)).not.toBeExisting();
+    await homePage.expectAbsentWhileScrolling(
+        homePage.recordWithTripId(this.deletedDraftTripId),
+        `the deleted draft with Trip ID ${this.deletedDraftTripId}`,
+    );
 });
 
 When('I leave and reopen the application', async () => {
@@ -52,7 +55,7 @@ Given('I have a catch record awaiting sync', { timeout: recordSetupTimeout }, as
 
 Given(
     'I have {int} catch records awaiting sync',
-    { timeout: recordSetupTimeout },
+    { timeout: 3 * recordSetupTimeout },
     async (count: number) => {
         if (count < 1) {
             throw new Error(`Expected at least 1 catch record awaiting sync, got ${count}`);

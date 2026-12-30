@@ -35,7 +35,10 @@ Then(
     async (negated: string | undefined, screen: PdfScreen | undefined) => {
         const page = pdfPage(screen);
         if (negated) {
-            await expect(page.downloadPdfButton).not.toBeExisting();
+            await page.expectAbsentWhileScrolling(
+                page.downloadPdfButton,
+                'the Download PDF option',
+            );
             return;
         }
         await page.scrollUntilDisplayed(page.downloadPdfButton);
@@ -81,7 +84,8 @@ Then(
     async () => {
         // unverified — AC8 was truncated after "If the device is o"; verify exact offline UX once XML/spec is confirmed.
         const button = submittedCatchRecordPage.downloadPdfButton;
-        if (!(await button.isDisplayed()) || !(await button.isEnabled())) {
+        const shown = await submittedCatchRecordPage.scrollUntilDisplayed(button);
+        if (!shown || !(await button.isEnabled())) {
             return;
         }
 

@@ -254,7 +254,10 @@ Then('a Change link is displayed for {string}', async (rowLabel: string) => {
 });
 
 Then('no Change link is displayed for {string}', async (rowLabel: string) => {
-    await expect(catchRecordSummaryPage.changeLink(rowLabel)).not.toBeExisting();
+    await catchRecordSummaryPage.expectAbsentWhileScrolling(
+        catchRecordSummaryPage.changeLink(rowLabel),
+        `a Change link for "${rowLabel}"`,
+    );
 });
 
 Then('the compliance declaration is displayed', async () => {

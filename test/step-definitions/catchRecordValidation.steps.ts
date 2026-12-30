@@ -61,7 +61,8 @@ When(
 Then(
     /^no search suggestions are displayed on the (departure port|return port|gear|species) screen$/,
     async (screen: SearchScreen) => {
-        await expect(searchPages[screen].firstSuggestion).not.toBeDisplayed();
+        const page = searchPages[screen];
+        expect(await page.isDisplayedWithin(page.firstSuggestion)).toBe(false);
     },
 );
 

@@ -14,8 +14,13 @@ Feature: Create, save, submit and manage catch records offline
                 # Vessel and same-day trip move on as soon as an option is chosen, so they cannot be left unanswered.
 
         Examples:
+            | question     | message                                           |
+            | Draft action | Select what you want to do with your draft record |
+
+        # The map screen no longer has a Save and continue button; selecting an area saves it and moves on.
+        @skip
+        Examples:
             | question         | message                                                                      |
-            | Draft action     | Select what you want to do with your draft record                            |
             | Statistical area | Select the statistical sub area where the majority of your catch was caught. |
 
     Scenario: Delayed landing question must be answered

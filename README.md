@@ -200,9 +200,11 @@ By default it runs on five devices in parallel (`maxInstances: 5`). Set `BROWSER
 
 By default every device runs every feature. To run the regression suite once, split across the devices, run `npm run test:android:browserstack:split` (sets `BROWSERSTACK_SPLIT_SPECS=true`). Each device gets a share of the feature files, balanced by scenario count. Passing `--spec` overrides the split.
 
-It shares the settings in [config/wdio.base.conf.ts](config/wdio.base.conf.ts) with the local config, but uses a 1-minute step timeout (1.5 minutes locally).
+It shares the settings in [config/wdio.base.conf.ts](config/wdio.base.conf.ts) with the local config, but uses a 3-minute step timeout (1.5 minutes locally) and a 300-second BrowserStack `idleTimeout`, because remote journeys are slower. BrowserStack `selfHeal` is deliberately off: it substitutes a different element when a locator is not found, so taps land on the wrong control.
 
-`@offline` scenarios switch the device network through the BrowserStack [network simulation API](https://www.browserstack.com/docs/app-automate/appium/test-real-user-conditions/simulate-network-conditions) (`airplane-mode`, then `reset`) instead of `mobile: setConnectivity`; this needs an App Automate paid plan.
+`@offline` scenarios switch the device network through the BrowserStack [network simulation API](https://www.browserstack.com/docs/app-automate/appium/test-real-user-conditions/simulate-network-conditions) (`no-network`, then `reset`) instead of `mobile: setConnectivity`; this needs an App Automate paid plan.
+
+Password-reset scenarios that read email require both `GMAIL_USER` and `GMAIL_APP_PASSWORD`, or an authenticated `gmail` CLI on the test runner. For a test environment that supplies a valid reset code directly, set `ANDROID_TEST_RESET_CODE`. The expired-code scenario separately requires `ANDROID_EXPIRED_RESET_CODE` from a reset request that has expired. Use a dedicated test account.
 
 `npm test` runs the same config through the CDP proxy, split across the devices (`BROWSERSTACK_SPLIT_SPECS=true`), and is used by the CDP Portal. If any scenario fails, a `FAILED` file is written so `entrypoint.sh` exits with a non-zero code.
 

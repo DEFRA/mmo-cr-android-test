@@ -22,7 +22,8 @@ const commonCapabilities = {
         projectName,
         consoleLogs: 'info',
         debug: true,
-        idleTimeout: 100,
+        // BrowserStack's maximum; long waits (e.g. polling Gmail for a reset code) send no commands.
+        idleTimeout: 300,
         seleniumLogs: true,
         appiumVersion: '3.9.0',
         networkLogs: true,
@@ -31,9 +32,10 @@ const commonCapabilities = {
 } satisfies WebdriverIO.Capabilities;
 
 // Valid BrowserStack capabilities that are not yet declared in @wdio/types.
+// Do not enable `selfHeal`: it answers lookups for absent elements with a different element
+// (e.g. "Save and continue" or a weight field), so waits pass early and taps hit the wrong control.
 const untypedBstackOptions = {
     appProfiling: true,
-    selfHeal: true,
 };
 
 const androidDevices = [
@@ -168,7 +170,8 @@ export const config: WebdriverIO.Config & {
         allureReporter,
     ],
 
-    cucumberOpts: cucumberOptions(oneMinute),
+    // Journey steps (e.g. reaching the catch record summary) span many screens on remote devices.
+    cucumberOpts: cucumberOptions(3 * oneMinute),
 
     onComplete: function (exitCode, config, capabilities, results?: { failed?: number }) {
         if (exitCode !== 0 || (results?.failed ?? 0) > 0) {

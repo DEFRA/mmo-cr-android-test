@@ -44,6 +44,10 @@ export class EnterResetCodePage extends BasePage {
 
     async enterResetCode(code: string) {
         logStep('Entering password reset code');
+        if (!(await this.resetCodeField.isDisplayed())) {
+            await this.scrollToTop();
+            await this.scrollUntilDisplayed(this.resetCodeField);
+        }
         await this.setFieldValue(() => this.resetCodeField, code);
     }
 
@@ -54,7 +58,7 @@ export class EnterResetCodePage extends BasePage {
 
     async selectSendNewCode() {
         logStep('Selecting send a new code');
-        await this.tap(this.sendNewCodeOption);
+        await this.tap(this.sendNewCodeOption, true);
     }
 }
 

@@ -48,24 +48,16 @@ export class SelectedSpeciesPage extends BasePage {
         await this.addSpeciesLink.waitForDisplayed();
     }
 
-    async selectSpeciesCheckbox(speciesName: string) {
-        logStep(`Selecting species checkbox ${speciesName}`);
+    async setSpeciesChecked(speciesName: string, checked: boolean) {
+        logStep(`${checked ? 'Selecting' : 'Unticking'} species checkbox ${speciesName}`);
         const row = this.speciesItemRow(speciesName);
-        await this.tap(row, true);
-        const isChecked = await browser
-            .waitUntil(
-                async () =>
-                    (await row.getAttribute('checked')) === 'true' ||
-                    (await this.retainedWeightField.isDisplayed()),
-                {
-                    timeout: 1500,
-                    interval: 200,
-                },
-            )
-            .catch(() => false);
-        if (!isChecked && (await row.getAttribute('checked')) === 'false') {
-            await this.tap(row, true);
+        await this.scrollUntilDisplayed(row);
+        await row.waitForDisplayed();
+        const expected = String(checked);
+        if ((await row.getAttribute('checked')) !== expected) {
+            await this.tap(row);
         }
+        await expect(this.speciesItemRow(speciesName)).toHaveAttribute('checked', expected);
     }
 
     private async fill(getField: () => ChainablePromiseElement, weight: string | number) {

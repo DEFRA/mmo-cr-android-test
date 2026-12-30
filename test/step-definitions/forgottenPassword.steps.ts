@@ -154,6 +154,8 @@ Then('a network or service error message is displayed', async () => {
 });
 
 Then('the send reset code button is displayed', async () => {
+    await resetPasswordPage.hideKeyboard();
+    await resetPasswordPage.scrollUntilDisplayed(resetPasswordPage.sendResetCodeButton);
     await expect(resetPasswordPage.sendResetCodeButton).toBeDisplayed();
 });
 
@@ -166,6 +168,7 @@ Then('the enter reset code controls are displayed', async () => {
     await expect(enterResetCodePage.guidance).toBeDisplayed();
     await expect(enterResetCodePage.resetCodeField).toBeDisplayed();
     await expect(enterResetCodePage.continueButton).toBeDisplayed();
+    await enterResetCodePage.scrollUntilDisplayed(enterResetCodePage.sendNewCodeOption);
     await expect(enterResetCodePage.sendNewCodeOption).toBeDisplayed();
 });
 
@@ -174,6 +177,7 @@ Then('a reset code validation error is displayed', async () => {
 });
 
 Then('the send a new code option is displayed', async () => {
+    await enterResetCodePage.scrollUntilDisplayed(enterResetCodePage.sendNewCodeOption);
     await expect(enterResetCodePage.sendNewCodeOption).toBeDisplayed();
 });
 

@@ -118,7 +118,7 @@ export class AndroidFlowNavigator {
         );
 
         await selectedSpeciesPage.waitForLoaded();
-        await selectedSpeciesPage.selectSpeciesCheckbox(selectedSpecies);
+        await selectedSpeciesPage.setSpeciesChecked(selectedSpecies, true);
         await selectedSpeciesPage.enterRetainedWeight(retainedWeight);
 
         await selectedSpeciesPage.clickAddBelowMinWeight();
@@ -187,6 +187,7 @@ export class AndroidFlowNavigator {
         const selectedSpecies = await this.reachDelayedLanding(data);
         await this.selectDelayedLanding(data.delayedLanding, selectedSpecies);
         await catchRecordSummaryPage.heading.waitForDisplayed();
+        return selectedSpecies;
     }
 
     async submitCatchRecord(data: CatchRecordData) {

@@ -1,7 +1,7 @@
 import { Given, Then, When } from '@wdio/cucumber-framework';
 import type { DataTable } from '@wdio/cucumber-framework';
 import androidFlowNavigator from '../helpers/androidFlowNavigator';
-import { completedCatchRecordData } from '../data/catchRecordSync.data';
+import { completedCatchRecordData, offlineCatchRecordData } from '../data/catchRecordSync.data';
 import catchAreaPage from '../page-objects/catch-area/catchAreaPage';
 import catchRecordSummaryPage from '../page-objects/submission/catchRecordSummaryPage';
 import catchSubAreaPage from '../page-objects/catch-area/catchSubAreaPage';
@@ -30,15 +30,19 @@ function dateFromPhrase(phrase: string) {
 Given(
     /^I have reached the catch record summary screen( with species not landed straight away)?$/,
     async function (this: CatchRecordWorld, delayedLanding: string | undefined) {
-        await androidFlowNavigator.reachCatchRecordSummary({
-            ...completedCatchRecordData,
+        const data = (await catchAreaPage.offlineBannerLabel.isDisplayed())
+            ? offlineCatchRecordData
+            : completedCatchRecordData;
+        const selectedSpecies = await androidFlowNavigator.reachCatchRecordSummary({
+            ...data,
             catchArea: '38E95',
             delayedLanding: Boolean(delayedLanding),
         });
-        this.expectedPdfData = createExpectedPdfData(completedCatchRecordData, {
+        this.expectedPdfData = createExpectedPdfData(data, {
             catchArea: '38E95',
             includeSpecies: true,
         });
+        updateCurrentCatchEntry(this.expectedPdfData, { speciesName: selectedSpecies });
     },
 );
 
@@ -284,7 +288,9 @@ Then('the retained weight field shows {string}', async (value: string) => {
 Then('the offline submission confirmation details are displayed', async () => {
     await expect(submissionSuccessPage.offlineSavedMessage).toBeDisplayed();
     await expect(submissionSuccessPage.checkRecordsDescription).toBeDisplayed();
+    await submissionSuccessPage.scrollUntilDisplayed(submissionSuccessPage.viewRecordsButton);
     await expect(submissionSuccessPage.viewRecordsButton).toBeDisplayed();
+    await submissionSuccessPage.scrollToTop();
 });
 
 Then('a record reference is shown', async function (this: CatchRecordWorld) {

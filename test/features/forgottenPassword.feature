@@ -25,6 +25,7 @@ Feature: Forgotten password reset flow
             |              |
             | not-an-email |
 
+    @resetCodeBackend
     Scenario: Sends a reset code and displays the Enter your reset code screen
         Given I am on the reset your password screen
         When I enter the test account email for password reset
@@ -40,6 +41,7 @@ Feature: Forgotten password reset flow
         Then a generic check your email confirmation is displayed
         And I should be on the enter your reset code page
 
+    @resetCodeBackend
     Scenario: Validates a blank reset code
         Given I am on the enter your reset code screen
         When I enter reset code ""
@@ -47,6 +49,7 @@ Feature: Forgotten password reset flow
         Then I should be on the enter your reset code page
         And a reset code validation error is displayed
 
+    @resetCodeBackend
     Scenario: Shows an inline validation error for an incorrect reset code
         Given I am on the enter your reset code screen
         When I enter reset code "000000"
@@ -58,6 +61,7 @@ Feature: Forgotten password reset flow
         And I submit the reset code
         Then I should be on the create a new password page
 
+    @resetCodeBackend
     Scenario: Shows an expired error and allows requesting a new code
         Given I am on the enter your reset code screen
         When I enter an expired reset code
@@ -68,6 +72,7 @@ Feature: Forgotten password reset flow
         When I select send a new code
         Then I should be on the reset your password page
 
+    @resetCodeBackend
     Scenario: Clears the email field when requesting a new reset code
         Given I am on the enter your reset code screen
         When I select send a new code
@@ -81,6 +86,7 @@ Feature: Forgotten password reset flow
         And I submit the reset code
         Then I should be on the create a new password page
 
+    @resetCodeBackend
     Scenario: Retrieves the reset code from email, returns to the Android app, and proceeds to Create a new password
         Given I am on the enter your reset code screen
         When I retrieve the reset code from email
@@ -92,6 +98,7 @@ Feature: Forgotten password reset flow
         Then I should be on the create a new password page
         And the create new password controls are displayed
 
+    @resetCodeBackend
     Scenario: Toggles password visibility independently for both password fields
         Given I am on the create a new password screen
         When I enter new password "NewPassword123!"
@@ -109,6 +116,7 @@ Feature: Forgotten password reset flow
         When I select "Hide" for the confirm new password field
         Then the confirm new password field is masked
 
+    @resetCodeBackend
     Scenario: Validates new password minimum length requirement
         Given I am on the create a new password screen
         When I enter new password "Short1!"
@@ -118,6 +126,7 @@ Feature: Forgotten password reset flow
         And a create new password validation error is displayed
         And a message containing "at least 8 characters" is displayed
 
+    @resetCodeBackend
     Scenario: Validates that new password and confirm new password match
         Given I am on the create a new password screen
         When I enter new password "NewPassword123!"
@@ -126,6 +135,7 @@ Feature: Forgotten password reset flow
         Then I should be on the create a new password page
         And a create new password validation error is displayed
 
+    @resetCodeBackend
     Scenario Outline: Validates mandatory new password fields
         Given I am on the create a new password screen
         When I enter new password "<newPassword>"
@@ -139,6 +149,7 @@ Feature: Forgotten password reset flow
             |                 | NewPassword123! |
             | NewPassword123! |                 |
 
+    @resetCodeBackend
     Scenario: Saves the new password, shows confirmation, and returns to Sign in
         Given I am on the create a new password screen
         When I enter new password "NewPassword123!"
@@ -150,7 +161,7 @@ Feature: Forgotten password reset flow
         Then I should be on the sign in page
         And the sign-in controls are displayed
 
-    @e2ePasswordReset
+    @e2ePasswordReset @resetCodeBackend
     Scenario: Completes end-to-end password reset flow
         When I open the forgotten password link
         Then I should be on the reset your password page
@@ -171,35 +182,26 @@ Feature: Forgotten password reset flow
         When I sign in with the test account email and password "NewPassword123!"
         Then I should be on the home page
 
+    # Auth screens show a blocking "You are offline" notice instead of the in-app Offline banner.
     @offline
-    Scenario: Displays the offline sign-in screen when offline on Sign in
-        Given I am offline
-        Then I should be on the sign in page
-        And the sign-in controls are displayed
+    Scenario: Displays the offline notice when offline on Sign in
+        When the device goes offline
+        Then the offline notice is displayed
 
     @offline
-    Scenario: Handles network failure when requesting a reset code
+    Scenario: Handles network failure on Reset your password
         Given I am on the reset your password screen
-        And I am offline
-        When I enter the test account email for password reset
-        And I submit the reset code request
-        Then I should be on the reset your password page
-        And a network or service error message is displayed
-        And the send reset code button is displayed
+        When the device goes offline
+        Then the offline notice is displayed
 
-    @offline
-    Scenario: Handles network failure when submitting a reset code
+    @offline @resetCodeBackend
+    Scenario: Handles network failure on Enter your reset code
         Given I am on the enter your reset code screen
-        And the device goes offline
-        When I enter reset code "123456"
-        And I submit the reset code
-        Then I should be on the enter your reset code page
+        When the device goes offline
+        Then the offline notice is displayed
 
-    @offline
-    Scenario: Handles network failure when saving a new password
+    @offline @resetCodeBackend
+    Scenario: Handles network failure on Create a new password
         Given I am on the create a new password screen
-        And the device goes offline
-        When I enter new password "NewPassword123!"
-        And I enter confirm new password "NewPassword123!"
-        And I save the new password
-        Then I should be on the create a new password page
+        When the device goes offline
+        Then the offline notice is displayed

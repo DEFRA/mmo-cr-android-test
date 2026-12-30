@@ -11,8 +11,12 @@ When('I search {string} and add species {string}', async (searchText: string, sp
 });
 
 When('I select the species {string}', async function (this: CatchRecordWorld, species: string) {
-    await selectedSpeciesPage.selectSpeciesCheckbox(species);
+    await selectedSpeciesPage.setSpeciesChecked(species, true);
     updateCurrentCatchEntry(this.expectedPdfData, { speciesName: species });
+});
+
+When('I untick the species {string}', async (species: string) => {
+    await selectedSpeciesPage.setSpeciesChecked(species, false);
 });
 
 When('I add a below minimum size weight', async () => {

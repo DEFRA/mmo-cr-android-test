@@ -126,7 +126,7 @@ Feature: Record catch weights for selected species
   Scenario: Untick a selected species and require at least one species
     When I select the species "Atlantic salmon"
     Then the retained weight field is displayed
-    When I select the species "Atlantic salmon"
+    When I untick the species "Atlantic salmon"
     Then the retained weight field is not displayed
     When I save and continue
     Then I should be on the selected species page

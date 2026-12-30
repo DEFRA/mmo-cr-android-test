@@ -51,6 +51,11 @@ export class BasePage {
         if (texts.length === 0 || (await textContainingAnyOf(texts).isDisplayed())) {
             return;
         }
+        // Inline errors sit just below the field, so an open keyboard can cover them.
+        await this.hideKeyboard();
+        if (await textContainingAnyOf(texts).isDisplayed()) {
+            return;
+        }
         for (const text of texts) {
             try {
                 const element = $(
@@ -104,7 +109,14 @@ export class BasePage {
         if (!scroll || !(await this.scrollUntilDisplayed(element))) {
             await element.waitForDisplayed();
         }
-        await element.click();
+        try {
+            await element.click();
+        } catch (error) {
+            // Compose can recompose the element between the wait and the click (stale element).
+            logWarn(`BasePage: click failed (${String(error)}), retrying once`);
+            await element.waitForDisplayed();
+            await element.click();
+        }
     }
 
     async saveAndContinue() {

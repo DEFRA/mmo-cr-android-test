@@ -3,7 +3,6 @@ import { logStep } from '../../common/logger';
 import {
     checkableWithText,
     editText,
-    editTextXPath,
     headingContaining,
     TEXT_VIEW,
     viewWithTextXPath,
@@ -34,9 +33,20 @@ export class CatchSubAreaPage extends BasePage {
         return editText();
     }
 
-    // Type-ahead results render inside the EditText as clickable rows holding the sub area code.
+    // Type-ahead results are clickable (not checkable) rows whose first text is a sub area code
+    // such as "27E01"; innermost rows only, so a clickable container is never counted.
     get suggestions() {
-        return $$(`${editTextXPath()}//android.view.View[@clickable="true"][./${TEXT_VIEW}]`);
+        const firstText = `(.//${TEXT_VIEW})[1]`;
+        const startsWithCode =
+            `translate(substring(@text, 1, 2), "0123456789", "") = "" and ` +
+            `string-length(substring(@text, 1, 2)) = 2 and ` +
+            `translate(substring(@text, 3, 1), "ABCDEFGHIJKLMNOPQRSTUVWXYZ", "") = "" and ` +
+            `string-length(@text) > 2`;
+        return $$(
+            `//android.view.View[@clickable="true" and not(@checkable="true")]` +
+                `[not(.//android.view.View[@clickable="true"])]` +
+                `[${firstText}[${startsWithCode}]]`,
+        );
     }
 
     suggestion(areaCode: string) {
@@ -80,6 +90,7 @@ export class CatchSubAreaPage extends BasePage {
 
     async getSuggestionTexts(): Promise<string[][]> {
         logStep('Getting sub area suggestions');
+        await this.hideKeyboard();
         await driver.waitUntil(async () => (await this.suggestions.length) > 0, {
             timeoutMsg: 'No sub area suggestions were displayed.',
         });

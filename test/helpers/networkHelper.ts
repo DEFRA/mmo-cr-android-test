@@ -26,6 +26,7 @@ export class NetworkHelper {
                     'Content-Type': 'application/json',
                 },
                 body: JSON.stringify({ networkProfile }),
+                signal: AbortSignal.timeout(30_000),
             },
         );
         if (!response.ok) {

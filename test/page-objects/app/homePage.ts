@@ -95,13 +95,21 @@ export class HomePage extends BasePage {
         return buttonWithContentDescContaining(`, Trip ID ${tripId}`);
     }
 
+    // The records list keeps its scroll position, which can leave the heading above the viewport.
+    async waitForHeading() {
+        if (!(await this.heading.isDisplayed())) {
+            await this.scrollToTop();
+        }
+        await this.heading.waitForDisplayed();
+    }
+
     async goToHome() {
         if (await this.heading.isDisplayed()) {
             return;
         }
         logStep('Navigating to home page');
         await this.tap(this.homeTab);
-        await this.heading.waitForDisplayed();
+        await this.waitForHeading();
     }
 
     // Returns the Trip ID of the deleted draft so callers can confirm it has gone.
@@ -117,7 +125,7 @@ export class HomePage extends BasePage {
         await this.deleteDraftOption.click();
         await this.saveAndContinue();
         await this.tap(this.confirmDeleteDraftButton);
-        await this.heading.waitForDisplayed();
+        await this.waitForHeading();
         return tripId;
     }
 

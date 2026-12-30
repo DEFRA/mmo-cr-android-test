@@ -62,6 +62,9 @@ export class CatchAreaPage extends BasePage {
      */
     async selectLocation(): Promise<string | null> {
         logStep('Selecting a location on the map');
+        const windowSize = await driver.getWindowSize();
+        const marginX = await this.mapMarginX(windowSize);
+        await this.scrollUntilDisplayed(this.map, { swipeX: marginX, windowSize });
         await this.map.waitForDisplayed();
 
         const { x: mapX, y: mapY, width, height } = await this.mapBounds();

@@ -63,6 +63,9 @@ Feature: Review and submit catch record
         When I choose to change "Statistical sub area" on the summary screen
         Then the catch area map is displayed
         When I select a catch area from the map
+        Then I should be on the selected species page
+        And a message containing "Check each species and weight is still correct" is displayed
+        When I save and continue
         Then I should be on the catch record summary page
         When I choose to change "Return port" on the summary screen
         Then I should be on the return port page
